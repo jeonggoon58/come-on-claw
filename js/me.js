@@ -1,0 +1,114 @@
+'use strict';
+(function () {
+  const P = window.PC, KEY = 'pocketCrane.me';
+  if (!P) return;
+  const num = (x) => Math.min(1e9, Math.max(0, Math.floor(Number(x)) || 0));
+  const D = { v: 2, n: '', x: 0, g: 0, i: {}, f: {}, h: {}, rf: 0, o: 0, k: {}, t: 0, a: '' };
+  const OLD = [[6, 'bunny', 1], [9, 'chick', 1], [12, 'cat', 1], [15, 'bear', 1], [19, 'chick', 2], [22, 'frog', 1], [23, 'chick', 1], [27, 'cat', 2], [29, 'bear', 2]];
+  const old = (n) => { for (const r of OLD) if (r[0] <= n) D.k[r[1] + '*'] = (D.k[r[1] + '*'] || 0) + r[2]; };
+  const norm = (k) => String(k).replace(/-\d/, '');
+  function load() {
+    if (P.autoTest) return;
+    try {
+      const o = JSON.parse(localStorage.getItem(KEY));
+      const was = num(localStorage.getItem('pocketCrane.round'));
+      if (!o) { D.o = was; old(was); save(); return; }
+      D.n = typeof o.n === 'string' ? clean(o.n, 12) : ''; D.x = num(o.v) < 2 ? moved(num(o.x)) : num(o.x); D.g = num(o.g); D.rf = num(o.rf); D.o = num(o.o); D.t = num(o.t); D.a = typeof o.a === 'string' ? norm(o.a) : ''; if (!o.k) old(was);
+      for (const k of ['i', 'f']) for (const id in o[k] || {}) if (num(o[k][id])) D[k][id] = num(o[k][id]);
+      for (const id in o.h || {}) if (Array.isArray(o.h[id])) { const all = num(o.h[id][1]) & 1023, c = num(o.h[id][0]); if (all) D.h[id] = [c && all >> c & 1 ? c : 0, all]; }
+      for (const id in o.k || {}) if (num(o.k[id])) D.k[norm(id)] = (D.k[norm(id)] || 0) + num(o.k[id]);
+      refund(o.c); if (num(o.v) < 2) save();
+    } catch (e) { /* 처음부터 */ }
+  }
+  function refund(on) {
+    const GONE = { glove: 60, clock: 80, fan: 100, charm: 100 };
+    let g = on ? GONE.charm : 0;
+    for (const id in GONE) if (D.i[id]) { g += D.i[id] * GONE[id]; delete D.i[id]; }
+    if (g) { D.g += g; D.rf += g; save(); }
+  }
+  const save = () => { if (!P.autoTest) try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장을 못 쓰는 환경 */ } };
+  const subs = [];
+  if (typeof addEventListener === 'function') addEventListener('storage', (e) => { if (P.autoTest || e.key !== KEY || !e.newValue) return; D.i = {}; D.f = {}; D.h = {}; D.k = {}; load(); for (const f of subs) try { f(); } catch (x) { /* 화면 갱신 실패는 기록과 상관없다 */ } });
+  const tell = () => { save(); for (const f of subs) try { f(); } catch (e) { /* 화면 갱신 실패는 기록과 상관없다 */ } };
+
+  function clean(s, max) { return Array.from(String(s).replace(/[<>&"'`\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max || (P.lang === 'en' ? 12 : 8)).join('').trim(); }
+
+  const old1 = (lv) => 20 + 20 * lv, need = (lv) => lv < 8 ? old1(lv) : 180 + 55 * (lv - 8);
+  const at = (x, f) => { let lv = 1; while (x >= f(lv)) { x -= f(lv); lv++; } return { lv, x, need: f(lv) }; }, level = () => at(D.x, need);
+  function moved(x) { const o = at(x, old1); let n = 0; for (let l = 1; l < o.lv; l++) n += need(l); return n + Math.floor(o.x / o.need * need(o.lv)); }
+  const RANK = P.TD([[40, '무지개 뽑기왕'], [31, '별빛 뽑기왕'], [23, '전설의 뽑기왕'], [18, '인형 박사'], [13, '뽑기 달인'], [9, '집게 장인'], [4, '제법 하는 집게'], [1, '새내기 집게']]);
+  const rank = (lv) => RANK.find((r) => lv >= r[0])[1];
+  const LVGIFT = ['candy', 'lens', 'key'];
+
+  function addExp(n) {
+    const from = level().lv, ups = [];
+    D.x += n;
+    for (let lv = from + 1; lv <= level().lv; lv++) { const it = lv % 3 ? '' : LVGIFT[(lv / 3 - 1) % LVGIFT.length], g = 10 * lv; D.g += g; if (it) D.i[it] = (D.i[it] || 0) + 1; ups.push({ lv, gold: g, item: it }); }
+    return ups;
+  }
+  const base = (i) => { const n = Math.min(i + 1, 200); return { gold: Math.round(15 + 0.6 * n + n * n / 170), star: 2 * Math.ceil(n / 20), exp: 20 + 2 * Math.min(n, 100) }; };
+
+  const LATE = 100, BIG = [100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1500], ALL = ['candy', 'lens', 'key'];
+  function prize(i) {
+    const n = i + 1, st = Math.ceil(n / 20), cut = n > LATE ? 1 : 0, many = st > 6 ? 2 : st > 3 ? 1 : 0;
+    if (n % 20 === 0) return { coin: 2 - cut, big: 2, gold: 2 * BIG[st - 1], items: [['candy'], ['candy', 'key'], ALL][many] };
+    if (n % 10 === 0) return { coin: 1 - cut, big: 1, gold: BIG[st - 1], items: [['lens'], ['candy', 'lens'], ALL][many] };
+    return { coin: 0, big: 0, gold: 0, items: [] };
+  }
+
+  const M = P.me = {
+    prize,
+    cleared() { let n = 0; try { n = parseInt(localStorage.getItem('pocketCrane.round'), 10) || 0; } catch (e) { /* 처음부터 */ } return Math.max(0, Math.min(n, P.ROUNDS ? P.ROUNDS.length : 200)); },
+    late: () => M.cleared() >= LATE,
+    clean, need, level, rank,
+    get name() { return D.n; },
+    get gold() { return D.g; },
+    get refunded() { return D.rf; },
+    refundTold() { D.rf = 0; tell(); },
+    setName(s) { D.n = clean(s); tell(); return D.n; },
+    get face() { return D.a; },
+    setFace(k) { D.a = k; tell(); },
+    get owed() { return D.o > 0; },
+    on(f) { subs.push(f); },
+    has: (id) => id === 'ticket' ? (P.quest ? P.quest.tickets() : 0) : D.i[id] || 0,
+    give(id, n) { if (id === 'ticket') P.quest.gain(n || 1); else D.i[id] = (D.i[id] || 0) + (n || 1); tell(); },
+    take(id) { if (M.has(id) <= 0) return false; if (id === 'ticket') return P.quest.use(); if (!--D.i[id]) delete D.i[id]; tell(); return true; },
+    total: (ids) => ids.reduce((a, id) => a + M.has(id), 0),
+    owns: (id) => D.f[id] || 0,
+    ownAdd(id) { D.f[id] = (D.f[id] || 0) + 1; tell(); },
+    hue: (id) => D.h[id] ? D.h[id][0] : 0,
+    hueOwn: (id, c) => !c || !!(D.h[id] && D.h[id][1] >> c & 1),
+    hueSet(id, c) { if (!M.hueOwn(id, c)) return false; if (D.h[id]) D.h[id][0] = c; tell(); return true; },
+    hueAdd(id, c) { const h = D.h[id] || (D.h[id] = [0, 0]); h[1] |= 1 << c; h[0] = c; tell(); },      // 값은 상점의 press 가 받는다
+    earn(n) { D.g += num(n); tell(); },
+    pay(n) { if (D.g < n) return false; D.g -= n; tell(); return true; },
+    look: (key) => D.k[norm(key)] || 0,
+    lookAdd(key) { if (/\*/.test(key)) { const k = norm(key); D.k[k] = (D.k[k] || 0) + 1; tell(); } },
+    looks(id, all) {
+      const out = {}; let rest = all;
+      for (const k in D.k) if (k.replace(/\*$/, '') === id) { out[k] = D.k[k]; rest -= D.k[k]; }
+      if (rest > 0) out[id] = (out[id] || 0) + rest;
+      return out;
+    },
+    told: (n) => D.t >= n,
+    tellOf(n) { if (n > D.t) { D.t = n; tell(); } },
+    clear(i, stars, fresh) {
+      const b = base(i), k = fresh ? 1 : 0.3, was = level();
+      const r = { gold: Math.round((b.gold + b.star * stars) * k), exp: Math.round((b.exp + 5 * stars) * k), was, prize: fresh ? prize(i) : null };
+      D.g += r.gold;
+      if (r.prize) { D.g += r.prize.gold; for (const id of r.prize.items) D.i[id] = (D.i[id] || 0) + 1; } r.ups = addExp(r.exp); r.now = level();
+      tell();
+      return r;
+    },
+    back() {
+      if (!D.o) return null;
+      const r = { gold: 0, exp: 0, n: Math.min(D.o, 30) };
+      D.o = 0;
+      for (let i = 0; i < r.n; i++) { const b = base(i); r.gold += b.gold; r.exp += b.exp; }
+      D.g += r.gold; r.ups = addExp(r.exp); r.now = level();
+      tell();
+      return r;
+    },
+  };
+  load();
+})();

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2d1f66">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뽑혀라 얍!">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+(function () {
+  var K = 'pocketCrane.lang', q = /[?&]lang=(ko|en|ja)(&|$)/.exec(location.search), l = q && q[1], nav = (/^(ko|ja)/i.exec(navigator.language || 'ko') || ['en'])[0].toLowerCase();
+  try {
+    if (!l) { l = localStorage.getItem(K); if (!/^(ko|en|ja)$/.test(l)) { l = localStorage.getItem('pocketCrane.me') || localStorage.getItem('pocketCrane.v1') ? 'ko' : nav; localStorage.setItem(K, l); } }
+  } catch (e) { l = l || nav; }
+  document.documentElement.lang = l;
+  if (l === 'en') { document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Come On, Claw!'; document.querySelector('link[rel=manifest]').href = 'app.en.webmanifest'; }
+  if (l === 'ja') { document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Come On, Claw!'; document.querySelector('link[rel=manifest]').href = 'app.ja.webmanifest'; }
+  if (l === 'ja') { var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@800&display=swap'; document.head.appendChild(f); }
+})();
+</script>
+<style>html:not([lang=ko]):not(.tr) .ld-name, html:not([lang=ko]):not(.tr) .ld-text { visibility: hidden; } html:not([lang=ko]):not(.tr) #loading, html:not([lang=ko]):not(.tr) #turn { color: transparent; }</style>
+<title>뽑혀라 얍!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="css/skin.css?v=k6">
+<link rel="stylesheet" href="css/dex.css?v=9">
+<link rel="stylesheet" href="css/home.css?v=h34">
+<link rel="stylesheet" href="css/lobby.css?v=5">
+<link rel="stylesheet" href="css/event.css?v=1">
+<link rel="stylesheet" href="css/room.css?v=7">
+<link rel="stylesheet" href="css/season.css?v=4">
+<link rel="stylesheet" href="css/tower.css?v=4">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="room"></canvas><div id="loading">불러오는 중</div></div>
+  <div id="hud"><a href="index.html?at=lobby">다시 열기</a></div>
+  <button id="btnAll"></button><div id="empty"></div><div id="chips"></div>
+  <div id="hall" hidden></div>
+  <div id="lobby" hidden></div>
+  <div id="myroom" hidden><div id="cap"></div></div>
+  <div id="title" hidden></div>
+  <div id="dex" hidden><div class="card"><button id="dexClose" aria-label="닫기">✕</button><div id="dexBody"></div></div></div>
+  <div id="pop" class="pop" hidden></div>
+  <div id="wipe"></div>
+  <div id="err" hidden></div>
+  <div id="turn">세로 화면 전용</div>
+</div>
+<script>
+(function () {
+  var K = 'pc_reopen_home', n = 0;
+  try { n = +sessionStorage.getItem(K) || 0; } catch (e) { n = 9; }
+  function show(t) { var el = document.getElementById('err'); el.textContent = (document.documentElement.lang !== 'ko' ? 'Error: ' : '오류: ') + t; el.hidden = false; }
+  addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT') {
+      if (n < 2) { try { sessionStorage.setItem(K, n + 1); location.reload(); return; } catch (x) { /* 아래에서 알린다 */ } }
+      show((document.documentElement.lang !== 'ko' ? "Couldn't load " : '파일을 못 읽음 ') + e.target.getAttribute('src'));
+    } else if (e.message && !/ResizeObserver/.test(e.message)) show(e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0));
+  }, true);
+  addEventListener('unhandledrejection', function (e) { show(String((e.reason && e.reason.message) || e.reason)); });
+  addEventListener('load', function () { try { sessionStorage.removeItem(K); } catch (e) { /* 무시 */ } });
+  addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });      // 스테이지에서 뒤로 왔을 때 새 기록을 읽는다
+})();
+</script>
+<script src="js/config.js?v=0.4.42"></script>
+<script src="js/lang_en.js?v=7"></script>
+<script src="js/en_data.js?v=12"></script>
+<script src="js/en_lobby.js?v=15"></script>
+<script src="js/en_stage.js?v=25"></script>
+<script src="js/lang_ja.js?v=1"></script>
+<script src="js/ja_data.js?v=2"></script>
+<script src="js/ja_lobby.js?v=4"></script>
+<script src="js/ja_stage.js?v=4"></script>
+<script src="js/lang.js?v=3"></script>
+<script src="js/season.js?v=4"></script>
+<script src="js/dolls_more.js?v=8"></script>
+<script src="js/dolls_snow.js?v=6"></script>
+<script src="js/dolls_sea.js?v=11"></script>
+<script src="js/dolls_sweet.js?v=5"></script>
+<script src="js/dolls_space.js?v=5"></script>
+<script src="js/dolls_secret.js?v=6"></script>
+<script src="js/dolls_forest.js?v=1"></script>
+<script src="js/dolls_desert.js?v=1"></script>
+<script src="js/dolls_ghost.js?v=1"></script>
+<script src="js/dolls_hanok.js?v=1"></script>
+<script src="js/dolls_cloud.js?v=1"></script>
+<script src="js/far.js?v=10"></script>
+<script src="js/stage_forest.js?v=1"></script>
+<script src="js/stage_desert.js?v=1"></script>
+<script src="js/stage_ghost.js?v=1"></script>
+<script src="js/stage_hanok.js?v=1"></script>
+<script src="js/stage_cloud.js?v=1"></script>
+<script src="js/themes.js?v=13"></script>
+<script src="js/skin.js?v=k23"></script>
+<script src="js/back.js?v=4"></script>
+<script src="js/quest.js?v=q16"></script>
+<script src="js/me.js?v=21"></script>
+<script src="js/adopt.js?v=3"></script>
+<script src="js/coins.js?v=7"></script>
+<script src="js/store.js?v=12"></script>
+<script src="js/pay.js?v=6"></script>
+<script src="js/daily.js?v=16"></script>
+<script src="js/event.js?v=2"></script>
+<script src="js/gifts.js?v=9"></script>
+<script src="js/nook.js?v=n3"></script>
+<script src="js/claw_model.js?v=3"></script>
+<script src="js/rounds.js?v=r43"></script>
+<script src="js/secret.js?v=11"></script>
+<script src="js/dolls.js?v=0.4.14"></script>
+<script src="js/dolls_moon.js?v=d26"></script>
+<script src="js/furni.js?v=14"></script>
+<script>PC.initUI = function () { return true; };   // icons_moon·dex_moon 이 감싸는 자리(뽑기 화면의 ui.js 대신)</script>
+<script src="js/icons_moon.js?v=d19"></script>
+<script src="js/dex_moon.js?v=d20"></script>
+<script src="js/sfx.js?v=4"></script>
+<script src="js/songs_near.js?v=1"></script>
+<script src="js/bgm_ins.js?v=1"></script>
+<script src="js/bgm.js?v=b7"></script>
+<script src="js/logo.js?v=4"></script>
+<script src="js/photo.js?v=2"></script>
+<script src="js/title_cast.js?v=5"></script>
+<script src="js/title_toys.js?v=4"></script>
+<script src="js/title.js?v=t16"></script>
+<script src="js/room_child.js?v=2"></script>
+<script src="js/room_attic.js?v=4"></script>
+<script src="js/room_glass.js?v=5"></script>
+<script src="js/room_hall.js?v=5"></script>
+<script src="js/room_palace.js?v=5"></script>
+<script src="js/season_winter.js?v=4"></script>
+<script src="js/season_spring.js?v=3"></script>
+<script src="js/season_summer.js?v=3"></script>
+<script src="js/season_autumn.js?v=3"></script>
+<script src="js/deco.js?v=24"></script>
+<script src="js/tower.js?v=7"></script>
+<script src="js/lobby.js?v=2"></script>
+<script src="js/tutor.js?v=5"></script>
+<script src="js/home.js?v=h42"></script>
+<script src="js/rooms.js?v=5"></script>
+<script src="js/room.js?v=1.5"></script>
+</body>
+</html>

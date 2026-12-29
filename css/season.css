@@ -1,0 +1,19 @@
+
+.sd-l { position: absolute; left: 0; right: 0; pointer-events: none; }
+#app.at-title .sd-l, #lobby[hidden] ~ #myroom[hidden] ~ .sd-l, #myroom.deco ~ .sd-l { display: none; }
+.sd-gar { z-index: 6; top: calc(55 * var(--p) + env(safe-area-inset-top, 0px)); height: calc(34 * var(--p)); background: var(--sd-gar) 50% 0 / 100% 100% no-repeat; filter: drop-shadow(0 calc(2 * var(--p)) calc(1.5 * var(--p)) rgba(35,12,70,.45)); }
+.sd-fall { z-index: 4; top: 0; height: 100%; overflow: hidden; }
+.sd-fall i { position: absolute; top: calc(-30 * var(--p)); width: 0; height: calc(100% + 60 * var(--p)); animation: sdDown var(--t) linear var(--d) infinite; will-change: transform; }
+.sd-fall u { position: absolute; left: 0; top: 0; text-decoration: none; animation: sdSway var(--u) ease-in-out var(--d) infinite alternate; }
+.sd-fall b { display: block; width: calc(var(--s) * var(--p)); height: calc(var(--s) * var(--p)); background: 50% / contain no-repeat; opacity: .85; }
+@keyframes sdDown { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes sdSway { from { transform: translateX(calc(var(--x) * var(--p) * -1)) rotate(-28deg); } to { transform: translateX(calc(var(--x) * var(--p))) rotate(34deg); } }
+#app[data-season=winter] .sd-fall b { opacity: .8; }
+#app[data-season=summer] .sd-fall i { animation-name: sdUp; }
+#app[data-season=summer] .sd-fall b { width: calc(var(--s) * 1.15 * var(--p)); height: calc(var(--s) * 1.15 * var(--p)); }
+@keyframes sdUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .sd-fall i, .sd-fall u { animation-play-state: paused; } }
+#app[data-season] #nav::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; background: 50% 0 / 100% 100% no-repeat; }
+#app[data-season] #nav::after { top: calc(-12 * var(--p)); height: calc(28 * var(--p)); background-image: var(--sd-nav); }
+#app[data-season] #hud::after { content: ''; display: block; position: absolute; left: 0; right: 0; top: calc(100% - 3 * var(--p)); height: calc(27 * var(--p)); background: var(--sd-gar) 50% 0 / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 calc(2 * var(--p)) calc(1.5 * var(--p)) rgba(35,12,70,.45)); }
+#app[data-season] .u::after { content: ''; position: absolute; z-index: 1; left: calc(-1 * var(--p)); right: calc(-1 * var(--p)); top: calc(-3 * var(--p)); height: calc(26 * var(--p)); background: var(--sd-box) 50% 0 / 100% 100% no-repeat; pointer-events: none; }

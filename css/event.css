@@ -1,0 +1,26 @@
+
+#lobby #btnEvent { position: absolute; z-index: 5; right: calc(11 * var(--p)); top: calc(110 * var(--p) + var(--st) + max(42px, calc(52 * var(--p))) + max(7px, calc(10 * var(--p)))); width: max(42px, calc(50 * var(--p))); height: max(42px, calc(52 * var(--p))); }
+#lobby #btnEvent[hidden] { display: none; }
+html[lang=ja] #lobby #btnEvent { width: max(54px, calc(58 * var(--p))); }
+@media (max-width: 340px) { #lobby #btnBag, #lobby #btnEvent { right: 2px; } #lobby #btnBag em, #lobby #btnEvent em { right: 0; } }
+.ev-top { display: flex; justify-content: center; gap: var(--g2); margin-top: var(--g2); }
+.ev-top .u-tag { font-size: var(--f4); }
+.ev-n .evt { width: 1.5em; height: 1.15em; }
+.ev-stage { align-self: center; width: min(100%, calc(290 * var(--p)), calc(100vh - 290px)); margin-top: var(--g2); touch-action: manipulation; }
+.ev-wheel { display: block; width: 100%; height: auto; overflow: visible; }
+.u.ev .u-b.ev-off { opacity: .45; }
+.u .ev-rows .u-row { min-height: max(44px, calc(50 * var(--p))); padding-top: calc(3 * var(--p)); padding-bottom: calc(3 * var(--p)); }
+.u .ev-rows .u-pic > svg { width: 100%; height: 100%; }
+.ev-its { display: flex; gap: calc(5 * var(--p)); } .ev-its .itm { width: max(20px, calc(23 * var(--p))); height: max(20px, calc(23 * var(--p))); }
+.u .ev-rows .u-cnt { right: calc(-8 * var(--p)); }
+.ev-got { position: relative; align-self: center; width: calc(170 * var(--p)); height: calc(160 * var(--p)); margin-top: var(--g2); display: flex; align-items: center; justify-content: center; }
+.ev-rays { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255,196,60,.55) 0 15deg, rgba(255,196,60,0) 15deg 30deg); -webkit-mask: radial-gradient(closest-side, #000 45%, transparent); mask: radial-gradient(closest-side, #000 45%, transparent); animation: evRays 12s linear infinite; }
+.ev-pic { position: relative; display: flex; align-items: center; justify-content: center; width: calc(104 * var(--p)); height: calc(104 * var(--p)); animation: evPop .55s cubic-bezier(.25,1.7,.45,1) both; }
+.ev-pic > svg, .ev-pic > i { display: block; width: 100%; height: 100%; filter: drop-shadow(0 calc(4 * var(--p)) calc(4 * var(--p)) rgba(90,30,70,.3)); }
+.ev-pic > i { width: 140%; height: 140%; flex: none; background: center / contain no-repeat; }
+@keyframes evPop { from { transform: scale(.2) translateY(40%); opacity: 0; } }
+@keyframes evRays { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ev-rays, .ev-pic { animation: none; } }
+#lobby #btnEvent.hey { animation: evHey 1.8s ease-in-out infinite; }
+@keyframes evHey { 0%, 60%, 100% { transform: none; } 70% { transform: scale(1.1) rotate(-5deg); } 82% { transform: scale(1.1) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { #lobby #btnEvent.hey { animation: none; } }
