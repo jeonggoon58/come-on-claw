@@ -28,7 +28,7 @@
   }
   const save = () => { if (!P.autoTest) try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장을 못 쓰는 환경 */ } };
   const subs = [];
-  if (typeof addEventListener === 'function') addEventListener('storage', (e) => { if (P.autoTest || e.key !== KEY || !e.newValue) return; D.i = {}; D.f = {}; D.h = {}; D.k = {}; load(); for (const f of subs) try { f(); } catch (x) { /* 화면 갱신 실패는 기록과 상관없다 */ } });
+  if (typeof addEventListener === 'function') addEventListener('storage', (e) => { if (e.key === 'pocketCrane.swap') { Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; location.reload(); return; } if (P.autoTest || e.key !== KEY || !e.newValue) return; D.i = {}; D.f = {}; D.h = {}; D.k = {}; load(); for (const f of subs) try { f(); } catch (x) { /* 화면 갱신 실패는 기록과 상관없다 */ } });
   const tell = () => { save(); for (const f of subs) try { f(); } catch (e) { /* 화면 갱신 실패는 기록과 상관없다 */ } };
 
   function clean(s, max) { return Array.from(String(s).replace(/[<>&"'`\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max || (P.lang === 'en' ? 12 : 8)).join('').trim(); }
@@ -61,6 +61,7 @@
     cleared() { let n = 0; try { n = parseInt(localStorage.getItem('pocketCrane.round'), 10) || 0; } catch (e) { /* 처음부터 */ } return Math.max(0, Math.min(n, P.ROUNDS ? P.ROUNDS.length : 200)); },
     late: () => M.cleared() >= LATE,
     clean, need, level, rank,
+    levelOf: (o) => at(num(o.v) < 2 ? moved(num(o.x)) : num(o.x), need).lv,      // 다른 저장의 레벨(move.js)
     get name() { return D.n; },
     get gold() { return D.g; },
     get refunded() { return D.rf; },

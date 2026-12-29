@@ -177,8 +177,8 @@
   }
   function face(r) {
     const k = (TABLE[r.i] || {}).k;
-    if (r.gold) return [ST.coin, T('골드 {g}', { g: r.gold }), k === 'reset' ? T('배치 리셋권 가득') : k === 'furni' ? T('가구 모두 보유') : ''];      // 가득 차서 골드로 받았으면 까닭을 적는다
-    if (r.coin) return [CO.icon, T('코인 {n}개', { n: r.coin })];
+    if (r.gold) return [ST.coin, T('골드 {g}', { g: num(r.gold) }), k === 'reset' ? T('배치 리셋권 가득') : k === 'furni' ? T('가구 모두 보유') : ''];      // 가득 차서 골드로 받았으면 까닭을 적는다
+    if (r.coin) return [CO.icon, T('코인 {n}개', { n: num(r.coin) })];
     if (r.item) return [ST.icon(r.item), ST.item(r.item).name];
     const f = (P.FURNI || []).find((q) => q.id === r.furni);
     return [CHAIR, f ? f.name : T('가구'), T('내 방 보관함에 담았어요')];

@@ -64,7 +64,7 @@
       '<path d="M199 7C177 5 174 36 195 37Q207 38 212 25C198 33 186 16 199 7Z" fill="url(#title-gold)" stroke="#ffd78a" stroke-width=".6"/>'+
       '<g fill="url(#title-gold)"><circle cx="156" cy="25" r="4"/><circle cx="234" cy="25" r="4"/><circle cx="141" cy="33" r="2"/><circle cx="249" cy="33" r="2"/></g>'+
       '<path d="M-2 51Q53 42 195 44Q337 42 392 51" fill="none" stroke="#ffdfd4" stroke-width="1.5"/></svg></div>' +
-      '<div class="sk-logo" role="img" aria-label="' + T('뽑혀라 얍!') + '"></div><button class="sk-round spk" id="btnSpk"></button>' +
+      '<div class="sk-logo" role="img" aria-label="' + T('뽑혀라 얍!') + '"></div><button class="sk-round spk" id="btnSpk"></button>' + (P.move && P.move.fresh() ? '<button class="mvb" id="btnMove">' + T('데이터 이전') + '</button>' : '') +
       '<div id="cab"><svg class="dk" viewBox="0 0 390 141" preserveAspectRatio="none" aria-hidden="true">'+
         '<path fill="url(#title-counter)" d="M0 3H390V145H0Z"/><path fill="url(#title-desk)" d="M0 15H390L369 119H21Z"/>'+
         '<rect y="3" width="390" height="13" fill="url(#title-lip)"/><path d="M0 5H390" stroke="#ffedf3" stroke-width=".8"/>'+
@@ -80,7 +80,7 @@
     const spk = $('btnSpk'), show = () => { spk.innerHTML = SK.ic(hush() ? 'off' : 'on'); spk.setAttribute('aria-label', T(hush() ? '소리 켜기' : '소리 끄기')); };
     show();
     spk.addEventListener('click', () => { setAll(hush()); show(); });
-    $('btnStart').addEventListener('click', start);
+    $('btnStart').addEventListener('click', start); if ($('btnMove')) $('btnMove').addEventListener('click', () => openMove());
     if (P.bgm && !musOff()) setTimeout(() => P.bgm.prep('lobby').catch(() => {}), 1200);
   } else show(mode);
   function show(m) {
@@ -284,6 +284,7 @@
     else if (D.a === 'share') sharePhoto();
     else if (D.a === 'title') toTitle();
     else if (D.a === 'tutor') go('&tutor=1&stage=1');
+    else if (D.a === 'move') openMove(openSet);
     else if (D.a === 'privacy' || D.a === 'support') legal(D.a);
     else if (D.a === 'map') openMap();
     else if (D.a === 'story') { tale = { n: +D.st, p: 0 }; pop(1.1); openTale(); }
@@ -298,10 +299,11 @@
     const mine = ' <span class="u-tag">' + T('나만') + '</span>', L = [['restore', '구매 복원', P.pay && P.pay.mode === 'live'], ['adset', '광고 동의', P.pay && P.pay.choice], ['title', '처음 화면', true], ['privacy', '개인정보 처리방침', true], ['support', '문의', true]].filter((x) => x[2]);
     openBox('<h2>' + T('설정') + '</h2><div class="u-list">' + [['mus', '음악', !musOff()], ['snd', '효과음', !mute]].map((r) => SK.row({ t: T(r[1]), end: SK.sw(r[2], 'data-a="' + r[0] + '"', T(r[1])) })).join('') +
       SK.row({ t: T('언어'), end: SK.seg([['ko', T('한국어')], ['en', T('영어')], ['ja', T('일본어')]], P.lang, (v) => 'data-l="' + v + '"', T('언어')) }) + SK.row({ t: T('조이스틱'), end: SK.seg([['l', T('왼쪽')], ['r', T('오른쪽')]], hand(), (v) => 'data-hand="' + v + '"', T('조이스틱 자리')) }) +
-      SK.row({ btn: 1, attr: 'data-a="tutor"', t: T('튜토리얼'), end: SK.CHEV }) +
+      SK.row({ btn: 1, attr: 'data-a="tutor"', t: T('튜토리얼'), end: SK.CHEV }) + (P.move ? SK.row({ btn: 1, attr: 'data-a="move"', t: T('데이터 이전'), end: SK.CHEV }) : '') +
       (AD.can ? SK.row({ t: T('관리자 모드') + mine, end: SK.sw(AD.on, 'data-a="admin"', T('관리자 모드')) }) : '') + (P.pay && P.pay.canTest ? SK.row({ t: T('광고 미리보기') + mine, end: SK.sw(P.pay.test, 'data-a="paytest"', T('광고 미리보기')) }) : '') + '</div>' +
       (P.cloud && P.cloud.state ? '<p class="u-note fit1">' + T(SAVE[P.cloud.state] || SAVE.wait) + '</p>' : '') + '<div class="u-links">' + L.map((x) => '<button data-a="' + x[0] + '">' + T(x[1]) + '</button>').join('') + '</div><p class="u-note u-say fit1"></p>', still === true ? 'still' : '');
   }
+  function openMove(back) { P.move.open({ box: openBox, pop, back, leave: () => wipe(() => { P.setUrl('?at=lobby'); location.reload(); }) }); }
   function legal(n) { pop(1.1); keepSet(); if (P.bgm) P.bgm.fade(); wipe(() => { location.href = 'legal/' + n + '.html?in=1&lang=' + P.lang; }); }
   const keepSet = () => { try { sessionStorage.setItem('pocketCrane.set', '1'); } catch (e) { /* 창이 안 열릴 뿐이다 */ } };
   function setLang(l) { if (l === P.lang || !P.setLang(l)) return; pop(1.3); keepSet(); wipe(() => location.reload()); }
@@ -377,6 +379,7 @@
 
   function news() {
     const next = () => { after = () => setTimeout(welcome, 260); };
+    if (P.move && P.move.done()) { tell(T('이전 완료'), P.move.card(), T('확인')); next(); return; }
     if (P.cloud && (P.cloud.state === 'out' || P.cloud.state === 'err')) {
       let told = true; try { told = !!sessionStorage.getItem('pocketCrane.outTold'); sessionStorage.setItem('pocketCrane.outTold', '1'); } catch (e) { /* 알리지 않는다 */ }
       if (!told) { tell(T('저장 안내'), hero(SK.ic('lock')) + line(T('창을 닫으면 기록이 사라질 수 있습니다')), T('확인')); next(); return; }

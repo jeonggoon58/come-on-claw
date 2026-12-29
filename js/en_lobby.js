@@ -103,6 +103,9 @@ Object.assign(window.PC.EN = window.PC.EN || {}, {
   '받지 않은 보상': 'Missed Rewards',
   '클리어한 라운드 {n}개': '{n} {n|round|rounds} cleared',
   '저장 안내': 'Save Data',
+  '데이터 이전': 'Transfer Data', '이전 코드': 'Transfer code', '코드 복사': 'Copy Code', '복사 완료': 'Copied', '붙여넣기': 'Paste', '이전 완료': 'Transfer Complete',
+  '지금 데이터': 'Current data', '가져올 데이터': 'New data', '가져오기': 'Transfer', '지금 데이터는 사라집니다': 'Current data will be erased',
+  '옮길 곳에서 이 코드를 붙여넣으세요': 'Paste this code where you want to play', '저장 기록을 읽지 못했습니다': "Couldn't read your save", '이 기기에서 쓸 수 없는 코드입니다': 'This code needs a newer device', '코드가 올바르지 않습니다': 'Invalid code', '길게 눌러 복사': 'Hold to copy', '칸을 길게 눌러 붙여넣으세요': 'Hold the box to paste',
   '창을 닫으면 기록이 사라질 수 있습니다': 'Closing this page may erase your progress',
   
   '{s} 가구 {m}월 {d}일까지 판매': '{s} items until {m}/{d}',
