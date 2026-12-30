@@ -3,7 +3,7 @@
   const P = window.PC, KEY = 'pocketCrane.me';
   if (!P) return;
   const num = (x) => Math.min(1e9, Math.max(0, Math.floor(Number(x)) || 0));
-  const D = { v: 2, n: '', x: 0, g: 0, i: {}, f: {}, h: {}, rf: 0, o: 0, k: {}, t: 0, a: '' };
+  const D = { v: 3, n: '', x: 0, g: 0, i: {}, f: {}, h: {}, rf: 0, o: 0, k: {}, t: 0, a: '', b: {} };      // b = 가방을 마지막으로 열었을 때의 아이템 수. 넘는 만큼이 로비의 가방에 뜬다
   const OLD = [[6, 'bunny', 1], [9, 'chick', 1], [12, 'cat', 1], [15, 'bear', 1], [19, 'chick', 2], [22, 'frog', 1], [23, 'chick', 1], [27, 'cat', 2], [29, 'bear', 2]];
   const old = (n) => { for (const r of OLD) if (r[0] <= n) D.k[r[1] + '*'] = (D.k[r[1] + '*'] || 0) + r[2]; };
   const norm = (k) => String(k).replace(/-\d/, '');
@@ -13,11 +13,14 @@
       const o = JSON.parse(localStorage.getItem(KEY));
       const was = num(localStorage.getItem('pocketCrane.round'));
       if (!o) { D.o = was; old(was); save(); return; }
-      D.n = typeof o.n === 'string' ? clean(o.n, 12) : ''; D.x = num(o.v) < 2 ? moved(num(o.x)) : num(o.x); D.g = num(o.g); D.rf = num(o.rf); D.o = num(o.o); D.t = num(o.t); D.a = typeof o.a === 'string' ? norm(o.a) : ''; if (!o.k) old(was);
+      D.n = typeof o.n === 'string' ? clean(o.n, 12) : ''; D.x = grown(o); D.g = num(o.g); D.rf = num(o.rf); D.o = num(o.o); D.t = num(o.t); D.a = typeof o.a === 'string' ? norm(o.a) : ''; if (!o.k) old(was);
       for (const k of ['i', 'f']) for (const id in o[k] || {}) if (num(o[k][id])) D[k][id] = num(o[k][id]);
       for (const id in o.h || {}) if (Array.isArray(o.h[id])) { const all = num(o.h[id][1]) & 1023, c = num(o.h[id][0]); if (all) D.h[id] = [c && all >> c & 1 ? c : 0, all]; }
       for (const id in o.k || {}) if (num(o.k[id])) D.k[norm(id)] = (D.k[norm(id)] || 0) + num(o.k[id]);
-      refund(o.c); if (num(o.v) < 2) save();
+      refund(o.c); D.b = {};
+      if (o.b && typeof o.b === 'object') for (const id in o.b) D.b[id] = num(o.b[id]);
+      else { Object.assign(D.b, D.i); try { D.b.ticket = num(JSON.parse(localStorage.getItem('pocketCrane.quest')).t); } catch (e) { /* 리셋권이 없다 */ } }      // 전부터 갖고 있던 것은 새것이 아니다
+      if (num(o.v) < 3) save();
     } catch (e) { /* 처음부터 */ }
   }
   function refund(on) {
@@ -33,17 +36,18 @@
 
   function clean(s, max) { return Array.from(String(s).replace(/[<>&"'`\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max || (P.lang === 'en' ? 12 : 8)).join('').trim(); }
 
-  const old1 = (lv) => 20 + 20 * lv, need = (lv) => lv < 8 ? old1(lv) : 180 + 55 * (lv - 8);
+  const old1 = (lv) => 20 + 20 * lv, old2 = (lv) => lv < 8 ? old1(lv) : 180 + 55 * (lv - 8), need = (lv) => 10 + 90 * lv;
   const at = (x, f) => { let lv = 1; while (x >= f(lv)) { x -= f(lv); lv++; } return { lv, x, need: f(lv) }; }, level = () => at(D.x, need);
-  function moved(x) { const o = at(x, old1); let n = 0; for (let l = 1; l < o.lv; l++) n += need(l); return n + Math.floor(o.x / o.need * need(o.lv)); }
-  const RANK = P.TD([[40, '무지개 뽑기왕'], [31, '별빛 뽑기왕'], [23, '전설의 뽑기왕'], [18, '인형 박사'], [13, '뽑기 달인'], [9, '집게 장인'], [4, '제법 하는 집게'], [1, '새내기 집게']]);
+  function grown(o) { const v = num(o.v), x = num(o.x); if (v > 2) return x; const q = at(x, v < 2 ? old1 : old2); let n = 0; for (let l = 1; l < q.lv; l++) n += need(l); return n + Math.floor(q.x / q.need * need(q.lv)); }
+  const RANK = P.TD([[28, '무지개 뽑기왕'], [22, '별빛 뽑기왕'], [17, '전설의 뽑기왕'], [13, '인형 박사'], [9, '뽑기 달인'], [6, '집게 장인'], [3, '제법 하는 집게'], [1, '새내기 집게']]);
   const rank = (lv) => RANK.find((r) => lv >= r[0])[1];
   const LVGIFT = ['candy', 'lens', 'key'];
 
+  const giftOf = (lv) => ({ gold: 20 * lv, item: lv % 2 ? '' : LVGIFT[(lv / 2 - 1) % LVGIFT.length] });
   function addExp(n) {
     const from = level().lv, ups = [];
     D.x += n;
-    for (let lv = from + 1; lv <= level().lv; lv++) { const it = lv % 3 ? '' : LVGIFT[(lv / 3 - 1) % LVGIFT.length], g = 10 * lv; D.g += g; if (it) D.i[it] = (D.i[it] || 0) + 1; ups.push({ lv, gold: g, item: it }); }
+    for (let lv = from + 1; lv <= level().lv; lv++) { const o = giftOf(lv); D.g += o.gold; if (o.item) D.i[o.item] = (D.i[o.item] || 0) + 1; ups.push(Object.assign({ lv }, o)); }
     return ups;
   }
   const base = (i) => { const n = Math.min(i + 1, 200); return { gold: Math.round(15 + 0.6 * n + n * n / 170), star: 2 * Math.ceil(n / 20), exp: 20 + 2 * Math.min(n, 100) }; };
@@ -60,8 +64,8 @@
     prize,
     cleared() { let n = 0; try { n = parseInt(localStorage.getItem('pocketCrane.round'), 10) || 0; } catch (e) { /* 처음부터 */ } return Math.max(0, Math.min(n, P.ROUNDS ? P.ROUNDS.length : 200)); },
     late: () => M.cleared() >= LATE,
-    clean, need, level, rank,
-    levelOf: (o) => at(num(o.v) < 2 ? moved(num(o.x)) : num(o.x), need).lv,      // 다른 저장의 레벨(move.js)
+    clean, need, level, rank, giftOf,
+    levelOf: (o) => at(grown(o), need).lv,      // 다른 저장의 레벨(move.js)
     get name() { return D.n; },
     get gold() { return D.g; },
     get refunded() { return D.rf; },
@@ -73,7 +77,10 @@
     on(f) { subs.push(f); },
     has: (id) => id === 'ticket' ? (P.quest ? P.quest.tickets() : 0) : D.i[id] || 0,
     give(id, n) { if (id === 'ticket') P.quest.gain(n || 1); else D.i[id] = (D.i[id] || 0) + (n || 1); tell(); },
-    take(id) { if (M.has(id) <= 0) return false; if (id === 'ticket') return P.quest.use(); if (!--D.i[id]) delete D.i[id]; tell(); return true; },
+    take(id) { if (M.has(id) <= 0) return false; if (id === 'ticket') return P.quest.use(); if (!--D.i[id]) delete D.i[id]; M.used(id); tell(); return true; },
+    used(id) { D.b[id] = Math.min(D.b[id] || 0, M.has(id)); },
+    fresh: (ids) => ids.reduce((a, id) => a + Math.max(0, M.has(id) - (D.b[id] || 0)), 0),
+    bagSeen(ids) { for (const id of ids) D.b[id] = M.has(id); tell(); },
     total: (ids) => ids.reduce((a, id) => a + M.has(id), 0),
     owns: (id) => D.f[id] || 0,
     ownAdd(id) { D.f[id] = (D.f[id] || 0) + 1; tell(); },

@@ -23,7 +23,7 @@
     { id: 'set_sea', part: 'set', won: 2200, usd: 1.99, set: SET.sea }, { id: 'set_sweet', part: 'set', won: 2200, usd: 1.99, set: SET.sweet }, { id: 'set_space', part: 'set', won: 2200, usd: 1.99, set: SET.space },
     { id: 'reward_pass', part: 'pass', won: 5500, usd: 4.99 },
     { id: 'coin_25', part: 'money', won: 1100, usd: 0.99, coin: 25, day: 3 }, { id: 'coin_90', part: 'money', won: 3300, usd: 2.99, coin: 90, day: 3 },
-    { id: 'gold_1000', part: 'money', won: 1100, usd: 0.99, gold: 1000, day: 3 }, { id: 'gold_6000', part: 'money', won: 5500, usd: 4.99, gold: 6000, day: 3, lv: 8 },
+    { id: 'gold_1000', part: 'money', won: 1100, usd: 0.99, gold: 1000, day: 3 }, { id: 'gold_6000', part: 'money', won: 5500, usd: 4.99, gold: 6000, day: 3, lv: 4 },
   ];
   const item = (id) => GOODS.find((g) => g.id === id), num = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 

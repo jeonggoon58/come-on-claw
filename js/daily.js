@@ -21,13 +21,13 @@
   const today = () => day(new Date());
   const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ h >>> 13) >>> 0; };
   const monday = (t) => { t = new Date(t); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return day(t); };
-  let D = { v: 1, d: '', q: [], l: 0, r: 1, c: {}, ok: [0, 0, 0], all: 0, w: 0, s: 0, g: '', wk: '', wq: [], wc: {}, wok: [0, 0, 0] };
+  let D = { v: 1, d: '', q: [], l: 0, r: 1, c: {}, ok: [0, 0, 0], all: 0, w: 0, s: 0, g: '', wk: '', wq: [], wc: {}, wok: [0, 0, 0], fd: 0, fw: 0 };
   function pull() {
     if (P.autoTest) return;
     try {
       const o = JSON.parse(localStorage.getItem(KEY));
       const list = (q) => (Array.isArray(q) ? q : []).filter((x) => x && KIND[x[0]] && num(x[1])).map((x) => [x[0], num(x[1])]), map = (c) => c && typeof c === 'object' ? c : {}, three = (a) => [0, 1, 2].map((i) => a && a[i] ? 1 : 0);
-      if (o) D = { v: 1, d: String(o.d || ''), q: list(o.q), l: o.l ? 1 : 0, r: Math.min(num(o.r), P.STAGES.length), c: map(o.c), ok: three(o.ok), all: o.all ? 1 : 0, w: num(o.w), s: num(o.s), g: String(o.g || ''), wk: String(o.wk || ''), wq: list(o.wq), wc: map(o.wc), wok: three(o.wok) };
+      if (o) D = { v: 1, d: String(o.d || ''), q: list(o.q), l: o.l ? 1 : 0, r: Math.min(num(o.r), P.STAGES.length), c: map(o.c), ok: three(o.ok), all: o.all ? 1 : 0, w: num(o.w), s: num(o.s), g: String(o.g || ''), wk: String(o.wk || ''), wq: list(o.wq), wc: map(o.wc), wok: three(o.wok), fd: num(o.fd), fw: num(o.fw) };
     } catch (e) { /* 가진 것으로 한다 */ }
   }
   pull();
@@ -42,7 +42,7 @@
     if (D.q.length === 3 && D.d >= n) return;
     const h = hash(n), has = !P.adopt || Object.keys(P.adopt.all()).length > 0;
     D.d = n; D.q = POOL.map((L, i) => i === 0 && !has ? L[1] : L[(h >>> i * 7) % L.length]);      // 데려온 인형이 아직 없으면 쓰다듬을 수 없다
-    D.l = ME.late() ? 1 : 0; D.r = Math.min(Math.floor(ME.cleared() / 20) + 1, P.STAGES.length); D.c = {}; D.ok = [0, 0, 0]; D.all = 0; D.w = 0; save();
+    D.l = ME.late() ? 1 : 0; D.r = Math.min(Math.floor(ME.cleared() / 20) + 1, P.STAGES.length); D.c = {}; D.ok = [0, 0, 0]; D.all = 0; D.w = 0; D.fd = 0; save();
   }
   const at = (i) => Math.min(num(D.c[D.q[i][0]]), D.q[i][1]), wat = (i) => Math.min(num(D.wc[D.wq[i][0]]), D.wq[i][1]);
   function rollWeek() {
@@ -50,7 +50,7 @@
     if (D.wk && past(D.wk) !== D.wk) { D.wk = m; save(); }      // 시계가 앞서 있었다: 하던 주간을 그대로 둔다
     if (D.wq.length === 3 && D.wk >= m) return;
     const [y, mo, d] = m.split('-').map(Number), h = WSEQ[(Math.round(Date.UTC(y, mo - 1, d) / 864e5 - 4) / 7 + 3) % 8];      // 1970-01-05(월)부터 센 주
-    D.wk = m; D.wq = WPOOL.map((L, i) => L[h >> i & 1]); D.wc = {}; D.wok = [0, 0, 0]; save();
+    D.wk = m; D.wq = WPOOL.map((L, i) => L[h >> i & 1]); D.wc = {}; D.wok = [0, 0, 0]; D.fw = 0; save();
   }
   const bump = (c, k, n) => { c[k] = k === 'combo' ? Math.max(num(c[k]), n) : num(c[k]) + n; };
   const evt = () => !!(P.event && P.event.wheel());
@@ -62,7 +62,7 @@
       bump(D.c, k, n);
       D.q.forEach((q, i) => {
         if (D.ok[i] || at(i) < q[1]) return;
-        D.ok[i] = 1; save(); if (coinAt(i)) CO.add(1); else ME.earn(GOLD.one());
+        D.ok[i] = 1; D.fd++; save(); if (coinAt(i)) CO.add(1); else ME.earn(GOLD.one());
         P.quest.banner((coinAt(i) ? CO.icon : P.store.coin) + '<span><b>' + T('퀘스트 완료!') + '</b>' + KIND[q[0]](q[1]) + '</span><em>+' + (coinAt(i) ? 1 : GOLD.one()) + '</em>');
       });
       if (!D.all && D.ok.every((x) => x)) {
@@ -75,7 +75,7 @@
       bump(D.wc, k, n);
       D.wq.forEach((q, i) => {
         if (D.wok[i] || wat(i) < q[1]) return;
-        D.wok[i] = 1; save();
+        D.wok[i] = 1; D.fw++; save();
         const tk = !!(P.event && P.event.give(WEEK.tickets)), g = tk ? GOLD.week() : GOLD.plain();
         ME.earn(g);
         P.quest.banner((tk ? P.event.TKT : P.store.coin) + '<span><b>' + T('주간 퀘스트 완료!') + '</b>' + (tk ? T('이용권 {n}장', { n: WEEK.tickets }) + ' · ' : '') + T('골드 {g}', { g }) + '</span>');
@@ -90,6 +90,8 @@
 
   const X = P.daily = {
     add, on(f) { subs.push(f); },
+    fresh() { roll(); rollWeek(); return [D.fd, D.fw]; },
+    seen() { roll(); rollWeek(); if (D.fd || D.fw) { D.fd = D.fw = 0; save(); } },
     left() { roll(); return D.ok.filter((x) => !x).length; },
     free() { roll(); return !D.ok[0]; },
     html() {

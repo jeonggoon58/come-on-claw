@@ -111,7 +111,8 @@ PC.initSound = function (G) {
   btn.addEventListener('keydown', (e) => {
     if ((e.code === 'Enter' || e.code === 'Space') && !combo(e)) { e.preventDefault(); if (!e.repeat) setMuted(!muted); }
   });
-  setTimeout(() => SFX.warm(['glide', 'reel', 'note', 'tock', 'plush', 'knock', 'snap', 'grab', 'drop', 'slip', 'win'].concat(G.rig ? ['poff', 'tok', 'cord', 'twang', 'cluck', 'cluckFull', 'ratch', 'pomf', 'squish'] : [])), 1500);      // 첫 소리가 늦지 않게
+  SFX.pop = (k) => { if (!ctx || muted || ctx.state !== 'running') return; try { if (typeof k === 'string') shot(k, 0.6); else shot('tap', 0.6, k); } catch (e) { /* 소리가 안 나도 계속한다 */ } };
+  setTimeout(() => SFX.warm(['tap', 'open', 'glide', 'reel', 'note', 'tock', 'plush', 'knock', 'snap', 'grab', 'drop', 'slip', 'win'].concat(G.rig ? ['poff', 'tok', 'cord', 'twang', 'cluck', 'cluckFull', 'ratch', 'pomf', 'squish'] : [])), 1500);      // 첫 소리가 늦지 않게
   paint();
   btn.hidden = false;
 

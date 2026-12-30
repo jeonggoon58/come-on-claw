@@ -153,8 +153,7 @@
     p.innerHTML = '<span class="om-ico">' + face(myFace()) + '</span><em>' + l.lv + '</em><b class="fit1">' + (ME.name || T('닉네임')) + '</b><i><u style="width:' + (l.x / l.need * 100).toFixed(0) + '%"></u></i>';
     p.setAttribute('aria-label', T('{name} 레벨 {lv}', { name: ME.name || T('닉네임'), lv: l.lv }));
     g.innerHTML = $('rmGold').innerHTML = ST.money(ME.gold); $('btnRoom').querySelector('.om-ico').innerHTML = face(myFace());      // 내 방의 창에는 내 인형이 보인다
-    const n = ME.total(ST.IDS), b = $('btnBag').querySelector('em'); b.textContent = n; b.hidden = !n;
-    const m = P.daily ? P.daily.left() : 0, q = $('btnQuest').querySelector('em'); q.textContent = m; q.hidden = !m;      // 남은 오늘의 퀘스트
+    for (const [id, n] of [['btnBag', ME.fresh(ST.IDS)], ['btnQuest', P.quest.fresh()]]) { const e = $(id).querySelector('em'); e.textContent = n; e.hidden = !n; }
     if (P.event) P.event.button();
     const x = $('nDex'); if (x && P.sets) x.classList.toggle('new', P.sets.due() > 0);      // 받을 세트 상이 있다
   }
@@ -183,7 +182,7 @@
     drawMe(); drawCoin(); drawNest(); drawFar();
     const on = (id, f) => { if ($(id)) $(id).addEventListener('click', f); };
     on('coin', () => openCoin()); on('btnTower', openTower); on('nDex', openAll); on('btnBack', stepBack); on('btnGear', () => openSet()); on('btnRoom', () => toRoom());
-    on('btnQuest', () => openBox('<h2>' + T('퀘스트') + '</h2>' + P.quest.html(), 'qst')); on('btnShop', () => openStore('shop', 'item')); on('btnBag', () => openStore('bag', 'item'));
+    on('btnQuest', () => openQuest()); on('btnShop', () => openStore('shop', 'item')); on('btnBag', () => openStore('bag', 'item'));
     if (P.event) on('btnEvent', openEvent);
     on('prof', () => { if (ME.name) openMe(); else openName(); });
   }
@@ -255,7 +254,7 @@
     const ask = popEl.querySelector('.box.ask');
     if ((e.target === popEl && !ask) || e.target.closest('[data-x]')) { pop(0.8); shut(); return; }
     if (e.target.closest('[data-back]')) { stepBack(); return; }
-    const at = e.target.closest('[data-r],[data-a],[data-s],[data-n],[data-f],[data-t],[data-l],[data-hand],[data-set],[data-sr],[data-qt]'); if (!at) return;
+    const at = e.target.closest('[data-r],[data-a],[data-s],[data-n],[data-f],[data-t],[data-mt],[data-dt],[data-l],[data-hand],[data-set],[data-sr],[data-qt]'); if (!at) return;
     const D = at.dataset;
     if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload()); }
     else if (D.a === 'newroom') { const i = +D.i; after = null; shut(); toRoom(() => { if (P.roomTurn) P.roomTurn(i); }); }
@@ -269,7 +268,12 @@
     else if (D.a === 'secret') { pop(1.1); openSecret(); }
     else if (D.s) { pop(1.1); openMap(+D.s); }
     else if (D.n) { const q = $('nick'); q.value = D.n; pop(1.3); }
-    else if (D.f) { ME.setFace(D.f); pop(1.3); popEl.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === at)); popEl.querySelector('.me-row .om-ico').innerHTML = face(D.f); }
+    else if (D.f) {      // 고른 인형이 바로 무대에 올라온다
+      ME.setFace(D.f); pop(1.3); popEl.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === at));
+      const h = popEl.querySelector('.pf-hero'), m = h.querySelector('.me'), S = sides(D.f); m.innerHTML = whole(D.f); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); h.querySelectorAll('.s0,.s1').forEach((e, i) => { e.innerHTML = S[i] || ''; });
+    }
+    else if (D.mt) { pop(1.1); popEl.querySelectorAll('[data-mt]').forEach((x) => x.setAttribute('aria-selected', String(x === at))); popEl.querySelector('.pf-log').hidden = D.mt !== 'log'; popEl.querySelector('.me-f').hidden = D.mt !== 'face'; }
+    else if (D.dt) { pop(1.1); dlTop = 0; openAll(D.dt, true); }
     else if (D.t) { dlTop = popEl.querySelector('.dl').scrollTop; popEl.hidden = true; popEl.innerHTML = ''; openDex(+D.t); after = null; dexBack = true; }
     else if (D.a === 'snd') { setMute(!mute); at.setAttribute('aria-checked', String(!mute)); }
     else if (D.a === 'mus') { const on = musOff(); if (P.bgm) P.bgm.set(on); pop(1); at.setAttribute('aria-checked', String(on)); }
@@ -338,13 +342,14 @@
 
   function openEvent() {
     P.event.open({ el: popEl, pop, shut, box: (h, cls, back) => openBox(h, cls, back), redraw: () => { drawMe(); drawCoin(); },
-      quest: (tab, back) => openBox('<h2>' + T('퀘스트') + '</h2>' + P.quest.html(tab), 'qst', back) });
+      quest: openQuest });
   }
+  function openQuest(tab, back) { openBox('<h2>' + T('퀘스트') + '</h2>' + P.quest.html(tab), 'qst', back); P.quest.seen(); drawMe(); }
   function openStore(kind, tab, from, cat) {
     openBox('<h2>' + T(kind === 'shop' ? '상점' : '가방') + '</h2><div></div>', 'store', from);
     ST.reset();
     const o = { cat, snd: pop, thumb: (id) => P.furniThumb ? P.furniThumb(id, ready) : '', go: (to, t) => { if (to === 'shop') openStore('shop', t === 'furni' ? 'furni' : 'item', () => openStore('bag', t === 'furni' ? 'furni' : 'item')); else { shut(); openDeco('furni'); } } };
-    ST[kind](popEl.querySelector('.box>div'), tab, o);
+    ST[kind](popEl.querySelector('.box>div'), tab, o); if (kind === 'bag') ME.bagSeen(ST.IDS);
   }
 
   const NA = ['달콤', '말랑', '배고픈', '수상한', '삐진', '용감한', '졸린', '신난', '새콤', '퍼펙트'], NB = ['집게', '젤리', '곰돌이', '토끼', '별사탕', '솜뭉치', '요정', '선장', '박사', '냥이'];
@@ -367,11 +372,15 @@
     ME.setName(q.value); q.blur(); pop(2); shut();
     if (first) { named = true; welcome(); }
   }
+  let touring = null;
   function welcome() {
     const dex = $('dex'); if (P.tower && P.tower.on) return; if (mode !== 'lobby' || P.autoTest) return;
     owe = !popEl.hidden || !!(dex && !dex.hidden && dex.offsetParent); if (owe) return;      // 다른 창이 열려 있으면 닫힌 뒤에 한다
     if (busy) { setTimeout(welcome, 400); return; }      // 막이 걷히는 중이면 걷힌 다음에
     if (!ME.name) { openName(); return; }
+    if (P.lobbyTour && P.tutor && P.tutor.tourDue()) {      // 처음 온 사람: 삐아리가 로비를 한 바퀴 보여 준다(coach.js)
+      P.tutor.toured(); touring = P.lobbyTour($('app'), { face: () => face('chick'), snd: pop, done: () => { touring = null; pop(1); welcome(); } }); return;
+    }
     const r = ME.back(); if (!r) { news(); return; }
     let gold = r.gold; const gifts = {}; for (const u of r.ups) { gold += u.gold; if (u.item) gifts[u.item] = (gifts[u.item] || 0) + 1; }
     tell(T('받지 않은 보상'), '<div class="gf">' + goldGot(gold) + '<span class="u-tag hot">Lv.' + r.now.lv + '</span></div><div class="gf-i">' + Object.keys(gifts).map((k) => '<span>' + ST.icon(k) + 'x' + gifts[k] + '</span>').join('') + '</div>' + line(T('클리어한 라운드 {n}개', { n: r.n })), T('받기'), 'ask name'); pop(2);
@@ -413,30 +422,45 @@
 
   const looksAll = () => { let n = 0, odd = 0; const L = []; for (const t of P.dexList()) { const have = P.have(t); if (!have) continue; const o = ME.looks(t.id, have); if (!t.secret) n++; if (o[t.id + '*']) odd++; L.push(...Object.keys(o).sort()); } return { n, odd, L }; };
   const oddAll = () => TYPES.filter((t) => P.ODD[t.id]).length;
-  function openMe() {
-    const l = ME.level(), a = looksAll(), sum = TYPES.reduce((n, t) => n + P.have(t), 0), cur = myFace(), done = cleared();
-    const nums = [[sum, '뽑은 인형'], [a.n + '/' + CORE.length, '도감'], [a.odd + '/' + oddAll(), '레어 컬러'], [done, '라운드'], [Math.floor(done / P.PER), '스테이지']];
-    openBox('<h2>' + T('내 정보') + '</h2>' + SK.row({ cls: 'tint big me-row', pic: '<span class="om-ico">' + face(cur) + '</span>', t: ME.name, s: ME.rank(l.lv) + ' · Lv.' + l.lv, more: '<i class="u-bar"><u style="width:' + (l.x / l.need * 100).toFixed(0) + '%"></u></i>', end: '<small>' + l.x + '/' + l.need + '</small>' }) +
-      '<div class="me-n">' + nums.map((x) => '<span><b>' + x[0] + '</b><i class="fit1">' + T(x[1]) + '</i></span>').join('') + '</div>' +
-      (a.L.length ? '<p class="u-note me-h">' + T('프로필') + '</p><div class="u-list u-grid me-f" style="--c:5">' + a.L.map((k) => '<button data-f="' + k + '" class="om-ico' + (k === cur ? ' on' : '') + '" aria-label="' + P.lookName(k) + '">' + face(k) + '</button>').join('') + '</div>' : '') +
-      '<div class="u-links"><button data-a="name">' + T('닉네임 변경') + '</button></div>', 'me');
+  const whole = (k) => { const o = P.look(k); return pic(TYPES.find((t) => t.id === o.id), 1, o.odd, true); };
+  const sides = (cur) => { const L = []; for (const t of TYPES) { const n = P.have(t), o = n ? ME.looks(t.id, n) : {}; for (const k in o) if (o[k] > 0 && k !== cur) L.push([o[k], k]); } return L.sort((x, y) => y[0] - x[0]).slice(0, 2).map((x) => whole(x[1])); };
+  function openMe(tab, still) {
+    const l = ME.level(), a = looksAll(), sum = TYPES.reduce((n, t) => n + P.have(t), 0), cur = myFace(), done = cleared(), all = oddAll(), art = P.lobbyArt, own = AP ? Object.values(AP.all()).reduce((n, v) => n + v, 0) : 0;
+    openBox('<h2>' + T('내 정보') + '</h2>' + P.profile.html({
+      me: whole(cur), side: sides(cur), name: ME.name, rank: ME.rank(l.lv), lv: l, gift: ME.giftOf(l.lv + 1), tab: tab === 'face' ? tab : 'log',
+      log: [[P.profile.FLAG, done + '/' + LIST.length, '라운드', done / LIST.length], [P.profile.CLAW, sum, '뽑은 인형', null], [art.dex, a.n + '/' + CORE.length, '도감', a.n / CORE.length], [P.rareIcon, a.odd + '/' + all, '레어 컬러', a.odd / all],
+        [art.room, own, '내 방 인형', null], [art.tower, T('{n}층', { n: P.tower ? P.tower.best : 0 }), '탑 최고 기록', null]],
+      faces: a.L.map((k) => '<button data-f="' + k + '" class="om-ico' + (k === cur ? ' on' : '') + '" aria-label="' + P.lookName(k) + '">' + face(k) + '</button>').join(''),
+    }), 'me' + (still ? ' still' : ''));
   }
 
-  let dexBack = false, dlTop = 0;
-  function openAll() {
+  let dexBack = false, dlTop = 0, dexTab = 'doll';
+  function openAll(tab, still) {
     if (!G || !G.dexCard) { pend = -2; return; }
-    const a = looksAll();
+    if (tab === 'doll' || tab === 'rare') dexTab = tab;
+    const a = looksAll(), rare = dexTab === 'rare';
     let seen = []; try { seen = JSON.parse(localStorage.getItem('pocketCrane.dexSeen')) || []; } catch (e) { /* 무시 */ }
     const card = (t) => {      // 그림 · 이름 · 단추. 못 만난 친구는 그림자와 ??? 만
-      const n = P.have(t), o = P.ODD[t.id], got = n && o && ME.looks(t.id, n)[t.id + '*'];
-      return '<button type="button" class="u-cell' + (n ? n >= 10 ? ' best' : '' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + pic(t) + (got ? '<u class="dl-odd" style="background:' + o.to + '" title="' + o.name + '"></u>' : '') + '</i><b class="fit1">' + (n ? t.name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(t.id)) + '</s>' + (seen.includes(t.id) ? '' : '<em class="u-tag hot">NEW</em>') : '') + '</button>';
+      const n = P.have(t);
+      return '<button type="button" class="u-cell' + (n ? n >= 10 ? ' best' : '' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + pic(t) + '</i><b class="fit1">' + (n ? t.name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(t.id)) + '</s>' + (seen.includes(t.id) ? '' : '<em class="u-tag hot">NEW</em>') : '') + '</button>';
+    };
+    const met = (t) => { const n = P.have(t); return n ? ME.looks(t.id, n)[t.id + '*'] || 0 : 0; };
+    const oddCard = (t) => {      // 만난 색은 그 색의 그림과 이름, 못 만난 색은 그림자
+      const n = met(t), k = t.id + '*';
+      return '<button type="button" class="u-cell' + (n ? ' rare' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + (n ? pic(t, 1, true) : pic(t)) + '</i><b class="fit1">' + (n ? P.ODD[t.id].name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(k)) + '</s>' + P.rareIcon : '') + '</button>';
     };
     const head = (hue, name, n) => '<h3 style="--h:' + hue + '"><span class="fit1">' + name + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</h3>';
     const secret = (t) => SK.row({ btn: 1, attr: 'data-t="' + TYPES.indexOf(t) + '"', cls: 'dl-sc' + (P.have(t) ? '' : ' none'), pic: pic(t), t: P.have(t) ? t.name : '???', s: SEC.open() ? T('비밀 기계에서 획득') : T('스테이지 1~5 인형 수집'), more: '<i class="u-bar"><u style="width:' + SEC.met() / SEC.total * 100 + '%"></u></i>', end: SEC.met() + '/' + SEC.total });
-    openBox('<h2>' + T('도감') + '</h2><p class="u-note fit1 dl-w">' + T('인형') + ' <b>' + a.n + '/' + CORE.length + '</b><span></span>' + T('레어 컬러') + ' <b>' + a.odd + '/' + oddAll() + '</b></p><div class="u-list u-grid dl" style="--c:4">' + P.STAGES.map((s, k) => {
+    const body = rare ? P.STAGES.map((s, k) => {
+      const L = TYPES.filter((t) => t.home === k + 1 && P.ODD[t.id]);
+      return L.length ? head(s.hue, s.name, L.filter(met).length + '/' + L.length) + L.map(oddCard).join('') : '';
+    }).join('') : P.STAGES.map((s, k) => {
       const L = TYPES.filter((t) => t.home === k + 1);
       return L.length ? head(s.hue, s.name, L.filter((t) => P.have(t) > 0).length + '/' + L.length) + (P.sets ? P.sets.html(k + 1) : '') + L.map(card).join('') : '';
-    }).join('') + (SEC ? head(P.SECRET.hue, T('비밀 인형')) + TYPES.filter((t) => t.secret).map(secret).join('') : '') + '</div>', 'map');
+    }).join('') + (SEC ? head(P.SECRET.hue, T('비밀 인형')) + TYPES.filter((t) => t.secret).map(secret).join('') : '');
+    const sum = (v, all) => ' <small>' + v + '/' + all + '</small>';
+    openBox('<h2>' + T('도감') + '</h2>' + SK.bar([['doll', T('인형') + sum(a.n, CORE.length)], ['rare', T('레어 컬러') + sum(a.odd, oddAll())]], dexTab, (v) => 'data-dt="' + v + '"') +
+      (rare ? '<p class="u-note fit1 dl-w">' + P.rareIcon + T('가끔 나오는 색이 다른 인형') + '</p>' : '') + '<div class="u-list u-grid dl" style="--c:' + (rare ? 3 : 4) + '">' + body + '</div>', 'map' + (still ? ' still' : ''));
     popEl.querySelector('.dl').scrollTop = dlTop; dlTop = 0;
   }
   function claimSet(s, k) {
@@ -471,6 +495,7 @@
 
   function stepBack() {
     if (busy) return true;
+    if (touring) { touring.end(); return true; }
     if (P.tower && P.tower.back()) return true;
     if (room.classList.contains('deco')) { const d = $('app').querySelector('[data-d=done]'); if (d) d.click(); return true; }
     if (!dexEl.hidden) { $('dexClose').click(); return true; }

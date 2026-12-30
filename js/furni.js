@@ -99,6 +99,8 @@
   const dear = (f) => { f.price = Math.round(f.price * (f.lv < 14 ? 1 : f.lv < 20 ? 1.3 : f.lv < 27 ? 1.6 : 2) / 10) * 10; };
   L.forEach(dear);
   const LATER = { 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 17, 21: 18, 22: 19, 23: 20, 24: 22, 25: 23, 26: 25, 27: 21, 28: 22, 29: 24, 30: 26, 31: 28, 32: 30, 33: 33, 34: 36 };
+  const NOW = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 12, 13, 13, 14, 15, 16, 16, 17, 18, 19, 20, 20, 21, 22, 23, 23, 24], now = (f) => { f.lv = NOW[f.lv || 1]; };
+  L.forEach(now);
   const SIZE = { RX: 46, Z0: -20, ZF: 38, H: 44, W: 27, HV: 32, el: 0.42, cy: 11.5 };
   P.roomSize = Object.assign({}, SIZE);
   const def = (id) => L.find((f) => f.id === id);
@@ -558,7 +560,7 @@
   P.addRoom = function (o) {
     if (o.en && P.EN) Object.assign(P.EN, o.en);
     const rows = (o.items ? o.items(F) : []); P.TD(rows); const nm = [o.name]; P.TD(nm); o.name = nm[0];
-    for (const f of rows) { f.room = o.n; f.price = f.price * (o.cost || 1); dear(f); if (o.n > 1) f.lv = LATER[f.lv] || f.lv; L.push(f); }
+    for (const f of rows) { f.room = o.n; f.price = f.price * (o.cost || 1); dear(f); if (o.n > 1) f.lv = LATER[f.lv] || f.lv; now(f); L.push(f); }
     for (const k in o.make || {}) MAKE[k] = () => o.make[k](K);
     for (const k in o.paper || {}) PAPER[k] = (q) => o.paper[k](q, K);
     Object.assign(SCALE, o.scale); Object.assign(LIGHT, o.light);

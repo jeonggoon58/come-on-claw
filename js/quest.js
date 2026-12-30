@@ -13,12 +13,12 @@
   const MAX = 3, GV = 2;
   const goal = (q, lv) => lv < q.goals.length ? q.goals[lv] : q.goals[q.goals.length - 1] + q.step * (lv - q.goals.length + 1);
   const num = (x) => Math.max(0, Math.floor(Number(x)) || 0);
-  let D = { v: {}, lv: {}, t: 0, g: GV };
+  let D = { v: {}, lv: {}, t: 0, g: GV, c: 0 };
   function load() {
     if (P.autoTest) return;
     try {
       const o = JSON.parse(localStorage.getItem(KEY)) || {};
-      D.t = num(o.t);
+      D.t = num(o.t); D.c = num(o.c);
       for (const q of LIST) { D.v[q.k] = Math.min(1e6, num(o.v && o.v[q.k])); D.lv[q.k] = Math.min(1e5, num(o.lv && o.lv[q.k])); }
       if (o.g !== GV) for (const q of LIST) { D.lv[q.k] = 0; while (D.v[q.k] >= goal(q, D.lv[q.k])) D.lv[q.k]++; }
     } catch (e) { /* 처음부터 */ }
@@ -50,7 +50,7 @@
     while ((q.gift !== 'ticket' || D.t < MAX) && D.v[q.k] >= goal(q, D.lv[q.k])) {
       const n = amount(q);
       banner(pic(q) + '<span><b>' + T('퀘스트 완료!') + '</b>' + q.name(goal(q, D.lv[q.k])) + '</span><em>+' + n + '</em>');
-      D.lv[q.k]++; got++;
+      D.lv[q.k]++; D.c++; got++;
       if (q.gift === 'ticket' || !P.me) Q.gain(1); else { save(); if (q.gift === 'gold') P.me.earn(n); else P.me.give(q.gift, 1); }
     }
     return got;
@@ -79,7 +79,7 @@
     tickets: () => D.t,
     gain(n) { D.t += n; save(); if (Q.onChange) Q.onChange(); },
     MAX,
-    use() { if (D.t <= 0) return false; D.t--; save(); if (Q.onChange) Q.onChange(); for (const q of LIST) claim(q); return true; },
+    use() { if (D.t <= 0) return false; D.t--; if (P.me) P.me.used('ticket'); save(); if (Q.onChange) Q.onChange(); for (const q of LIST) claim(q); return true; },
     add(k, n) {
       if (P.daily) P.daily.add(k, n);
       const q = LIST.find((x) => x.k === k);
@@ -88,10 +88,12 @@
       if (!claim(q)) save();
     },
     row, prizeBox, CHECK,
+    fresh: () => D.c + (P.daily ? P.daily.fresh().reduce((a, n) => a + n, 0) : 0),
+    seen() { if (D.c) { D.c = 0; save(); } if (P.daily) P.daily.seen(); },
     html(want) {      // want = 먼저 보여 줄 장(0 오늘, 1 주간, 2 반복)
       const repeat = LIST.map((q) => { const n = goal(q, D.lv[q.k]), v = Math.min(D.v[q.k], n); return row(q.k, q.name(n), v, n, pic(q), amount(q), false, q.gift === 'ticket' && D.t >= MAX); }).join('');
       if (!P.daily) return '<div class="qs-all"><div class="qs-panes"><div class="qs-pane">' + repeat + '</div></div></div>';
-      const sel = want !== undefined ? want : P.daily.left() ? 0 : P.daily.weekLeft() ? 1 : 2, names = [T('일일'), T('주간'), T('반복')];      // 오늘 것을 다 했으면 주간부터
+      const [fd, fw] = P.daily.fresh(), sel = want !== undefined ? want : fd ? 0 : fw ? 1 : D.c ? 2 : P.daily.left() ? 0 : P.daily.weekLeft() ? 1 : 2, names = [T('일일'), T('주간'), T('반복')];      // 새로 깬 것이 있는 장부터. 없으면 오늘, 오늘 것을 다 했으면 주간
       return '<div class="qs-all"><div class="qs-tabs" role="tablist">' + names.map((t, i) => '<button type="button" role="tab" id="qsT' + i + '" aria-controls="qsP' + i + '" aria-selected="' + (i === sel) + '" data-qt="' + i + '">' + t + '</button>').join('') + '</div><div class="qs-panes">' +
         [P.daily.html(), P.daily.weekHtml(), repeat].map((h, i) => '<div class="qs-pane' + (i === sel ? '' : ' off') + '" role="tabpanel" id="qsP' + i + '" aria-labelledby="qsT' + i + '">' + h + '</div>').join('') + '</div></div>';
     },

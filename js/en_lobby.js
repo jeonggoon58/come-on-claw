@@ -24,7 +24,7 @@ Object.assign(window.PC.EN = window.PC.EN || {}, {
   '닉네임을 입력하세요': 'Enter a nickname',
   '받기': 'Collect',
   '뽑은 인형': 'Dolls won',
-  '레어 컬러': 'Rare Colors',
+  '레어 컬러': 'Rare Colors', '가끔 나오는 색이 다른 인형': 'Dolls in a color you rarely see', '아직 뽑은 인형이 없습니다': 'No dolls yet',
   '프로필': 'Profile',
   '라운드 {n} 클리어': 'Round {n}, cleared',
   '라운드 {n} 플레이': 'Play round {n}',

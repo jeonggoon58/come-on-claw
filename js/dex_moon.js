@@ -45,7 +45,7 @@
       const o = P.ODD && P.ODD[t.id];
       if (!o || !P.me) return '';
       const c = P.me.looks(t.id, n)[t.id + '*'] || 0;
-      return '<div class="u-row dx-odd' + (c ? '' : ' no') + '"><i class="u-pic">' + (c ? G.dollIcon ? G.dollIcon(t, 1, true, true) : t.icon : '?') + '</i><span class="u-mid"><b class="fit1">' + (c ? o.name : P.T('레어 컬러')) + '</b>' + (c ? '<span class="dx-bt">' + A.row(A.btn(t.id + '*')) + '</span>' : '') + '</span>' + spots(t.id + '*', 1) + '</div>';
+      return '<div class="u-row dx-odd' + (c ? '' : ' no') + '"><i class="u-pic">' + (c ? G.dollIcon ? G.dollIcon(t, 1, true, true) : t.icon : '?') + '</i><span class="u-mid"><b class="fit1">' + (c ? o.name : '???') + '</b><small class="dx-rare">' + (P.rareIcon || '') + P.T('레어 컬러') + (c ? '<span class="dx-bt">' + A.row(A.btn(t.id + '*')) + '</span>' : '') + '</small></span>' + spots(t.id + '*', 1) + '</div>';
     }
     function spots(key, max) {
       if (!P.whereIs || !P.me) return '';
