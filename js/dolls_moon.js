@@ -471,8 +471,11 @@
         }
       });
       const out = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), q = new THREE.Vector3(), c = new THREE.Vector3(), mid = new THREE.Vector3();
-      const top = Math.max(0, ...big.map((e) => e.k)), trunk = big.filter((e) => e.k > top * 0.55);
-      const limb = (p) => { let k = 9; for (const e of trunk) { const l = q.copy(p).applyMatrix4(e.inv).length() || 1e-6; k = Math.min(k, (l - e.form.rad(q.multiplyScalar(1 / l))) * e.k * t.r); } const f = trunk.length ? Math.min(Math.max((k - 0.1) / 0.45, 0), 1) : 0; return f * f * (3 - 2 * f); };
+      const peep = [], hold = new THREE.Vector3(); let held = 0;
+      src.traverse((m) => { if (!m.isMesh || !m.material.userData.eye) return; const k = sz(m) * t.r, p = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), o = peep.find((e) => e.p.distanceTo(p) < Math.max(e.k, k) * 0.7); if (!o) peep.push({ p, k }); else if (k > o.k) { o.p = p; o.k = k; } });
+      const seat = (p) => { hold.set(0, 0, 0); held = 0; for (const e of peep) { const u = Math.min(Math.max((2.8 - e.p.distanceTo(p) / e.k) / 1.5, 0), 1), w = u * u * (3 - 2 * u); hold.addScaledVector(e.p, w).addScaledVector(p, -w); held += w; } if (held > 1) { hold.divideScalar(held); held = 1; } return hold; };      // p 에서 눈 가운데까지 옮겨 갈 만큼
+      const top = Math.max(0, ...big.map((e) => e.k)), trunk = big.filter((e) => e.k > top * 0.55);      // 몸통이 공 모양이 아니면(컵케이크, 푸딩, 유령, 복주머니) 어디가 몸인지 모른다 → 통째로 거의 안 눌린다. 전에는 장식을 몸으로 알아서 집는 순간 체리가 크림 속으로 사라졌다
+      const limb = (p) => { if (top < 0.4) return 1; let k = 9; for (const e of trunk) { const l = q.copy(p).applyMatrix4(e.inv).length() || 1e-6; k = Math.min(k, (l - e.form.rad(q.multiplyScalar(1 / l))) * e.k * t.r); } const f = trunk.length ? Math.min(Math.max((k - 0.1) / 0.45, 0), 1) : 0; return f * f * (3 - 2 * f); };
       byMat.forEach((list, mat) => {
         const pos = [], nor = [], uv = [], idx = [], col = [], lay = [], arm = [], lit = mat.isMeshBasicMaterial || mat.transparent;
         for (const m of list) {
@@ -501,7 +504,8 @@
           };
           if (whole && box[2] < 0.28 * t.r) follow(mid);
           for (let i = 0; i < A.position.count; i++) {
-            v.fromBufferAttribute(A.position, i).applyMatrix4(m.matrixWorld); pos.push(v.x, v.y, v.z); arm.push(all < 0 ? limb(v) : all); if (once) lay.push(once[0] - v.x, once[1] - v.y, once[2] - v.z, once[3]); else follow(v);
+            v.fromBufferAttribute(A.position, i).applyMatrix4(m.matrixWorld); pos.push(v.x, v.y, v.z); if (once) lay.push(once[0] - v.x, once[1] - v.y, once[2] - v.z, once[3]); else follow(v);
+            const la = lay.length - 4; seat(q.set(v.x + lay[la], v.y + lay[la + 1], v.z + lay[la + 2])); lay[la] += hold.x; lay[la + 1] += hold.y; lay[la + 2] += hold.z; lay[la + 3] *= 1 - held; arm.push(all < 0 ? limb(v) : all, held);
             let ao = 1;
             for (const e of near) {
               const l = q.copy(v).applyMatrix4(e.inv).length() || 1e-6;
@@ -516,7 +520,7 @@
           }
           for (let i = 0, n = I ? I.count : A.position.count; i < n; i += 3) { const x = I ? I.getX(i) : i, y = I ? I.getX(i + 1) : i + 1, z = I ? I.getX(i + 2) : i + 2; if (flip) idx.push(b + x, b + z, b + y); else idx.push(b + x, b + y, b + z); }
         }
-        const geo = geoOf(pos, nor, uv, idx, col); geo.setAttribute('lay', new THREE.Float32BufferAttribute(lay, 4)); geo.setAttribute('arm', new THREE.Float32BufferAttribute(arm, 1));
+        const geo = geoOf(pos, nor, uv, idx, col); geo.setAttribute('lay', new THREE.Float32BufferAttribute(lay, 4)); geo.setAttribute('arm', new THREE.Float32BufferAttribute(arm, 2));
         out.push({ geo, mat, shadow: list.some((m) => m.castShadow), get: list.some((m) => m.receiveShadow) });
       });
       const pile = HAIR[t.base || t.id];
@@ -524,9 +528,9 @@
         const rnd = rng(77 + t.id.charCodeAt(0));
         const few = LOD > 1 ? [pile[0] * 0.3, pile[1] * 1.1, pile[2] * 1.9] : LOD ? [pile[0] * 0.45, pile[1] * 1.05, pile[2] * 1.55] : pile;
         fur.forEach((list, mat) => {
-          const geo = hairs(list, solids, t.r, few, rnd), A = geo.attributes.position, arm = [];
-          for (let i = 0; i < A.count; i++) arm.push(limb(v.fromBufferAttribute(A, i - i % 3)));      // 한 가닥은 뿌리를 따라간다
-          geo.setAttribute('arm', new THREE.Float32BufferAttribute(arm, 1)); out.push({ geo, mat: mat.userData.base || mat, shadow: false, get: false });
+          const geo = hairs(list, solids, t.r, few, rnd), A = geo.attributes.position, arm = [], lay = [];
+          for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i - i % 3); const a = limb(v); seat(v); arm.push(a, held); lay.push(hold.x, hold.y, hold.z, 1); }      // 한 가닥은 뿌리를 따라간다
+          geo.setAttribute('arm', new THREE.Float32BufferAttribute(arm, 2)); geo.setAttribute('lay', new THREE.Float32BufferAttribute(lay, 4)); out.push({ geo, mat: mat.userData.base || mat, shadow: false, get: false });
         });
       }
       if (at) for (const b of out) b.geo.translate(-at[0] * t.r, -at[1] * t.r, -at[2] * t.r);
