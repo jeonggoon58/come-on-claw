@@ -106,7 +106,7 @@ Object.assign(window.PC.EN = window.PC.EN || {}, {
   '꽁꽁 얼음판': 'Frozen Floor', '눈 속 숨바꼭질': 'Snowy Hideout', '위에 있는 인형부터': 'Top dolls first',
   '칼바람 바늘': 'Icy Wind', '더 빠른 바늘': 'Faster needle',
   '장갑 한 켤레': 'Two Mittens',
-  '잔잔한 파도': 'Gentle Waves', '알록달록 해변': 'Colorful Beach', '레어 컬러를 찾으세요': 'Find the rare color',
+  '잔잔한 파도': 'Gentle Waves', '알록달록 해변': 'Colorful Beach', '색이 다른 인형을 찾으세요': 'Find the one in a new color',
   '모래성 쌓기': 'Sandcastle',
   '큰 파도': 'Big Wave',
   '말랑 젤리': 'Squishy Jelly', '달콤한 짝꿍': 'Sweet Pair',

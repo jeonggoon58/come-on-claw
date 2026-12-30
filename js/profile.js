@@ -6,10 +6,6 @@
   Object.assign(P.EN = P.EN || {}, { '기록': 'Records', '프로필 인형': 'Profile Doll', '내 방 인형': 'In My Room', '탑 최고 기록': 'Best Tower' });
   Object.assign(P.JA = P.JA || {}, { '기록': 'きろく', '프로필 인형': 'アイコンの子', '내 방 인형': 'マイルームの子', '탑 최고 기록': 'タワーのベスト' });
 
-  let rareN = 0;
-  const RARE = '<svg class="rare" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pfRare" x1="0" y1="0" x2="1" y2="1"><stop offset=".22" stop-color="#ff5f9e"/><stop offset=".5" stop-color="#a06bff"/><stop offset=".78" stop-color="#1fb9e6"/></linearGradient></defs><path d="M10.500 1.500Q13 8 19.500 10.500 13 13 10.500 19.500 8 13 1.500 10.500 8 8 10.500 1.500z" fill="url(#pfRare)" stroke="#fff" stroke-width="1.400" stroke-linejoin="round"/><path d="M18.500 13.500Q19.600 17.100 23 18.200 19.600 19.300 18.500 22.800 17.400 19.300 14 18.200 17.400 17.100 18.500 13.500z" fill="url(#pfRare)" stroke="#fff" stroke-width="1"/></svg>';
-  Object.defineProperty(P, 'rareIcon', { get: () => RARE.replace(/pfRare/g, 'pfRare' + rareN++) });
-
   const star = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.52 : r; d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); } return d + 'Z'; };
   const hang = (x, y, r) => '<path d="M' + x + ' 14V' + (y - r) + '" stroke="#e9b45a" stroke-width="1.400"/><path d="' + star(x, y, r) + '" fill="url(#pfGold)" stroke="#d98f1a" stroke-width="1.600" stroke-linejoin="round"/>';
   const puff = (y, c, L) => '<g fill="' + c + '">' + L.map((q) => '<circle cx="' + q[0] + '" cy="' + (y + q[1]) + '" r="' + q[2] + '"/>').join('') + '<rect x="16" y="' + (y + 6) + '" width="300" height="60"/></g>';

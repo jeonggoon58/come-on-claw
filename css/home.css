@@ -105,8 +105,8 @@ button { margin: 0; padding: 0; border: 0; cursor: pointer; -webkit-tap-highligh
 .u .dl .u-cell .bts { margin: 0; }
 .u .dl .u-cell > .bts + em { position: absolute; right: calc(-3 * var(--p)); top: calc(-4 * var(--p)); font-style: normal; }
 .u .dl .u-cell.best { background: var(--tint); box-shadow: 0 0 0 calc(2 * var(--p)) #f2ab2b; }
-.u .dl .u-cell.rare { background: linear-gradient(150deg, #ffe1ee, #ece2ff 55%, #dcf4fb); box-shadow: inset 0 0 0 calc(2 * var(--p)) #fff, 0 0 0 1px #d9c4ea; } .u .dl .u-cell > .rare { position: absolute; left: calc(3 * var(--p)); top: calc(3 * var(--p)); width: calc(25 * var(--p)); height: calc(25 * var(--p)); }
-.u .dl-w { display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--p)); } .u .dl-w .rare { flex: none; width: calc(18 * var(--p)); height: calc(18 * var(--p)); } .u .u-tabs button small { font-size: .86em; opacity: .85; }
+.u .dl .dl-two { position: absolute; left: 50%; top: calc(36 * var(--p)); margin-left: calc(6 * var(--p)); width: calc(28 * var(--p)); height: calc(28 * var(--p)); box-shadow: 0 0 0 calc(2 * var(--p)) #fff; }
+.dl-w b { font-weight: 400; color: var(--hot); }
 .u .dl .dl-sc { grid-column: 1 / -1; padding-top: var(--g1); padding-bottom: var(--g1); }
 .u .dl .dl-sc .u-bar { margin-top: calc(2 * var(--p)); }
 .u .dl .dl-sc.none .u-pic { opacity: .5; }
@@ -182,6 +182,7 @@ html:not([lang=ko]) .nk-e, html:not([lang=ko]) .me-top small, html:not([lang=ko]
 .u .u-list.pf-log { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g1); margin-top: calc(9 * var(--p)); } .u .u-list[hidden] { display: none; }
 .u .pf-log, .u .me-f { height: calc(196 * var(--p)); align-content: start; }
 .pf-t { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: calc(5 * var(--p)) calc(8 * var(--p)); height: calc(56 * var(--p)); box-sizing: border-box; padding: 0 calc(10 * var(--p)); border-radius: calc(16 * var(--p)); background: var(--row); text-align: left; }
+.pf-t:first-child { grid-column: 1 / -1; }
 .pf-t > i { width: calc(32 * var(--p)); height: calc(32 * var(--p)); } .pf-t > i > svg { display: block; width: 100%; height: 100%; } .pf-t > span { min-width: 0; line-height: 1.15; } .pf-t small { display: block; font-size: var(--f5); color: var(--sub); } .pf-t b { display: block; font-weight: 400; font-size: var(--f2); font-variant-numeric: tabular-nums; }
 .u .pf-t > .u-bar { grid-column: 1 / -1; height: max(5px, calc(6 * var(--p))); text-decoration: none; } .u .pf-no { grid-column: 1 / -1; }
 .u .me-f button { aspect-ratio: 1; min-width: 0; border-radius: 50%; }

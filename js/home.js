@@ -254,7 +254,7 @@
     const ask = popEl.querySelector('.box.ask');
     if ((e.target === popEl && !ask) || e.target.closest('[data-x]')) { pop(0.8); shut(); return; }
     if (e.target.closest('[data-back]')) { stepBack(); return; }
-    const at = e.target.closest('[data-r],[data-a],[data-s],[data-n],[data-f],[data-t],[data-mt],[data-dt],[data-l],[data-hand],[data-set],[data-sr],[data-qt]'); if (!at) return;
+    const at = e.target.closest('[data-r],[data-a],[data-s],[data-n],[data-f],[data-t],[data-mt],[data-l],[data-hand],[data-set],[data-sr],[data-qt]'); if (!at) return;
     const D = at.dataset;
     if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload()); }
     else if (D.a === 'newroom') { const i = +D.i; after = null; shut(); toRoom(() => { if (P.roomTurn) P.roomTurn(i); }); }
@@ -273,7 +273,6 @@
       const h = popEl.querySelector('.pf-hero'), m = h.querySelector('.me'), S = sides(D.f); m.innerHTML = whole(D.f); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); h.querySelectorAll('.s0,.s1').forEach((e, i) => { e.innerHTML = S[i] || ''; });
     }
     else if (D.mt) { pop(1.1); popEl.querySelectorAll('[data-mt]').forEach((x) => x.setAttribute('aria-selected', String(x === at))); popEl.querySelector('.pf-log').hidden = D.mt !== 'log'; popEl.querySelector('.me-f').hidden = D.mt !== 'face'; }
-    else if (D.dt) { pop(1.1); dlTop = 0; openAll(D.dt, true); }
     else if (D.t) { dlTop = popEl.querySelector('.dl').scrollTop; popEl.hidden = true; popEl.innerHTML = ''; openDex(+D.t); after = null; dexBack = true; }
     else if (D.a === 'snd') { setMute(!mute); at.setAttribute('aria-checked', String(!mute)); }
     else if (D.a === 'mus') { const on = musOff(); if (P.bgm) P.bgm.set(on); pop(1); at.setAttribute('aria-checked', String(on)); }
@@ -420,47 +419,34 @@
     LB.unveil();      // 더 알릴 것이 없다: 새 기계의 천이 걷히거나 막대가 차오른다
   }
 
-  const looksAll = () => { let n = 0, odd = 0; const L = []; for (const t of P.dexList()) { const have = P.have(t); if (!have) continue; const o = ME.looks(t.id, have); if (!t.secret) n++; if (o[t.id + '*']) odd++; L.push(...Object.keys(o).sort()); } return { n, odd, L }; };
-  const oddAll = () => TYPES.filter((t) => P.ODD[t.id]).length;
+  const looksAll = () => { let n = 0; const L = []; for (const t of P.dexList()) { const have = P.have(t); if (!have) continue; const o = ME.looks(t.id, have); if (!t.secret) n++; L.push(...Object.keys(o).sort()); } return { n, L }; };
   const whole = (k) => { const o = P.look(k); return pic(TYPES.find((t) => t.id === o.id), 1, o.odd, true); };
   const sides = (cur) => { const L = []; for (const t of TYPES) { const n = P.have(t), o = n ? ME.looks(t.id, n) : {}; for (const k in o) if (o[k] > 0 && k !== cur) L.push([o[k], k]); } return L.sort((x, y) => y[0] - x[0]).slice(0, 2).map((x) => whole(x[1])); };
   function openMe(tab, still) {
-    const l = ME.level(), a = looksAll(), sum = TYPES.reduce((n, t) => n + P.have(t), 0), cur = myFace(), done = cleared(), all = oddAll(), art = P.lobbyArt, own = AP ? Object.values(AP.all()).reduce((n, v) => n + v, 0) : 0;
+    const l = ME.level(), a = looksAll(), sum = TYPES.reduce((n, t) => n + P.have(t), 0), cur = myFace(), done = cleared(), art = P.lobbyArt, own = AP ? Object.values(AP.all()).reduce((n, v) => n + v, 0) : 0;
     openBox('<h2>' + T('내 정보') + '</h2>' + P.profile.html({
       me: whole(cur), side: sides(cur), name: ME.name, rank: ME.rank(l.lv), lv: l, gift: ME.giftOf(l.lv + 1), tab: tab === 'face' ? tab : 'log',
-      log: [[P.profile.FLAG, done + '/' + LIST.length, '라운드', done / LIST.length], [P.profile.CLAW, sum, '뽑은 인형', null], [art.dex, a.n + '/' + CORE.length, '도감', a.n / CORE.length], [P.rareIcon, a.odd + '/' + all, '레어 컬러', a.odd / all],
+      log: [[P.profile.FLAG, done + '/' + LIST.length, '라운드', done / LIST.length], [P.profile.CLAW, sum, '뽑은 인형', null], [art.dex, a.n + '/' + CORE.length, '도감', a.n / CORE.length],
         [art.room, own, '내 방 인형', null], [art.tower, T('{n}층', { n: P.tower ? P.tower.best : 0 }), '탑 최고 기록', null]],
       faces: a.L.map((k) => '<button data-f="' + k + '" class="om-ico' + (k === cur ? ' on' : '') + '" aria-label="' + P.lookName(k) + '">' + face(k) + '</button>').join(''),
     }), 'me' + (still ? ' still' : ''));
   }
 
-  let dexBack = false, dlTop = 0, dexTab = 'doll';
-  function openAll(tab, still) {
+  let dexBack = false, dlTop = 0;
+  function openAll() {
     if (!G || !G.dexCard) { pend = -2; return; }
-    if (tab === 'doll' || tab === 'rare') dexTab = tab;
-    const a = looksAll(), rare = dexTab === 'rare';
+    const a = looksAll();
     let seen = []; try { seen = JSON.parse(localStorage.getItem('pocketCrane.dexSeen')) || []; } catch (e) { /* 무시 */ }
     const card = (t) => {      // 그림 · 이름 · 단추. 못 만난 친구는 그림자와 ??? 만
-      const n = P.have(t);
-      return '<button type="button" class="u-cell' + (n ? n >= 10 ? ' best' : '' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + pic(t) + '</i><b class="fit1">' + (n ? t.name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(t.id)) + '</s>' + (seen.includes(t.id) ? '' : '<em class="u-tag hot">NEW</em>') : '') + '</button>';
-    };
-    const met = (t) => { const n = P.have(t); return n ? ME.looks(t.id, n)[t.id + '*'] || 0 : 0; };
-    const oddCard = (t) => {      // 만난 색은 그 색의 그림과 이름, 못 만난 색은 그림자
-      const n = met(t), k = t.id + '*';
-      return '<button type="button" class="u-cell' + (n ? ' rare' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + (n ? pic(t, 1, true) : pic(t)) + '</i><b class="fit1">' + (n ? P.ODD[t.id].name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(k)) + '</s>' + P.rareIcon : '') + '</button>';
+      const n = P.have(t), two = n && P.ODD[t.id] && ME.looks(t.id, n)[t.id + '*'];
+      return '<button type="button" class="u-cell' + (n ? n >= 10 ? ' best' : '' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + pic(t) + '</i>' + (two ? '<i class="om-ico dl-two">' + pic(t, 1, true) + '</i>' : '') + '<b class="fit1">' + (n ? t.name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(t.id)) + '</s>' + (seen.includes(t.id) ? '' : '<em class="u-tag hot">NEW</em>') : '') + '</button>';
     };
     const head = (hue, name, n) => '<h3 style="--h:' + hue + '"><span class="fit1">' + name + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</h3>';
     const secret = (t) => SK.row({ btn: 1, attr: 'data-t="' + TYPES.indexOf(t) + '"', cls: 'dl-sc' + (P.have(t) ? '' : ' none'), pic: pic(t), t: P.have(t) ? t.name : '???', s: SEC.open() ? T('비밀 기계에서 획득') : T('스테이지 1~5 인형 수집'), more: '<i class="u-bar"><u style="width:' + SEC.met() / SEC.total * 100 + '%"></u></i>', end: SEC.met() + '/' + SEC.total });
-    const body = rare ? P.STAGES.map((s, k) => {
-      const L = TYPES.filter((t) => t.home === k + 1 && P.ODD[t.id]);
-      return L.length ? head(s.hue, s.name, L.filter(met).length + '/' + L.length) + L.map(oddCard).join('') : '';
-    }).join('') : P.STAGES.map((s, k) => {
+    openBox('<h2>' + T('도감') + '</h2><p class="u-note fit1 dl-w">' + T('인형') + ' <b>' + a.n + '/' + CORE.length + '</b></p><div class="u-list u-grid dl" style="--c:4">' + P.STAGES.map((s, k) => {
       const L = TYPES.filter((t) => t.home === k + 1);
       return L.length ? head(s.hue, s.name, L.filter((t) => P.have(t) > 0).length + '/' + L.length) + (P.sets ? P.sets.html(k + 1) : '') + L.map(card).join('') : '';
-    }).join('') + (SEC ? head(P.SECRET.hue, T('비밀 인형')) + TYPES.filter((t) => t.secret).map(secret).join('') : '');
-    const sum = (v, all) => ' <small>' + v + '/' + all + '</small>';
-    openBox('<h2>' + T('도감') + '</h2>' + SK.bar([['doll', T('인형') + sum(a.n, CORE.length)], ['rare', T('레어 컬러') + sum(a.odd, oddAll())]], dexTab, (v) => 'data-dt="' + v + '"') +
-      (rare ? '<p class="u-note fit1 dl-w">' + P.rareIcon + T('가끔 나오는 색이 다른 인형') + '</p>' : '') + '<div class="u-list u-grid dl" style="--c:' + (rare ? 3 : 4) + '">' + body + '</div>', 'map' + (still ? ' still' : ''));
+    }).join('') + (SEC ? head(P.SECRET.hue, T('비밀 인형')) + TYPES.filter((t) => t.secret).map(secret).join('') : '') + '</div>', 'map');
     popEl.querySelector('.dl').scrollTop = dlTop; dlTop = 0;
   }
   function claimSet(s, k) {
