@@ -8,15 +8,15 @@
     '패키지': 'Packs', '스타터 패키지': 'Starter Pack', '바다 방 패키지': 'Seaside Pack', '과자 방 패키지': 'Sweets Pack', '우주 방 패키지': 'Space Pack', '광고 없이 보상 받기': 'Ad-Free Rewards', '골드 {n}': '{n} gold',
     '1회 한정': 'One time only',
     '가구 6개 + 벽지 + 바닥': '6 pieces + wall + floor', '중복 벽지·바닥은 골드 {n}': 'Duplicate wall/floor: +{n} gold',
-    '하루 횟수는 그대로입니다': 'Daily limits stay the same',
+    '자동 광고 제거 · 하루 횟수 동일': 'No auto ads · same limits',
     '오늘 품절': 'Tomorrow', '미성년자는 보호자 동의가 필요합니다': "Minors need a parent's consent", '구매 복원': 'Restore Purchases', '미리 보기 · 결제되지 않음': 'Preview · no real money',
     '{name} 구매 완료': '{name} purchased', '구매를 취소했습니다': 'Purchase canceled', '보호자 승인 대기 중': 'Waiting for approval', '스토어에 연결할 수 없습니다': "Can't reach the store", '구매를 복원했습니다': 'Purchases restored', '복원할 구매가 없습니다': 'Nothing to restore',
-    '광고 자리': 'Ad Goes Here', '끝까지 보면 보상 지급': 'Watch to the end for the reward', '시험 결제': 'Test Purchase', '실제로 결제되지 않습니다': 'No real charge', '구매': 'Buy',
+    '광고 자리': 'Ad Goes Here', '자동 광고': 'Auto Ad', '끝까지 보면 보상 지급': 'Watch to the end for the reward', '시험 결제': 'Test Purchase', '실제로 결제되지 않습니다': 'No real charge', '구매': 'Buy',
     '광고 미리보기': 'Ad preview', '광고 동의': 'Ad Choices',
     '충전': 'Top Up', '골드': 'Gold', '스타터': 'Starter', '방 세트': 'Room Sets', '광고 없이': 'Ad-Free', '라운드 한 판에 1개': '1 coin per round', '아이템과 가구를 살 때': 'For items and furniture',
   });
 
-  const GATE = 5, ADS = { coin: { n: 3, day: 4 }, star: { n: 1, day: 3 }, gold: { day: 3 } };
+  const GATE = 5, ADS = { coin: { n: 3, day: 4 }, star: { n: 1, day: 3 }, gold: { day: 3 } }, AUTO = { stage: 3, every: 5 };      // AUTO: 저절로 뜨는 광고. 몇 스테이지부터, 코인 몇 개마다
   const SET = { sea: ['shell', 'beach', 'lightho', 'palm', 'rugfish', 'win3', 'w_wave', 'f_sand'], sweet: ['donut', 'cookie', 'cake', 'candylamp', 'rugcookie', 'win4', 'w_candy', 'f_waffle'], space: ['rocketbed', 'rocket', 'planet', 'scope', 'ruggal', 'win5', 'w_star', 'f_space'] };
   const GOODS = [
     { id: 'starter', part: 'money', won: 1100, usd: 0.99, coin: 20, gold: 800, candy: 2 },
@@ -27,10 +27,10 @@
   ];
   const item = (id) => GOODS.find((g) => g.id === id), num = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 
-  const D = { v: 1, d: '', a: {}, b: {}, own: {}, tx: [], late: [], test: 0 };
+  const D = { v: 1, d: '', a: {}, b: {}, own: {}, tx: [], late: [], n: 0, test: 0 };
   if (!P.autoTest) try {
     const o = JSON.parse(localStorage.getItem(KEY));
-    if (o) { D.d = String(o.d || ''); D.test = o.test ? 1 : 0; if (Array.isArray(o.tx)) D.tx = o.tx.map(String).slice(-300); if (Array.isArray(o.late)) D.late = o.late.filter(item); for (const k in ADS) if (num((o.a || {})[k])) D.a[k] = num(o.a[k]); for (const g of GOODS) { if (num((o.b || {})[g.id])) D.b[g.id] = num(o.b[g.id]); if ((o.own || {})[g.id]) D.own[g.id] = 1; } }
+    if (o) { D.d = String(o.d || ''); D.test = o.test ? 1 : 0; D.n = Math.min(num(o.n), 99); if (Array.isArray(o.tx)) D.tx = o.tx.map(String).slice(-300); if (Array.isArray(o.late)) D.late = o.late.filter(item); for (const k in ADS) if (num((o.a || {})[k])) D.a[k] = num(o.a[k]); for (const g of GOODS) { if (num((o.b || {})[g.id])) D.b[g.id] = num(o.b[g.id]); if ((o.own || {})[g.id]) D.own[g.id] = 1; } }
   } catch (e) { /* 처음부터 */ }
   const save = () => { if (!P.autoTest) try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장을 못 쓰는 환경 */ } };
   function roll() {
@@ -49,7 +49,7 @@
   const pass = () => !!D.own.reward_pass;
 
   const PLAY = '<svg class="py-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4" width="21" height="16" rx="5" fill="#fff"/><path d="M10 8.200v7.600l6.200-3.800z" fill="#ea2f79"/></svg>';
-  let busy = false;
+  let busy = false, just = false, fresh = false;      // just = 방금 골라 본 광고가 있다, fresh = 이 화면에서 한 판이라도 했다
   const left = (k) => { roll(); return Math.max(0, ADS[k].day - (D.a[k] || 0)); };
   const may = (k) => on() && (pass() || part('ads')) && left(k) > 0, canAd = (k) => may(k) && (pass() || box().ready());
   const TEXT = { coin: ['광고 보기', '받기'], star: ['광고 보고 이어하기', '이어하기'], gold: ['광고 보기', '더 받기'] };
@@ -67,10 +67,22 @@
     try {
       hush(true);
       if (!free) try { ok = !!(await box().show()); } catch (e) { ok = false; }
-      if (ok) { roll(); D.a[k] = (D.a[k] || 0) + 1; save(); give(); }
+      if (ok) { roll(); D.a[k] = (D.a[k] || 0) + 1; save(); give(); if (!free) just = true; }
       if (!free && box().closed) await box().closed();      // 상은 바로 적고, 음악은 광고 화면이 닫힌 뒤에
     } finally { busy = false; hush(false); }
     return ok;
+  }
+  const autoOn = (st) => st >= AUTO.stage && !pass() && part('ads') && !!box().auto;
+  function spent(st) {
+    just = false; if (!autoOn(st)) return;
+    fresh = true; D.n++; save();
+    if (D.n >= AUTO.every - 2) box().auto.ready();      // 미리 받아 둔다
+  }
+  function auto(st) {
+    if (busy || just || !fresh || D.n < AUTO.every || !autoOn(st) || !box().auto.ready()) return null;      // 아직 못 받았거나 방금 다른 광고를 봤으면 다음 길목에서
+    const n = D.n, hush = (v) => { if (P.bgm && P.bgm.hold) P.bgm.hold(v); };
+    busy = true; D.n = 0; save(); hush(true);
+    return Promise.resolve().then(() => box().auto.show()).catch(() => false).then((ok) => { busy = false; hush(false); if (!ok) { D.n = n; save(); } return !!ok; });
   }
 
   const PAPER = { w_wave: 220, f_sand: 220, w_candy: 290, f_waffle: 310, w_star: 390, f_space: 420 };
@@ -112,7 +124,7 @@
   if (!P.autoTest) { if (live() && live().start) live().start(GOODS, pending, on); }
 
   const name = (g) => g.id === 'starter' ? T('스타터 패키지') : g.id === 'set_sea' ? T('바다 방 패키지') : g.id === 'set_sweet' ? T('과자 방 패키지') : g.id === 'set_space' ? T('우주 방 패키지') : g.id === 'reward_pass' ? T('광고 없이 보상 받기') : g.coin ? T('코인 {n}개', { n: g.coin }) : T('골드 {n}', { n: g.gold.toLocaleString() });
-  const note = (g) => g.id === 'starter' ? T('1회 한정') : g.set ? (!D.own[g.id] && back(g) ? T('중복 벽지·바닥은 골드 {n}', { n: back(g) }) : T('가구 6개 + 벽지 + 바닥')) : g.id === 'reward_pass' ? T('하루 횟수는 그대로입니다') : '';
+  const note = (g) => g.id === 'starter' ? T('1회 한정') : g.set ? (!D.own[g.id] && back(g) ? T('중복 벽지·바닥은 골드 {n}', { n: back(g) }) : T('가구 6개 + 벽지 + 바닥')) : g.id === 'reward_pass' ? T('자동 광고 제거 · 하루 횟수 동일') : '';
   const kind = (g) => g.set || g.id === 'starter' || g.id === 'reward_pass' ? 'pack' : g.coin ? 'coin' : 'gold';
   const GIFT = '<svg class="py-gift" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10.5" width="18" height="11" rx="2" fill="#ff5f9e" stroke="#fff6e8" stroke-width="1.6"/><rect x="2" y="6.5" width="20" height="5.5" rx="1.8" fill="#ff85b4" stroke="#fff6e8" stroke-width="1.6"/><path d="M10 7h4v14h-4z" fill="#ffd34d"/><path d="M12 6.5C9 1 4.5 2.5 6 5.200c.8 1.400 3.5 1.5 6 1.300 2.5.2 5.200.1 6-1.300C19.5 2.5 15 1 12 6.5z" fill="#ffd34d" stroke="#e08f1d" stroke-width="1"/></svg>';
   const CATS = () => [['coin', T('코인'), CO.icon], ['gold', T('골드'), ST.coin], ['pack', T('패키지'), GIFT]];
@@ -156,6 +168,13 @@
   }
   const demo = {
     ready: () => true,
+    auto: {
+      ready: () => true,
+      show: () => sheet('<h2 class="fit1">' + T('자동 광고') + '</h2><i class="py-bar"><u></u></i><div class="u-btns"><button type="button" class="u-b q py-no" disabled>3</button></div>', (e, end) => {
+        let n = 3; const b = e.querySelector('.py-no'), t = setInterval(() => { if (--n > 0) { b.textContent = n; return; } clearInterval(t); b.disabled = false; b.textContent = T('닫기'); }, 1000);
+        b.onclick = () => end(true);
+      }),
+    },
     show: () => sheet('<h2 class="fit1">' + T('광고 자리') + '</h2><p class="u-note fit1">' + T('끝까지 보면 보상 지급') + '</p><i class="py-bar"><u></u></i><div class="u-btns"><button type="button" class="u-b py-ok" disabled>3</button><button type="button" class="u-b q py-no">' + T('닫기') + '</button></div>', (e, end) => {
       let n = 3; const b = e.querySelector('.py-ok'), t = setInterval(() => { if (--n > 0) { b.textContent = n; return; } clearInterval(t); b.disabled = false; b.textContent = T('받기'); }, 1000);
       b.onclick = () => end(true); e.querySelector('.py-no').onclick = () => { clearInterval(t); end(false); };
@@ -167,7 +186,7 @@
   };
 
   P.pay = {
-    ADS, GOODS, SET, PAPER, GATE, OPEN, get mode() { return mode(); }, get on() { return on(); }, get pass() { return pass(); }, left, offer, watch, cats, has, coinRow, html, press, buy, restore, pending,
+    ADS, AUTO, GOODS, SET, PAPER, GATE, OPEN, get mode() { return mode(); }, get on() { return on(); }, get pass() { return pass(); }, left, offer, watch, spent, auto, cats, has, coinRow, html, press, buy, restore, pending,
     sells: (k) => on() && part(k),
     packs: () => on() && GOODS.some(shown),
     need: () => mode() === 'test' || CO.n() < CO.MAX,      // 코인 창의 광고 단추: 코인이 모자랄 때만(미리 보기에서는 늘)

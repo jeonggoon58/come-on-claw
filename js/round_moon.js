@@ -162,8 +162,18 @@
       if (ready_) cardEl.hidden = true; else openCard('intro');
     }
 
+    const stage = () => SEC ? 99 : LIST[idx].st;      // 비밀 기계는 끝까지 온 사람의 것이라 뒤 스테이지로 친다
+    let resting = false;
+    function rest(f) {
+      if (resting) return;
+      const p = P.pay ? P.pay.auto(stage()) : null;
+      if (!p) { f(); return; }
+      resting = true;
+      p.then(() => { resting = false; if (live) try { f(); } catch (e) { kill(e); } });
+    }
     function pay(act) {
       if (!CO.spend()) { want = { act, from: cardKind === 'empty' && want ? want.from : cardKind }; openCard('empty'); return; }
+      if (P.pay) P.pay.spent(stage());
       cardEl.hidden = true;
       if (act === 'go') { started = true; mode = 'play'; idleAt = -1; hint = !SEC && idx > 0 && idx < 3; coach = !SEC && idx === 0 && cleared() === 0 && !G.autoTest && !(P.tutor && P.tutor.done()) ? 1 : 0; if (idx === P.PER && fresh20()) { G.toast(T('화면을 끌면 옆에서 보임')); state.toastT = 3.5; } }
       else begin(idx, true);
@@ -278,7 +288,7 @@
       try {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         if (act === 'leave') { stepBack(); return; }
-        if (act === 'home') { e.preventDefault(); leave(); return; }
+        if (act === 'home') { e.preventDefault(); rest(leave); return; }
         if (act === 'tower' || act === 'quests') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; P.hop('index.html?at=lobby&play=' + act); return; }
         if (act === 'tale') {
           if (++tale.p < P.stageOf(tale.n)[tale.kind].length) { drawTale(); return; }
@@ -289,16 +299,16 @@
         if (act === 'adstar') { P.pay.watch('star', () => { if (!live || cardKind !== 'lost' || !items.star()) return; cardEl.hidden = true; mode = 'play'; idleAt = -1; chip(); }); return; }
         if (act === 'adgold') { const g = more(); P.pay.watch('gold', () => { ME.earn(g); paid.more = g; const n = cardEl.querySelector('.st-gold b'); if (n) n.textContent = '+' + goldSum(); b.remove(); if (G.ding) G.ding('great'); }); return; }
         if (act === 'swap') { if (P.daily && P.daily.swap()) { if (G.ding) G.ding('great'); emptyDraw(); } return; }
-        if (act === 'end' && SEC) { tales += '.end.'; openTale('end', 99, () => { if (!ghost()) P.secret.tell(2); leave(); }); return; }
-        if (act === 'end') { openTale('end', LIST[idx].st, () => { if (idx + 1 < N && (idx + 1) % (5 * P.PER)) goTo(idx + 1); else leave(); }); return; }
+        if (act === 'end' && SEC) { tales += '.end.'; openTale('end', 99, () => { if (!ghost()) P.secret.tell(2); rest(leave); }); return; }
+        if (act === 'end') { openTale('end', LIST[idx].st, () => rest(() => { if (idx + 1 < N && (idx + 1) % (5 * P.PER)) goTo(idx + 1); else leave(); })); return; }
         if (act === 'candy' || act === 'key') { if (items.save(act)) { cardEl.hidden = true; mode = 'play'; idleAt = -1; chip(); } return; }
-        if (act === 'go' || act === 'retry') { pay(act); return; }
+        if (act === 'go') { pay(act); return; }
+        if (act === 'retry') { if (CO.n() > 0 || AD.on) rest(() => pay(act)); else pay(act); return; }      // 코인이 없으면 광고 없이 코인 카드로
         if (act === 'start') { pay(want.act); return; }
         if (act === 'cardback') { openCard(want.from); return; }
-        cardEl.hidden = true;
-        if (act === 'again') goTo(idx);
-        else if (act === 'next' || act === 'skip') goTo(Math.min(idx + 1, N - 1));
-        else if (act === 'list') { openMenu(); showList(); }
+        if (act === 'again') rest(() => { cardEl.hidden = true; goTo(idx); });
+        else if (act === 'next' || act === 'skip') rest(() => { cardEl.hidden = true; goTo(Math.min(idx + 1, N - 1)); });
+        else { cardEl.hidden = true; if (act === 'list') { openMenu(); showList(); } }
       } catch (err) { kill(err); }
     });
 
@@ -314,7 +324,7 @@
         else if (mode === 'play' && (started || used > 0) && remain().length) {
           openMenu();
           if (menuOpen) menuEl.innerHTML = box('<h2>' + T('나갈까요?') + '</h2><p class="u-note fit1">' + T('사용한 코인은 반환되지 않습니다') + '</p><div class="u-btns">' + SK.btn(T('계속하기'), 'data-act="resume"', { ic: 'play' }) + SK.btn(T('나가기'), 'data-act="leave"', { q: 1, ic: 'home' }) + '</div>');
-        } else if (mode !== 'wait') leave();
+        } else if (mode !== 'wait') rest(leave);
       } catch (e) { kill(e); }
       return live || 'go';
     }
@@ -356,7 +366,7 @@
       try {
         const qt = e.target.closest && e.target.closest('[data-qt]'); if (qt) { Q.tab(qt); return; }      // 퀘스트 창의 탭(로비는 home.js 가 부른다)
         if (act === 'resume') closeMenu();
-        else if (act === 'leave' || act === 'home') { e.preventDefault(); leave(); }
+        else if (act === 'leave' || act === 'home') { e.preventDefault(); rest(leave); }
         else if (act === 'snd') { snd.dispatchEvent(new Event('pointerdown', { cancelable: true })); redraw(); if (P.bgm) P.bgm.sync(); }
         else if (act === 'mus') { P.bgm.set(P.bgm.off()); redraw(); }
         else if (act === 'list') showList();
@@ -364,7 +374,7 @@
         else if (act === 'back') redraw();
         else if (act === 'tutor') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; P.hop(link('design.html', 'tutor=1&stage=1')); }
         else if (act === 'quest') menuEl.innerHTML = box('<h2>' + T('퀘스트') + '</h2>' + Q.html(), 'back');
-        else if (act === 'again' || act === 'pick' || act === 'skip') { mode = 'play'; closeMenu(); goTo(act === 'pick' ? +b.getAttribute('data-i') : act === 'skip' ? Math.min(idx + 1, N - 1) : idx); }
+        else if (act === 'again' || act === 'pick' || act === 'skip') rest(() => { mode = 'play'; closeMenu(); goTo(act === 'pick' ? +b.getAttribute('data-i') : act === 'skip' ? Math.min(idx + 1, N - 1) : idx); });
       } catch (err) { kill(err); }
     });
     window.addEventListener('keydown', (e) => {
