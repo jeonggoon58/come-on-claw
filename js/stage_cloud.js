@@ -3,15 +3,6 @@
   const P = window.PC;
   if (!P || !P.addStage) return;
 
-  P.FAR.claw[10] = {
-    coat: 0xfff0ee, glow: 0x3a1c28, trim: 0xff8fb2, badge: 0xffa3bf, tint: [1, 0.74, 0.8], belt: 0xffffff,
-    emblem: ({ on, mat, slab, shape, BALL, ROD }) => {
-      on(slab(shape([[-0.22, -0.15], [0.22, -0.15], [0.27, 0.12], [0.12, 0], [0, 0.2], [-0.12, 0], [-0.27, 0.12]]), 0.05, 0.028), 'gold', mat(0, 0, 0.06));
-      for (const [x, y, r] of [[-0.27, 0.15, 0.05], [0, 0.24, 0.06], [0.27, 0.15, 0.05]]) on(BALL, 'mark', mat(x, y, 0.1, 0, 0, 0, r, r, r));
-      on(ROD, 'mark', mat(0, -0.1, 0.13, 0, 0, Math.PI / 2, 0.028, 0.4, 0.028));
-    },
-  };
-
   P.addStage(10, (K) => {
     const { TAU, grad, glow, disc, oval, poly, line, spark, rnd } = K;
     const PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, SUN = [262, 316];

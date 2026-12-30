@@ -238,7 +238,7 @@ PC.cabinet = function (G, scene, look, gloss, rrect, sill) {
     }
   }
   parent = trolley;
-  const coat = PC.clawLook(PC.stageNow).coat;
+  const coat = PC.clawLook().coat;      // 수레는 낀 집게의 색, 가로 다리(bridge)는 기계의 색
   box(enamel,coat,0,0,0,3.92,2.15,3.56,.53,true);
   box(metal,steel,0,-.65,0,3.99,.22,3.64,.09);
   box(enamel,ink,0,-1.02,0,3.35,.65,2.92,.27);

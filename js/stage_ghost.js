@@ -2,16 +2,6 @@
 (function () {
   const P = window.PC;
   if (!P || !P.addStage) return;
-  P.FAR.claw[8] = {
-    coat: 0x35c493, glow: 0x05301f, trim: 0xb48cff, badge: 0x3b1a68, tint: [0.62, 1, 0.84], cap: 0xf4f0ff,
-    emblem: ({ THREE, on, mat, BALL, ROD, TAU }) => {
-      on(new THREE.TorusGeometry(0.22, 0.03, 8, 32), 'trim', mat(0, 0, 0.09));
-      for (let i = 0; i < 4; i++) on(ROD, 'trim', mat(0, 0, 0.08, 0, 0, i / 4 * Math.PI, 0.018, 0.42, 0.018));
-      for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; on(BALL, i % 2 ? 'gold' : 'mark', mat(Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.11, 0, 0, 0, 0.055, 0.055, 0.05)); }
-      on(BALL, 'gold', mat(0, 0, 0.1, 0, 0, 0, 0.07, 0.07, 0.06));
-    },
-  };
-
   P.addStage(8, (K) => {
     const { TAU, grad, fillAll, glow, disc, oval, poly, line, spark, rnd } = K;
     const PI = Math.PI;

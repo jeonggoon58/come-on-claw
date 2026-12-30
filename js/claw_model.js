@@ -3,15 +3,6 @@
   const P = window.PC;
   if (!P) return;
   const TAU = Math.PI * 2;
-  const LOOKS = [
-    { coat: 0xf2307e, glow: 0x3c0620, trim: 0x7fdcc6, badge: 0xfff3dc, tint: [1, 0.36, 0.62], emblem: 'star' },
-    { coat: 0x2f86dc, glow: 0x061f45, trim: 0xe9fbff, badge: 0xffffff, tint: [0.42, 0.74, 1], emblem: 'flake', cap: 0xffffff },
-    { coat: 0xff6a4a, glow: 0x471006, trim: 0xfff0b8, badge: 0xfff6dd, tint: [1, 0.55, 0.36], emblem: 'shell', belt: 0xfffaf0 },
-    { coat: 0x8f4e34, glow: 0x24100a, trim: 0xffd1e3, badge: 0xfff3dc, tint: [1, 0.5, 0.72], emblem: 'heart', cap: 0xff86b4, sprinkle: true },
-    { coat: 0x5a35d8, glow: 0x170650, trim: 0x8ff2ff, badge: 0x241a68, tint: [0.62, 0.5, 1], emblem: 'planet' },
-  ];
-  P.clawLook = (n) => LOOKS[(n || 1) - 1] || P.FAR && P.FAR.claw[n] || LOOKS[0];      // 6~10 은 stage_*.js 가 꽂는다
-
   function fuse(THREE, list) {
     const by = {};
     for (const e of list) (by[e[1]] = by[e[1]] || []).push(e);
@@ -92,7 +83,7 @@
       }
     }
     {
-      const M = mat(0, 0.8, 1.21, -0.68), on = (g, k, x) => H.push([g, k, M.clone().multiply(x || I)]);
+      const M = look.awn ? mat(0, 0.86, 1.33, -0.68) : mat(0, 0.8, 1.21, -0.68), on = (g, k, x) => H.push([g, k, M.clone().multiply(x || I)]);
       on(ROD, 'badge', mat(0, 0, 0, Math.PI / 2, 0, 0, 0.42, 0.12, 0.42)); on(new THREE.TorusGeometry(0.42, 0.055, 10, 40), 'gold', mat(0, 0, 0.05));
       const e = look.emblem, up = mat(0, 0, 0.06);
       if (typeof e === 'function') e({ THREE, on, mat, slab, shape, ROD, BALL, TAU, up });
@@ -102,7 +93,20 @@
       else if (e === 'heart') { const s = new THREE.Shape(); s.moveTo(0, -0.24); s.bezierCurveTo(-0.34, 0, -0.26, 0.26, -0.1, 0.22); s.bezierCurveTo(-0.03, 0.2, 0, 0.14, 0, 0.12); s.bezierCurveTo(0, 0.14, 0.03, 0.2, 0.1, 0.22); s.bezierCurveTo(0.26, 0.26, 0.34, 0, 0, -0.24); on(slab(s, 0.05, 0.05), 'mark', up); }
       else { on(BALL, 'gold', mat(0, 0, 0.1, 0, 0, 0, 0.17, 0.17, 0.12)); on(new THREE.TorusGeometry(0.27, 0.03, 8, 32), 'led', mat(0, 0, 0.12, 1.15, 0, 0.35)); }
     }
-    if (look.cap) {
+    if (look.awn) {
+      const W = 12, N = 12, R = 12, prof = [[0.42, 1.27], [0.62, 1.245], [0.9, 1.17], [1.14, 1.05], [1.33, 0.88], [1.46, 0.66], [1.535, 0.42], [1.55, 0.2]];
+      const at = (t) => { const x = Math.min(t, 0.999) * (prof.length - 1), i = Math.floor(x), f = x - i; return [prof[i][0] + (prof[i + 1][0] - prof[i][0]) * f, prof[i][1] + (prof[i + 1][1] - prof[i][1]) * f]; };
+      for (let w = 0; w < W; w++) {
+        const pos = [], idx = [];
+        for (let j = 0; j <= N; j++) {
+          const u = j / N, a = (w - 0.5 + u) / W * TAU, end = 0.7 + 0.16 * Math.sqrt(Math.max(0, 1 - Math.pow(u * 2 - 1, 2))), puff = 1 + 0.018 * Math.sin(u * Math.PI);
+          for (let i = 0; i <= R; i++) { const t = i / R, p = at(Math.min(t / 0.9, 1) * end), k = (t > 0.9 ? 1 - (t - 0.9) / 0.1 * 0.07 : 1) * puff; pos.push(Math.sin(a) * p[0] * k, p[1] - (t > 0.9 ? (t - 0.9) * 0.4 : 0), Math.cos(a) * p[0] * k); if (j < N && i < R) { const q = j * (R + 1) + i, v = q + R + 1; idx.push(q, q + 1, v, v, q + 1, v + 1); } }
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+        H.push([g, w % 2 ? 'mark' : 'icing', I]);
+      }
+      H.push([new THREE.TorusGeometry(0.46, 0.06, 8, 32), 'gold', mat(0, 1.27, 0, Math.PI / 2)]);
+    } else if (look.cap) {      // 지붕에 흘러내린 눈·생크림
       const N = 60, R = 14, pos = [], idx = [], prof = [[0, 1.27], [0.5, 1.25], [0.86, 1.17], [1.12, 1.05], [1.32, 0.88], [1.45, 0.66], [1.52, 0.44], [1.54, 0.22]];
       const at = (t) => { const x = Math.min(t, 0.999) * (prof.length - 1), i = Math.floor(x), f = x - i; return [prof[i][0] + (prof[i + 1][0] - prof[i][0]) * f, prof[i][1] + (prof[i + 1][1] - prof[i][1]) * f]; };
       for (let j = 0; j <= N; j++) {

@@ -40,11 +40,11 @@ window.PC && (PC.makeTitle = function (R) {
   star.g.rotation.z = star.rz = Math.atan2(GRIP[0], GRIP[1]);
   const REACH = 7.7, hold = Math.hypot(GRIP[0], GRIP[1]) * HR, SOLE = 1.36;                        // 집게 몸통에서 잡은 자리까지, 잡은 자리에서 인형 가운데까지, 가운데에서 발끝까지(배수)
   star.y = -REACH - hold; star.g.position.y = star.y;
-  const SIDE = [{ x: 1, z: 0 }, { x: -1, z: 0 }], LOOK = P.clawLook(1), KIT = P.clawKit(THREE, SIDE, LOOK);
+  const SIDE = [{ x: 1, z: 0 }, { x: -1, z: 0 }], LOOK = P.clawLook(''), KIT = P.clawKit(THREE, SIDE, LOOK);
   const V = (x, y, z) => new THREE.Vector3(x, y, z), UPV = V(0, 1, 0);
   const LEDS = new THREE.MeshBasicMaterial({ color: 0x9ff2df }), STEEL = std(0x9aa1b5, 0.3, 1), CREAM = std(0xfff3dc, 0.4), BLADE = std(0xe6e8f4, 0.18, 1);
   STEEL.envMap = BLADE.envMap = env; STEEL.envMapIntensity = 1; BLADE.envMapIntensity = 1.25; BLADE.vertexColors = true;
-  const CM = { coat: PINK, chrome: CHROME, gold: GOLD, steel: STEEL, dark: DARK, coil: DARK, led: LEDS, lens: MINT, trim: MINT, badge: CREAM, mark: PINK, icing: CREAM };
+  const CM = { coat: PINK, chrome: CHROME, gold: GOLD, steel: STEEL, dark: DARK, coil: DARK, led: LEDS, lens: MINT, trim: MINT, badge: std(LOOK.badge, 0.35), mark: PINK, icing: CREAM };
   for (const [kit, y] of [[KIT.hub, 0], [KIT.cap, 1.5 * K]]) for (const k in kit) add(kit[k], CM[k], 0, y, 0, claw).scale.setScalar(K);
   const seg = (geo, a, b, r, mat) => { const d = b.clone().sub(a), l = d.length(), m = add(geo, mat, 0, 0, 0, claw); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(r, l, r); m.quaternion.setFromUnitVectors(UPV, d.normalize()); return m; };
   for (const k of [-1, 1]) {

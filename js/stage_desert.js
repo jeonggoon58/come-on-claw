@@ -2,14 +2,6 @@
 (function () {
   const P = window.PC;
   if (!P || !P.addStage) return;
-  P.FAR.claw[7] = {
-    coat: 0x12a199, glow: 0x03302f, trim: 0xffcf7a, badge: 0xfff2d6, tint: [1, 0.76, 0.36], cap: 0xf7b951,
-    emblem: ({ on, mat, BALL, ROD, TAU }) => {
-      on(BALL, 'gold', mat(0, 0, 0.1, 0, 0, 0, 0.14, 0.14, 0.09));
-      for (let i = 0; i < 12; i++) on(ROD, i % 2 ? 'mark' : 'gold', mat(0, 0, 0.08, 0, 0, i / 12 * TAU).multiply(mat(0, 0.235, 0, 0, 0, 0, 0.026, i % 2 ? 0.06 : 0.1, 0.026)));
-    },
-  };
-
   P.addStage(7, (K) => {
     const { TAU, grad, fillAll, glow, disc, oval, poly, line, spark, rnd } = K;
     const PI = Math.PI;

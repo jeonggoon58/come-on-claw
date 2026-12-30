@@ -2,7 +2,7 @@
 (function () {
   const P = window.PC;
   if (!P) return;
-  const FAR = P.FAR = { art: {}, song: {}, claw: {} };
+  const FAR = P.FAR = { art: {}, song: {} };
   P.addStage = (n, make) => { FAR.art[n] = make; };
 
   FAR.ST = [

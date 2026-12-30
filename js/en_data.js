@@ -121,7 +121,7 @@ Object.assign(window.PC.EN = window.PC.EN || {}, {
   '되감기 태엽': 'Rewind Key', '방금 놓친 1회 취소': 'Undoes your last miss',
   '배치 리셋권': 'Shuffle Ticket', '인형 다시 섞기 (별 유지)': 'Shuffles dolls, keeps stars',
   '골드 {n}에 구매': 'Buy for {n} gold', '살까요?': 'Buy?', '아이템': 'Items', '가구': 'Furniture', '벽지·바닥': 'Walls', '{name} {n}개': '{name} x{n}',
-  '전체': 'All', '보유': 'Owned',
+  '전체': 'All', '보유': 'Owned', '집게': 'Claws',
   '먼지뿐': 'Just dust',
 
  '일일 퀘스트': 'Daily Quests', '반복 퀘스트': 'Repeat Quests', '{h}시간': '{h}h', '{m}분': '{m}m', '가득': 'Full', '인형 {n}회 쓰다듬기': 'Pet dolls {n} {n|time|times}', '가구 {n}회 옮기기': 'Move furniture {n} {n|time|times}', '라운드 {n}회 클리어': 'Clear {n} {n|round|rounds}',

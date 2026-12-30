@@ -39,7 +39,7 @@
   }
   const say = (el, h, bad) => { const m = el.querySelector('.st-say'); if (!m) return; m.innerHTML = h; m.classList.add('on'); m.classList.toggle('bad', !!bad); };
 
-  const TABS = P.TD([['item', '아이템'], ['furni', '가구'], ['wall', '벽지·바닥']]);
+  const TABS = P.TD([['item', '아이템'], ['furni', '가구'], ['wall', '벽지·바닥'], ['claw', '집게']]);      // 집게 = 스킨(claw_skin.js)
   const tagGo = (price, id, lock) => lock ? '<span class="u-go st-no">' + P.skin.ic('lock') + 'Lv.' + lock + '</span>' : '<span class="u-go' + (ask === id ? ' hot' : M.gold < price ? ' st-no' : '') + '">' + (ask === id ? T('살까요?') : money(price)) + '</span>';
   const buyAttr = (id, name, price) => 'data-buy="' + id + '" aria-label="' + name + ', ' + T('골드 {n}에 구매', { n: price }) + '"';
   const goldRow = () => '<p class="st-top">' + goldPill() + '</p>';
@@ -52,6 +52,10 @@
       let h = (pc === 'coin' ? PY.coinRow() : goldRow()) + SK.bar(tabs, tab, (v) => 'data-tab="' + v + '"');
       if (tab === 'pack') h += (C.length > 1 ? '<div class="st-cats py-cats">' + C.map((c) => '<button type="button" data-cat="' + c[0] + '" class="' + (c[0] === pc ? 'on' : '') + '">' + c[2] + c[1] + '</button>').join('') + '</div>' : '') + PY.html(pc);
       else if (tab === 'item') h += '<div class="u-list">' + ITEMS.filter((t) => t.id !== 'ticket' || !PY || !PY.sells('money')).map((t) => SK.row({ btn: 1, attr: buyAttr(t.id, t.name, t.price), pic: icon(t.id), n: M.has(t.id) || '', t: t.name, s: t.desc, end: tagGo(t.price, t.id) })).join('') + '</div>';
+      else if (tab === 'claw') h += '<div class="u-list u-grid st-fix st-claw" style="--c:2">' + P.CLAWS.map((c) => {
+        const id = 'claw_' + c.id, on = M.claw === c.id, had = !c.id || M.owns(id);
+        return '<button type="button" class="u-cell st-card' + (on ? ' on' : '') + '" ' + (had ? 'data-claw="' + c.id + '" aria-pressed="' + on + '" aria-label="' + c.name + '"' : buyAttr(id, c.name, c.price)) + '><i class="u-pic" data-th="' + id + '"></i><b class="fit1">' + c.name + '</b>' + (on ? '<span class="u-go q">' + T('사용 중') + '</span>' : had ? '<span class="u-go">' + T('사용') + '</span>' : tagGo(c.price, id)) + '</button>';
+      }).join('') + '</div>';
       else {
         const S = P.season, sn = (f) => !!f.season && !!S && f.season === S.id;      // 계절 물건은 그 계절에만 나온다(season.js)
         const list = F.filter((f) => f.price && (!f.season || sn(f)) && (tab === 'wall' ? f.cat === 'wall' || f.cat === 'floor' : f.cat !== 'wall' && f.cat !== 'floor'));
@@ -76,11 +80,13 @@
       if (b.dataset.tab) { tab = b.dataset.tab; cat = 'all'; ask = null; el.innerHTML = ''; draw(); o.snd(1); return; }
       if (b.dataset.cat) { cat = b.dataset.cat; ask = null; el.querySelector('.u-list').scrollTop = 0; draw(); o.snd(1); return; }
       if (b.dataset.pay) { P.pay.press(b.dataset.pay).then((m) => { if (m && el.isConnected && tab === 'pack') { draw(m[0], m[1]); o.snd(m[1] ? 0.6 : 2); } }); return; }
+      if (b.dataset.claw !== undefined) { if (M.claw !== b.dataset.claw) { M.clawSet(b.dataset.claw); ask = null; draw(); o.snd(1.5); } return; }
       const id = b.dataset.buy; if (!id) return;
-      const t = item(id), f = t || P.FURNI.find((x) => x.id === id), r = press(id, f.price, draw);
+      const skin = id.startsWith('claw_') && P.CLAWS.find((c) => c.id === id.slice(5)), t = item(id), f = skin || t || P.FURNI.find((x) => x.id === id), r = press(id, f.price, draw);
       if (r === false) { draw(T('골드 부족'), true); o.snd(0.6); return; }
       if (r === null) { draw(); o.snd(1); return; }
       if (t) M.give(id, 1); else M.ownAdd(id);
+      if (skin) M.clawSet(skin.id);      // 사면 바로 낀다
       draw(T('구매 완료')); o.snd(2);
     };
     draw();
@@ -133,6 +139,7 @@
     '.u .u-go b{font-weight:400}.u .u-go.st-no{background:var(--off);color:var(--off-t);box-shadow:none}.u .u-go.st-no .coin{filter:grayscale(1) opacity(.55)}' +
     '.u .u-cell>.u-pic[data-th]{background-position:center;background-size:contain;background-repeat:no-repeat}'+
     '.u .st-card>.u-pic{width:100%;height:calc(68*var(--p));background:center/contain no-repeat}.u .st-card .u-cnt{right:0}.u .st-card>.u-go{width:100%;min-width:0;padding:0 calc(4*var(--p));margin-bottom:calc(3*var(--p))}.u .st-card:disabled{opacity:1}' +
+    '.u .st-claw .st-card>.u-pic{height:calc(108*var(--p));border-radius:calc(12*var(--p));background-color:#4a3192;background-size:auto 90%}.u .st-claw .st-card.on{background:var(--tint)}' +
     '.u .st-card>.u-tag{position:absolute;z-index:1;left:calc(4*var(--p));top:calc(4*var(--p))}.u .st-card.sn{background:var(--tint)}.u .st-sn{grid-column:1/-1;margin:0;font-size:var(--f4);color:var(--sub)}' +
     '.u .u-say.bad{color:var(--hot-d)}';
   document.head.appendChild(css);

@@ -3,22 +3,6 @@
   const P = window.PC;
   if (!P || !P.addStage) return;
 
-  P.FAR.claw[9] = {
-    coat: 0xc42f35, glow: 0x34070c, trim: 0x3fae8a, badge: 0xfff1d4, tint: [1, 0.62, 0.36], belt: 0xffd98c,
-    emblem: ({ THREE, on, mat, slab, ROD }) => {
-      const R = 0.31, r = R / 2, T3 = Math.PI * 2 / 3;
-      ['mark', 'trim', 'gold'].forEach((k, i) => {
-        const s = new THREE.Shape(), a = i * T3 + Math.PI / 2, b = a + T3, c = Math.cos, d = Math.sin;
-        s.moveTo(0, 0);
-        s.absarc(c(a) * r, d(a) * r, r, a + Math.PI, a, false);
-        s.absarc(0, 0, R, a, b, false);
-        s.absarc(c(b) * r, d(b) * r, r, b, b + Math.PI, true);
-        on(slab(s, 0.035, 0.012), k, mat(0, 0, 0.06));
-      });
-      on(ROD, 'badge', mat(0, 0, 0.1, Math.PI / 2, 0, 0, 0.05, 0.06, 0.05));
-    },
-  };
-
   P.addStage(9, (K) => {
     const { TAU, grad, fillAll, glow, disc, oval, poly, line, rnd } = K;
     const PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t;

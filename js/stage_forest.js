@@ -2,15 +2,6 @@
 (function () {
   const P = window.PC;
   if (!P || !P.addStage) return;
-  P.FAR.claw[6] = {
-    coat: 0x3f9d4e, glow: 0x08240f, trim: 0xffe9bd, badge: 0xfff6e4, tint: [0.5, 0.86, 0.46], cap: 0xe8403c, sprinkle: true,
-    emblem: ({ THREE, on, mat, BALL, ROD }) => {
-      on(ROD, 'trim', mat(0, -0.1, 0.09, 0, 0, 0, 0.075, 0.2, 0.05));
-      on(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), 'icing', mat(0, -0.02, 0.09, 0, 0, 0, 0.25, 0.23, 0.09));
-      for (const [x, y, r] of [[-0.1, 0.06, 0.045], [0.09, 0.05, 0.04], [0.01, 0.13, 0.045]]) on(BALL, 'badge', mat(x, y, 0.165, 0, 0, 0, r, r, 0.025));
-    },
-  };
-
   P.addStage(6, (K) => {
     const { TAU, grad, fillAll, glow, disc, oval, line, spark, rnd } = K;
     const PI = Math.PI;

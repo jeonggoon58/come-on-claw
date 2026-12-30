@@ -29,7 +29,13 @@
 
   const PLATE = '<svg class="lb-pl" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">' + ['<path d="M22 53H218Q236 53 236 37Q236 21 218 21C192 21 178 19 166 12C148 1 92 1 74 12C62 19 48 21 22 21Q4 21 4 37Q4 53 22 53Z" '].map((d) => d + 'fill="#c98e78" stroke="#c98e78" stroke-width="10" transform="translate(0 1.500)"/>' + d + 'fill="#ffe6cf" stroke="#ffe9d2" stroke-width="7"/>' + d + 'fill="url(#mNight)"/>').join('') + '<path d="M70 18.500C92 5 148 5 170 18.500" fill="none" stroke="#9a83e2" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>';
   const prong = (m) => '<svg class="' + (m ? 'lb-pl2' : 'lb-pl1') + '" viewBox="0 0 92 84" aria-hidden="true"><g' + (m ? ' transform="translate(92 0) scale(-1 1)"' : '') + '>' + [['#5f5789', 9.5], ['#d9d5ee', 6.5], ['#ffffff', 2]].map((s) => '<path d="M35 29C17 32 9 44 10 57C10.500 66 15 72 22 76" fill="none" stroke="' + s[0] + '" stroke-width="' + s[1] + '" stroke-linecap="round"' + (s[1] === 2 ? ' transform="translate(-1.500 -1.200)" opacity=".9"' : '') + '/>').join('') + '<circle cx="22.500" cy="76" r="5" fill="#ff72aa" stroke="#8d2a5e" stroke-width="1.500"/><circle cx="21" cy="74.500" r="1.500" fill="#fff" opacity=".8"/></g></svg>';
-  const HUB = (c, cl, cd) => '<svg viewBox="0 0 92 84" aria-hidden="true"><path d="M46 34V58" stroke="#5f5789" stroke-width="9" stroke-linecap="round"/><path d="M46 34V58" stroke="#c9c3e4" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="60" r="4.600" fill="#ff72aa" stroke="#8d2a5e" stroke-width="1.500"/><rect x="40" y="-3" width="12" height="12" rx="4" fill="url(#mSteel)" stroke="#5f5789" stroke-width="1.500"/><path d="M27 28C27 14 35 7 46 7S65 14 65 28Z" fill="' + c + '" stroke="' + cd + '" stroke-width="1.800"/><path d="M32 23C33 15 38 11.500 44 11" fill="none" stroke="' + cl + '" stroke-width="4" stroke-linecap="round"/><rect x="23" y="26" width="46" height="10" rx="5" fill="url(#mSteel)" stroke="#5f5789" stroke-width="1.500"/></svg>';
+  const hand = () => {
+    const L = P.clawLook(), c = hex(L.coat), cap = hex(L.cap || 0xffffff);
+    const top = L.awn ? '<g fill="' + cap + '"><path d="M42.500 7.400C40.500 13 39.500 20 39.500 25Q46 30.500 52.500 25C52.500 20 51.500 13 49.500 7.400Q46 6.600 42.500 7.400Z"/><path d="M27.400 27C27 20 29.500 14.500 33.500 11C32 17 31.500 21 31.500 25.500Q29.500 28.500 27.400 27Z"/><path d="M64.600 27C65 20 62.500 14.500 58.500 11C60 17 60.500 21 60.500 25.500Q62.500 28.500 64.600 27Z"/></g><circle cx="46" cy="18" r="5.400" fill="#3a1c78" stroke="#ffc93e" stroke-width="1.300"/><path d="M46.900 14.900A3.300 3.300 0 1 0 49.100 19.300A3 3 0 0 1 46.900 14.900Z" fill="#ffd257"/>'
+      : L.cap ? '<path d="M30.500 17.500C33.500 10.500 39 7 46 7S58.500 10.500 61.500 17.500Q58 21.500 55 17.500Q52 22 48.500 18Q45 23 41.500 18Q38 21.500 36 17.500Q33.500 20.500 30.500 17.500Z" fill="' + cap + '"/>' : '';
+    return prong(0) + prong(1) + HUB(c, mix(c, '#ffffff', 0.42), mix(c, '#2a0b4a', 0.36), top);
+  };
+  const HUB = (c, cl, cd, top) => '<svg viewBox="0 0 92 84" aria-hidden="true"><path d="M46 34V58" stroke="#5f5789" stroke-width="9" stroke-linecap="round"/><path d="M46 34V58" stroke="#c9c3e4" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="60" r="4.600" fill="#ff72aa" stroke="#8d2a5e" stroke-width="1.500"/><rect x="40" y="-3" width="12" height="12" rx="4" fill="url(#mSteel)" stroke="#5f5789" stroke-width="1.500"/><path d="M27 28C27 14 35 7 46 7S65 14 65 28Z" fill="' + c + '" stroke="' + cd + '" stroke-width="1.800"/><path d="M32 23C33 15 38 11.500 44 11" fill="none" stroke="' + cl + '" stroke-width="4" stroke-linecap="round"/>' + top + '<rect x="23" y="26" width="46" height="10" rx="5" fill="url(#mSteel)" stroke="#5f5789" stroke-width="1.500"/></svg>';
   function cover(n, t) {
     const a = mix(t.c, '#d8ccf2', 0.42), hi = mix(a, '#ffffff', 0.45), lo = mix(a, '#2a1258', 0.42), sec = n === 99, id = 'cv' + n;
     const edge = 'M28 0H272Q290 2 292 22C294 90 290 140 286 176C290 240 298 300 300 372Q301 388 288 387Q274 386 268 379Q258 392 242 390Q226 388 220 379Q208 392 190 390Q174 389 168 380Q158 392 142 390Q126 390 120 380Q108 392 92 390Q76 389 70 379Q60 390 44 389Q30 388 26 379Q18 387 8 386Q0 385 0 372C2 300 10 240 14 176C10 140 6 90 8 22Q10 2 28 0Z';
@@ -121,7 +127,7 @@
       if (!x.made) {
         x.made = true; x.cast = castOf(x);
         g.innerHTML = '<div class="lb-in"></div>' + mote(x.n) + ORDER.map((k) => { const s = SPOT[k]; return x.cast[k] ? '<div class="lb-dl2" data-k="' + k + '" style="--x:' + s[0] + '%;--y:' + s[1] + '%;--s:' + s[2] + '%;--t:' + s[3] + 's;--d:' + s[4] + 's"></div>' : ''; }).join('') +
-          '<div class="lb-cx"><i class="lb-cart"></i><div class="lb-cs"><div class="lb-cy"><i class="lb-wire"></i><div class="lb-hand">' + prong(0) + prong(1) + HUB(x.t.c, x.t.cl, x.t.cd) + '</div></div></div></div><i class="lb-rail"></i><i class="lb-sn"></i>' + (NEXT(x) ? '<span class="lb-want fit1">' + nameOf(LIST[x.a.idx]) + '</span>' : '');
+          '<div class="lb-cx"><i class="lb-cart"></i><div class="lb-cs"><div class="lb-cy"><i class="lb-wire"></i><div class="lb-hand">' + hand() + '</div></div></div></div><i class="lb-rail"></i><i class="lb-sn"></i>' + (NEXT(x) ? '<span class="lb-want fit1">' + nameOf(LIST[x.a.idx]) + '</span>' : '');
         g.prepend(paint(x.n));
       }
       const lv = (H.ready() ? 2 : 0) + (front ? 1 : 0); if (x.lv === lv + 1) return; x.lv = lv + 1;
@@ -209,6 +215,8 @@
     row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up);
     row.addEventListener('click', (e) => { const x = tapped; tapped = null; if (x) list(x); else if (e.detail === 0 && e.target.closest('.lb-pan')) list(mcs[front]); });      // detail 0 = 화면 읽어 주기로 누른 것
     window.addEventListener('resize', fit);
+    let worn = P.me.claw;
+    P.me.on(() => { if (worn !== P.me.claw) { worn = P.me.claw; host.querySelectorAll('.lb-hand').forEach((h) => { h.innerHTML = hand(); }); } });
     if (window.ResizeObserver) new ResizeObserver(() => { const b = $('prof').querySelector('b'); if (b) SK.fit(b); }).observe($('prof'));
 
     function unveil() {

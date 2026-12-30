@@ -539,7 +539,7 @@
   P.furniThumb = function (id, dye) {      // dye: 색 번호. 없으면 원래 색(상점)
     const key = dye > 0 ? id + '/' + dye : id;
     if (TH[key]) return TH[key];
-    const f = def(id), Z = 168;
+    const skin = id.startsWith('claw_') && P.claw3d, f = skin ? { kind: 'claw' } : def(id), Z = 168;      // 집게 스킨(claw_skin.js)도 여기서 찍는다
     if (!f) return '';
     if (f.kind === 'paper') return (TH[id] = sheet(Z, Z, (q) => { q.beginPath(); q.roundRect ? q.roundRect(10, 14, 148, 140, 22) : q.rect(10, 14, 148, 140); q.clip(); q.drawImage(paper(id), 0, 0, 330, 330, 10, 14, 148, 148); }).toDataURL());
     if (!THREE) return '';
@@ -548,12 +548,15 @@
       ts = new THREE.Scene(); ts.add(new THREE.HemisphereLight(0xffffff, 0xd9c6ee, 2.1)); const d = new THREE.DirectionalLight(0xfff3e4, 1.7); d.position.set(-4, 9, 8); ts.add(d);
       tc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
     }
-    const o = mesh(id, dye > 0 ? dye : 0), box = new THREE.Box3(), wall = f.kind === 'hang' || f.kind === 'fix', c = new THREE.Vector3(), z = new THREE.Vector3();
+    const o = skin ? P.claw3d(THREE, id.slice(5)) : mesh(id, dye > 0 ? dye : 0), box = new THREE.Box3(), wall = f.kind === 'hang' || f.kind === 'fix', c = new THREE.Vector3(), z = new THREE.Vector3();
     o.traverse((q) => { q.castShadow = q.receiveShadow = false; }); for (const q of o.children.slice()) if (q.userData.halo) o.remove(q);
-    o.rotation.set(wall ? 0.05 : f.kind === 'rug' ? 0.85 : 0.42, wall ? -0.25 : f.kind === 'rug' ? 0 : -0.5, 0, 'XYZ'); ts.add(o); box.setFromObject(o, true); box.getCenter(c); box.getSize(z);
+    o.rotation.set(wall ? 0.05 : f.kind === 'rug' ? 0.85 : skin ? 0.34 : 0.42, wall ? -0.25 : f.kind === 'rug' || skin ? 0 : -0.5, 0, 'XYZ'); ts.add(o); box.setFromObject(o, true); box.getCenter(c); box.getSize(z);
     const h = Math.max(z.x, z.y) / 2 * 1.06; Object.assign(tc, { left: -h, right: h, top: h, bottom: -h }); tc.position.set(c.x, c.y, c.z + 150); tc.updateProjectionMatrix();
+    if (skin) tr.setSize(Z * 2, Z * 2, false);
     tr.render(ts, tc); ts.remove(o);
-    return (TH[key] = tr.domElement.toDataURL());
+    TH[key] = tr.domElement.toDataURL();
+    if (skin) { tr.setSize(Z, Z, false); const M = new Set(); o.traverse((q) => { if (q.isMesh) { q.geometry.dispose(); M.add(q.material); } }); M.forEach((q) => q.dispose()); }
+    return TH[key];
   };
 
   const ROOMS = P.ROOMS = [];

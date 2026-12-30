@@ -190,21 +190,21 @@ PC.initScene = function (G) {
   const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
   const SPH = BALL;                                          // 반지름 1 짜리 공 (인형도 이것을 쓴다)
   const CONE = new THREE.ConeGeometry(1, 1, 12);
-  const CHROME = gloss(0xf2f5fc, 0.13, 1, 1.15), GOLD = gloss(0xffc94d, 0.24, 1, 1.1);
-  const CLOOK = window.PC.clawLook(window.PC.stageNow), RIG = window.PC.RIG, HK = RIG.K, HUB_Y = -RIG.HUB_R + 1.235 * HK + 0.02;      // 몸통은 0.86 배, 바닥이 판정의 몸통 아래와 맞는다
+  const CLOOK = window.PC.clawLook(), CHROME = gloss(CLOOK.chrome || 0xf2f5fc, 0.13, 1, 1.15), GOLD = gloss(0xffc94d, 0.24, 1, 1.1);
+  const RIG = window.PC.RIG, HK = RIG.K, HUB_Y = -RIG.HUB_R + 1.235 * HK + 0.02;      // 몸통은 0.86 배, 바닥이 판정의 몸통 아래와 맞는다
   const KIT = window.PC.clawKit(THREE, DIRS, CLOOK, { x: RIG.S[0] / HK, y: (RIG.S[1] - HUB_Y) / HK });
-  const coat = (c, r, k) => { const m = gloss(c, r, 0.05, 0.75); if (k) m.emissive = new THREE.Color(k); return m; };
+  const coat = (c, r, k, w) => { const m = gloss(c, r, w ? 0.85 : 0.05, w ? 1.2 : 0.75); if (k) m.emissive = new THREE.Color(k); return m; };
   const ringMat = new THREE.MeshBasicMaterial({ color: hex(MINT) });      // 상태 고리: 대기 중(잡기를 누를 수 있을 때)은 민트, 동작 중은 노랑. state.phase 를 읽기만 한다
   let ringIdle = true;
   MAT.coil = gloss(0x2a2140, 0.35, 0.3, 0.7);
   const CM = {
-    coat: coat(CLOOK.coat, 0.2, CLOOK.glow), chrome: CHROME, gold: GOLD, steel: MAT.steel, dark: MAT.coil, coil: MAT.coil, led: ringMat, lens: lamp(hex(MINT), 0.8),
-    trim: coat(CLOOK.trim, 0.3), badge: coat(CLOOK.badge, 0.35), mark: coat(CLOOK.coat, 0.3, CLOOK.glow), icing: coat(CLOOK.cap || 0xffffff, 0.42, 0x1c1216),
+    coat: coat(CLOOK.coat, 0.2, CLOOK.glow, CLOOK.metal), chrome: CHROME, gold: GOLD, steel: MAT.steel, dark: MAT.coil, coil: MAT.coil, led: ringMat, lens: lamp(hex(MINT), 0.8),
+    trim: coat(CLOOK.trim, 0.3), badge: coat(CLOOK.badge, 0.35), mark: coat(CLOOK.mark || CLOOK.coat, 0.3, CLOOK.mark ? 0 : CLOOK.glow), icing: coat(CLOOK.cap || 0xffffff, 0.42, 0x1c1216),
   };
   const dress = (parts) => { const g = new THREE.Group(); for (const k in parts) { const m = new THREE.Mesh(parts[k], CM[k]); m.castShadow = k === 'coat' || k === 'chrome'; g.add(m); } return g; };
   const claw = new THREE.Group(), hub = dress(KIT.hub), cap = dress(KIT.cap); scene.add(claw); claw.add(hub, cap);
   hub.scale.setScalar(HK); hub.position.y = HUB_Y; cap.scale.setScalar(HK); cap.position.y = HUB_Y + 1.5 * HK;
-  const BLADE_MAT = gloss(0xf2f5fc, 0.15, 1, 1.15); BLADE_MAT.vertexColors = true;      // 홈에만 스테이지 색이 밴 크롬
+  const BLADE_MAT = gloss(CLOOK.chrome || 0xf2f5fc, 0.15, 1, 1.15); BLADE_MAT.vertexColors = true;      // 홈에만 스킨 색이 밴 크롬
   const PRONG = window.PC.clawProng(THREE, CLOOK), PM = { blade: BLADE_MAT, coat: CM.coat, gold: GOLD, dark: MAT.coil };
   const prongs = DIRS.map((d) => {
     const arm = new THREE.Group(), g = new THREE.Group();

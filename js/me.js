@@ -3,7 +3,7 @@
   const P = window.PC, KEY = 'pocketCrane.me';
   if (!P) return;
   const num = (x) => Math.min(1e9, Math.max(0, Math.floor(Number(x)) || 0));
-  const D = { v: 3, n: '', x: 0, g: 0, i: {}, f: {}, h: {}, rf: 0, o: 0, k: {}, t: 0, a: '', b: {} };      // b = 가방을 마지막으로 열었을 때의 아이템 수. 넘는 만큼이 로비의 가방에 뜬다
+  const D = { v: 3, n: '', x: 0, g: 0, i: {}, f: {}, h: {}, rf: 0, o: 0, k: {}, t: 0, a: '', b: {}, w: '' };      // w = 낀 집게 스킨(claw_skin.js. '' = 기본), b = 가방을 마지막으로 열었을 때의 아이템 수. 넘는 만큼이 로비의 가방에 뜬다
   const OLD = [[6, 'bunny', 1], [9, 'chick', 1], [12, 'cat', 1], [15, 'bear', 1], [19, 'chick', 2], [22, 'frog', 1], [23, 'chick', 1], [27, 'cat', 2], [29, 'bear', 2]];
   const old = (n) => { for (const r of OLD) if (r[0] <= n) D.k[r[1] + '*'] = (D.k[r[1] + '*'] || 0) + r[2]; };
   const norm = (k) => String(k).replace(/-\d/, '');
@@ -15,6 +15,7 @@
       if (!o) { D.o = was; old(was); save(); return; }
       D.n = typeof o.n === 'string' ? clean(o.n, 12) : ''; D.x = grown(o); D.g = num(o.g); D.rf = num(o.rf); D.o = num(o.o); D.t = num(o.t); D.a = typeof o.a === 'string' ? norm(o.a) : ''; if (!o.k) old(was);
       for (const k of ['i', 'f']) for (const id in o[k] || {}) if (num(o[k][id])) D[k][id] = num(o[k][id]);
+      D.w = typeof o.w === 'string' && D.f['claw_' + o.w] ? o.w : '';
       for (const id in o.h || {}) if (Array.isArray(o.h[id])) { const all = num(o.h[id][1]) & 1023, c = num(o.h[id][0]); if (all) D.h[id] = [c && all >> c & 1 ? c : 0, all]; }
       for (const id in o.k || {}) if (num(o.k[id])) D.k[norm(id)] = (D.k[norm(id)] || 0) + num(o.k[id]);
       refund(o.c); D.b = {};
@@ -84,6 +85,8 @@
     total: (ids) => ids.reduce((a, id) => a + M.has(id), 0),
     owns: (id) => D.f[id] || 0,
     ownAdd(id) { D.f[id] = (D.f[id] || 0) + 1; tell(); },
+    get claw() { return D.w; },
+    clawSet(id) { if (id && !D.f['claw_' + id]) return false; D.w = id; tell(); return true; },
     hue: (id) => D.h[id] ? D.h[id][0] : 0,
     hueOwn: (id, c) => !c || !!(D.h[id] && D.h[id][1] >> c & 1),
     hueSet(id, c) { if (!M.hueOwn(id, c)) return false; if (D.h[id]) D.h[id][0] = c; tell(); return true; },
