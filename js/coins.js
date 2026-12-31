@@ -30,6 +30,7 @@
   }
   const n = () => P.autoTest ? MAX : now().n, extra = () => Math.max(0, n() - MAX), had = () => Math.min(n(), MAX);      // had = 스무 개까지의 수
   const left = () => { if (P.autoTest) return 0; const o = now(); return o.n >= MAX ? 0 : Math.max(0, EVERY - (Date.now() - o.t)); };
+  const fullAt = () => { if (P.autoTest) return 0; const o = now(); return o.n >= MAX ? 0 : o.t + (MAX - o.n) * EVERY; };
   const clock = () => { const s = Math.ceil(left() / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
   const subs = [];
@@ -47,7 +48,7 @@
   document.addEventListener('visibilitychange', run);
 
   P.coins = {
-    MAX, EVERY, n, left, clock, text: () => had() + '/' + MAX, extra, full: () => n() >= MAX,
+    MAX, EVERY, n, left, clock, fullAt, text: () => had() + '/' + MAX, extra, full: () => n() >= MAX,
     icon: '<svg class="cn-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.8" r="10.2" fill="#a81b5b"/><circle cx="12" cy="11.5" r="10.2" fill="#ff5f9e"/><circle cx="12" cy="11.5" r="7.2" fill="#ff8fbb" stroke="#fff3e0" stroke-width="1.3"/><rect x="10.4" y="7" width="3.2" height="9" rx="1.6" fill="#fff6e8"/></svg>',
     spend() {
       if (P.autoTest || P.admin && P.admin.on) return true;      // 관리자 모드에서는 들지 않는다

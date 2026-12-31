@@ -119,7 +119,16 @@ PC.initSound = function (G) {
   let pPhase = state.phase, pHeld = null, total = -1;
   let clickDue = false, tapAt = 0;   // v0.4.26: 접촉음 뒤에 낼 찰칵이 남았는지, 접촉음을 낸 시각
   const audible = () => !dead && !!ctx && !muted && !document.hidden && ctx.state === 'running' && !state.paused && !state.dex;
-  const buzz = (ms) => { if (muted || document.hidden) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 무시 */ } };
+  let felt = false;
+  function feelTick(s, phase, held) {
+    const F = window.PC.feel, B = G.rig && G.rig.B;
+    if (!F || !B || s.dex || s.paused) return;
+    if (phase === 'drop' && pPhase !== 'drop') { felt = false; F('press'); }
+    if (phase === 'drop' && B.on && !pOn) F('bump');
+    if (phase === 'close' && !felt && G.dolls.some((d) => d.grip && d.nt > 2)) { felt = true; F('hug'); }
+    if (phase === 'return' && pPhase === 'rise') F('top');
+    if (pHeld && !held && (phase === 'rise' || phase === 'return')) F('slip');
+  }
   let bumpAt = -9, bumps = 0, knockAt = -9;
   let slacked = false, twanged = false, twangAt = -9, grabbed = false, grabAt = -9, ratchAt = 0, ratchN = 0, hugged = false, pOn = false;
   let fall = null, fallV = 0, fallAt = 0;      // 놓쳐서 떨어지는 인형: 더미에 닿는 순간 폭 소리를 낸다
@@ -151,18 +160,18 @@ PC.initSound = function (G) {
     const B = G.rig.B;
     if (phase === 'drop' && pPhase !== 'drop') { slacked = twanged = grabbed = false; twangAt = grabAt = bumpAt = -9; bumps = 0; }
     if (paused) return;
-    if (phase === 'drop' && B.on && !pOn) { bumpSound(12, true); buzz(8); }
+    if (phase === 'drop' && B.on && !pOn) bumpSound(12, true);
     if (!slacked && B.on && B.slack > 1 && (phase === 'drop' || phase === 'close')) { slacked = true; shot('cord', 0.45); }
     if (phase === 'close') {
       if (pPhase !== 'close') { ratchAt = 0.05; ratchN = 0; hugged = false; }
       const hug = G.dolls.some((d) => d.grip && d.nt > 2);
-      if (hug && !hugged) { hugged = true; shot('squish', 0.9); buzz(10); }
+      if (hug && !hugged) { hugged = true; shot('squish', 0.9); }
       if (!hugged && s.timer >= ratchAt) { ratchAt = s.timer + 0.085; shot('ratch', 0.8, ratchN++ % 2 ? 1.12 : 1); }
     }
     const after = (at) => Math.max(0, 0.22 - (s.time - at));
     if (phase === 'rise' && slacked && !twanged && B.slack < 0.05) { twanged = true; twangAt = s.time; shot('twang', 0.8, 1, after(grabAt)); }
     if ((phase === 'rise' || phase === 'return') && held && !grabbed && s.heldFor > 0.45) { grabbed = true; grabAt = s.time; shot('grab', 0.8, 1, after(twangAt)); }
-    if (phase === 'return' && pPhase === 'rise') { shot(held ? 'cluckFull' : 'cluck', held ? 0.95 : 0.75); buzz(12); }
+    if (phase === 'return' && pPhase === 'rise') shot(held ? 'cluckFull' : 'cluck', held ? 0.95 : 0.75);
   }
 
   function landSound(s, phase) {
@@ -181,6 +190,7 @@ PC.initSound = function (G) {
     if (dead) return;
     try {
       const s = state, phase = s.phase, held = s.held, n = countAll();
+      feelTick(s, phase, held);
       if (ctx && !muted && !document.hidden && ctx.state === 'running') {
         const rig = !!(G.rig && G.rig.B);      // 새 집게: 닿는 소리는 onBump, 오므리기는 톱니 소리가 맡는다
         if (!rig && phase === 'close' && pPhase !== 'close') {

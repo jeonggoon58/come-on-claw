@@ -188,6 +188,7 @@
       const s = best > 50 ? T('달 너머 {n}층', { n: best - 50 }) : best === 50 ? T('{f} 도착', { f: T('달') }) : T('{f}까지 {n}층', { f: T('달'), n: 50 - best });
       return SK.row({ btn: 1, attr: 'data-act="tower"', pic: SK.ic('tower'), dot: '#3fb79f', t: T('인형 탑 쌓기'), s, end: '<span style="display:flex;align-items:center;gap:6px">' + (o && o.d >= day && o.c ? '' : T('코인 +1')) + SK.CHEV + '</span>' });
     };
+    let askBell = false;      // 알림을 아직 켜지 않은 앱에서만 줄이 보인다
     function emptyDraw() {
       const n = CO.n(), q = (s) => cardEl.querySelector(s), go = q('[data-act=start]');
       if (!go) return;
@@ -195,7 +196,7 @@
       q('.u-row.big').outerHTML = CO.row('');
       go.hidden = !n;
       const sw = q('.u-list'), h = n ? '' : (P.pay ? P.pay.offer('coin', 'data-act="adcoin"') : '') + (P.daily ? P.daily.swapRow('data-act="swap"') + (P.daily.free() ? SK.row({ btn: 1, attr: 'data-act="quests"', pic: SK.ic('quest'), dot: '#ee3483', t: T('일일 퀘스트'), s: T('코인 보상'), end: SK.CHEV }) : '') : '') +
-        towerRow();
+        towerRow() + (n || !askBell ? '' : P.bell.row('data-act="bell"', true));
       sw.hidden = !!n; if (sw.dataset.h !== h) { sw.dataset.h = h; sw.innerHTML = h; }      // 초마다 다시 그리면 누르던 단추가 사라진다
     }
     CO.on(() => {
@@ -219,6 +220,7 @@
       const head = '<h2>' + T(kind === 'won' ? '{r} 클리어' : '{r} 실패', { r: rname(idx) }) + '</h2>', hero = '<div class="u-hero">' + icon(o) + '</div>';
       const note = (t) => '<p class="u-note fit1">' + t + '</p>';
       if (kind === 'empty') {
+        askBell = !!P.bell && P.bell.can && !P.bell.on;
         h = '<h2></h2>' + CO.row('') + '<div class="u-list"></div><div class="u-btns">' + SK.btn(T('시작'), 'data-act="start"', { cost: cost() }) + SK.btn(T('나가기'), 'data-act="home"', { q: 1, ic: 'home', href: ROOM_URL }) + '</div>';
       } else if (kind === 'intro') {
         const tip = SEC ? o.tip : idx === 0 ? T('바늘이 가운데일 때 잡기') : idx % 5 === 0 ? P.CHAPTERS[o.ch].tip || P.theme.rule.tip : idx === 1 ? T('별 인형을 뽑으면 별 +2') : idx === 2 ? T('귀나 꼬리보다 몸통') : idx === 3 ? T('돌아오는 집게도 조종 가능') : '';
@@ -298,6 +300,7 @@
         if (act === 'adcoin') { P.pay.watch('coin', () => CO.add(P.pay.ADS.coin.n)).then((ok) => { if (ok && G.ding) G.ding('great'); if (cardKind === 'empty' && !cardEl.hidden) emptyDraw(); }); return; }
         if (act === 'adstar') { P.pay.watch('star', () => { if (!live || cardKind !== 'lost' || !items.star()) return; cardEl.hidden = true; mode = 'play'; idleAt = -1; chip(); }); return; }
         if (act === 'adgold') { const g = more(); P.pay.watch('gold', () => { ME.earn(g); paid.more = g; const n = cardEl.querySelector('.st-gold b'); if (n) n.textContent = '+' + goldSum(); b.remove(); if (G.ding) G.ding('great'); }); return; }
+        if (act === 'bell') { P.bell.press(b, 'data-act="bell"'); return; }
         if (act === 'swap') { if (P.daily && P.daily.swap()) { if (G.ding) G.ding('great'); emptyDraw(); } return; }
         if (act === 'end' && SEC) { tales += '.end.'; openTale('end', 99, () => { if (!ghost()) P.secret.tell(2); rest(leave); }); return; }
         if (act === 'end') { openTale('end', LIST[idx].st, () => rest(() => { if (idx + 1 < N && (idx + 1) % (5 * P.PER)) goTo(idx + 1); else leave(); })); return; }

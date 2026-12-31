@@ -171,7 +171,7 @@
   setInterval(drawNest, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'lobby' && !busy && ready) { drawMe(); drawNest(); welcome(); } });
   function openCoin(still) {
-    openBox('<h2>' + T('코인') + '</h2>' + CO.row('id="coinWait"') + '<div class="u-list">' + (P.pay && P.pay.need() ? P.pay.offer('coin', 'data-a="adcoin"') : '') + (P.daily ? P.daily.swapRow('data-a="swap"') : '') +
+    openBox('<h2>' + T('코인') + '</h2>' + CO.row('id="coinWait"') + '<div class="u-list">' + (P.bell.can ? P.bell.row('data-a="bell"', true) : '') + (P.pay && P.pay.need() ? P.pay.offer('coin', 'data-a="adcoin"') : '') + (P.daily ? P.daily.swapRow('data-a="swap"') : '') +
       (P.tower ? SK.row({ btn: 1, attr: 'data-a="tower"', pic: SK.ic('tower'), dot: '#3fb79f', t: T('인형 탑 쌓기'), s: P.tower.sub(), end: '<span style="display:flex;align-items:center;gap:6px">' + (P.tower.coin() ? T('코인 +1') : '') + SK.CHEV + '</span>' }) : '') + (P.pay && P.pay.has('coin') ? SK.row({ btn: 1, attr: 'data-a="packs"', pic: SK.ic('shop'), dot: '#8a62d8', t: T('충전'), end: SK.CHEV }) : '') + '</div>', still === true ? 'still' : '');
     drawCoin();
   }
@@ -215,7 +215,7 @@
   function openTower() {
     if (!P.tower || mode !== 'lobby') return;
     if (!ready) { soon = 'tower'; return; }      // 방이 준비되면 연다(roomReady)
-    P.tower.open({ host: $('app'), face, snd: (k) => pop(k), buzz: (ms) => { if (!mute && !document.hidden && navigator.vibrate) navigator.vibrate(ms); }, done: () => { drawMe(); drawCoin(); drawFar(); setTimeout(welcome, 300); } });
+    P.tower.open({ host: $('app'), face, snd: (k) => pop(k), buzz: (ms) => P.feel(ms), done: () => { drawMe(); drawCoin(); drawFar(); setTimeout(welcome, 300); } });
   }
   let hello = null;
   function meetNew() {
@@ -276,6 +276,8 @@
     else if (D.t) { dlTop = popEl.querySelector('.dl').scrollTop; popEl.hidden = true; popEl.innerHTML = ''; openDex(+D.t); after = null; dexBack = true; }
     else if (D.a === 'snd') { setMute(!mute); at.setAttribute('aria-checked', String(!mute)); }
     else if (D.a === 'mus') { const on = musOff(); if (P.bgm) P.bgm.set(on); pop(1); at.setAttribute('aria-checked', String(on)); }
+    else if (D.a === 'feel') { P.feel.set(!P.feel.on); pop(1); at.setAttribute('aria-checked', String(P.feel.on)); }
+    else if (D.a === 'bell') { pop(1); P.bell.press(at, 'data-a="bell"'); }
     else if (D.a === 'swap') { if (P.daily && P.daily.swap()) { pop(2); openCoin(true); } }
     else if (D.a === 'adcoin') P.pay.watch('coin', () => CO.add(P.pay.ADS.coin.n)).then((ok) => { if (ok) pop(2); if (ok && $('coinWait')) openCoin(true); });
     else if (D.a === 'packs') openStore('shop', 'pack', () => openCoin(), 'coin');
@@ -300,7 +302,7 @@
   const hand = () => { try { return localStorage.getItem('pocketCrane.hand') === 'r' ? 'r' : 'l'; } catch (e) { return 'l'; } };
   function openSet(still) {
     const mine = ' <span class="u-tag">' + T('나만') + '</span>', L = [['restore', '구매 복원', P.pay && P.pay.mode === 'live'], ['adset', '광고 동의', P.pay && P.pay.choice], ['title', '처음 화면', true], ['privacy', '개인정보 처리방침', true], ['support', '문의', true]].filter((x) => x[2]);
-    openBox('<h2>' + T('설정') + '</h2><div class="u-list">' + [['mus', '음악', !musOff()], ['snd', '효과음', !mute]].map((r) => SK.row({ t: T(r[1]), end: SK.sw(r[2], 'data-a="' + r[0] + '"', T(r[1])) })).join('') +
+    openBox('<h2>' + T('설정') + '</h2><div class="u-list">' + [['mus', '음악', !musOff()], ['snd', '효과음', !mute]].map((r) => SK.row({ t: T(r[1]), end: SK.sw(r[2], 'data-a="' + r[0] + '"', T(r[1])) })).join('') + (P.feel.can ? SK.row({ t: T('진동'), end: SK.sw(P.feel.on, 'data-a="feel"', T('진동')) }) : '') + (P.bell.can ? P.bell.row('data-a="bell"') : '') +
       SK.row({ t: T('언어'), end: SK.seg([['ko', T('한국어')], ['en', T('영어')], ['ja', T('일본어')]], P.lang, (v) => 'data-l="' + v + '"', T('언어')) }) + SK.row({ t: T('조이스틱'), end: SK.seg([['l', T('왼쪽')], ['r', T('오른쪽')]], hand(), (v) => 'data-hand="' + v + '"', T('조이스틱 자리')) }) +
       SK.row({ btn: 1, attr: 'data-a="tutor"', t: T('튜토리얼'), end: SK.CHEV }) + (P.move ? SK.row({ btn: 1, attr: 'data-a="move"', t: T('데이터 이전'), end: SK.CHEV }) : '') +
       (AD.can ? SK.row({ t: T('관리자 모드') + mine, end: SK.sw(AD.on, 'data-a="admin"', T('관리자 모드')) }) : '') + (P.pay && P.pay.canTest ? SK.row({ t: T('광고 미리보기') + mine, end: SK.sw(P.pay.test, 'data-a="paytest"', T('광고 미리보기')) }) : '') + '</div>' +

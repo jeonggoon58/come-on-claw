@@ -288,6 +288,7 @@ PC.initClaw = function (G) {
       if (d.held || d.y >= -d.r - 5) continue;
       dolls.splice(i, 1);
       scene.remove(d.mesh);
+      if (window.PC.feel) window.PC.feel('win');
       if (d.type.star) { if (G.onStar) G.onStar(d); continue; }      // 별 인형: 도감에 넣지 않는다
       const n = have(d.type) + 1;
       s.collection[d.type.id] = n;
@@ -295,7 +296,6 @@ PC.initClaw = function (G) {
       save();
       s.lastWon = d;                   // 라운드가 "어느 인형이" 나왔는지 본다
       showPopup(d.type, winNote(d.type, n));
-      try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 무시 */ }
     }
     if (dolls.length + s.queue < CFG.refillBelow && s.phase === 'idle' && !(s.time - s.slipAt < 1.5)) spawnDolls(CFG.refillCount);
   }

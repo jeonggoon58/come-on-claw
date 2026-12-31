@@ -96,7 +96,7 @@
           sp.material.opacity = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65;
         });
       });
-      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* 무시 */ }
+      if (window.PC.feel) window.PC.feel('grip');
     }
 
     function chute() {

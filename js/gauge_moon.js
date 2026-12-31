@@ -149,7 +149,7 @@
       if (P.autoTest && !force) return;
       G.bang(j.g.name, id, combo > 1 ? combo + ' COMBO · POWER +' + Math.round((k - 1) * 100) + '%' : '');
       G.ding(id);
-      try { if (navigator.vibrate && id !== 'good') navigator.vibrate(id === 'perfect' ? [18, 30, 28] : 18); } catch (e) { /* 무시 */ }
+      if (P.feel && id !== 'good') P.feel(id);
       if (P.quest && id === 'perfect' && !(P.ghost && P.ghost())) { P.quest.add('perfect', 1); P.quest.add('combo', combo); }
     };
     return r;

@@ -9,6 +9,7 @@
     pause: '<rect ' + F + ' x="6" y="4" width="4.6" height="16" rx="2"/><rect ' + F + ' x="13.4" y="4" width="4.6" height="16" rx="2"/>',
     on: '<path ' + F + ' stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 9.500h4L12.5 5v14L7 14.500H3z"/><path ' + L + ' stroke-width="2.2" d="M15.8 9.200q2 2.8 0 5.600M18.6 6.800q4 5.2 0 10.4"/>',
     note: '<path ' + L + ' stroke-width="2.2" d="M9 17.500V6l10-2.200v11.500"/><ellipse ' + F + ' cx="6.6" cy="17.6" rx="3" ry="2.500"/><ellipse ' + F + ' cx="16.6" cy="15.4" rx="3" ry="2.500"/>',
+    bell: '<path ' + F + ' d="M12 3.200a6.200 6.200 0 0 0-6.200 6.200v3.900l-1.900 3a1.200 1.200 0 0 0 1 1.800h14.200a1.200 1.200 0 0 0 1-1.800l-1.900-3V9.400A6.200 6.200 0 0 0 12 3.200z"/><path ' + L + ' stroke-width="2.400" d="M10.200 20.700h3.600"/>',
     noteoff: '<path ' + L + ' stroke-width="2.2" opacity=".55" d="M9 17.500V6l10-2.200v11.500"/><g opacity=".55"><ellipse ' + F + ' cx="6.6" cy="17.6" rx="3" ry="2.500"/><ellipse ' + F + ' cx="16.6" cy="15.4" rx="3" ry="2.500"/></g><path ' + L + ' stroke-width="2.6" d="M4 4l16 16"/>',
     off: '<path ' + F + ' stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 9.500h4L12.5 5v14L7 14.500H3z"/><path ' + L + ' d="M16 9.500l5 5M21 9.500l-5 5"/>',
     home: '<path ' + F + ' stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.500L3 11.500h2.600V20h4.600v-5h3.600v5h4.600v-8.500H21z"/>',
