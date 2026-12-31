@@ -150,10 +150,12 @@
     },
     at_swing(K) {
       K.CY(0.5, 0.5, 13, HONEY, 0, 9.8, 1.4, 0, K.HP, 12); K.both((k) => { K.S(0.8, HONEYL, k * 6.5, 9.8, 1.4); K.B(0.8, 2, 1.5, 0.3, CREAM, k * 4.7, 9, 0.6); });
+      K.E(K.heartS(0.95), 0.3, 0.2, TERRA, 0, 9.7, 2);
+      K.move('seat');      // 줄과 판이 함께 흔들린다
       K.B(13.4, 0.9, 5.4, 0.42, HONEYL, 0, 0, 3.4); K.B(13.6, 0.4, 0.3, 0.12, CREAM, 0, 0.25, 6.15); K.B(11.6, 0.3, 4, 0.14, PINK, 0, 0.85, 3.4);
       for (let i = 0; i < 11; i++) K.S(0.62, i % 2 ? TERRA : CREAM, (i - 5) * 1.2, -0.15, 5.95, 1, 1.05, 0.4);
       K.both((k) => { for (const j of [1, 5.8]) { tube(K, [[k * 6.1, -0.3, j], [k * 6.1, 5, (j + 1.4) / 2 + 0.4], [k * 5.9, 9.8, 1.5]], 0.24, 0xf7dfb0, 14); K.S(0.55, 0xf7dfb0, k * 6.1, -0.35, j); } K.T(0.75, 0.24, 0xf7dfb0, k * 5.9, 9.8, 1.4, 0, K.HP); bloom(K, k * 6.1, 5.6, 4.4, 0.95, k < 0 ? PINK : MUST, k < 0 ? MUST : TERRA); K.S(0.5, SAGED, k * 6.1 - 0.8, 4.7, 4.2, 0.6, 1.2, 0.4, 0.5); K.S(0.5, SAGED, k * 6.1 + 0.8, 4.7, 4.2, 0.6, 1.2, 0.4, -0.5); });
-      K.E(K.heartS(0.95), 0.3, 0.2, TERRA, 0, 9.7, 2);
+      K.move();
     },
     at_cabinet(K) {
       K.both((k) => { K.B(0.9, 26.4, 6, 0.35, SAGE, k * 6.2, 1.4, 0); K.CY(0.34, 0.34, 25, CREAM, k * 6.2, 2.2, 3.05, 0, 0, 10); K.both((j) => leg(K, k * 5.8, j * 2.2, 1.6, HONEY, 0.8)); for (const y of [2.6, 11.6, 20.6]) { K.E(archS(K, 4, 6.4, 1.6), 0.12, 0.1, CREAM, k * 6.65, y, 0, 0, K.HP); K.E(K.heartS(0.9), 0.15, 0.1, TERRA, k * 6.85, y + 3.2, 0, 0, K.HP); } });
@@ -356,6 +358,17 @@
     ],
     scale: { at_hatbox: 0.85, at_basket: 0.85, at_stove: 0.9, at_trunk: 0.9, at_stool: 0.92 },
     light: { at_stove: [0, 6, 4.5], at_lamp: [0, 17.4, 3] },
+    use: {
+      at_bunk: { do: 'sleep', to: [-1, 0], head: [-5.4, 0], mat: [-7.4, 7.4, -4.6, 3], cloth: 0xc3a6f0 },
+      at_bench: { do: ['read', 0] },      // 디딤단까지 앉으면 뒤에 앉은 인형의 얼굴이 가린다
+      at_rattan: { do: 'sit' },
+      at_pouf: { do: 'doze', front: true },
+      at_house: { do: ['tea', 'read', 'sit'] },      // 층마다 하는 일이 다르다
+      at_swing: { do: 'swing', pivot: [0, 9.8, 1.4], swing: { axis: 'x', amp: 0.09, per: 2.4 } },
+      at_stove: { go: [{ do: 'warm', at: [-7.4, 5.4], face: 0.8 }, { do: 'warm', at: [7.4, 5.4], face: -0.8 }] },
+      at_stool: { go: [{ do: 'tea', at: [-7.6, 2.4], face: 0.7 }, { do: 'tea', at: [7.6, 2.4], face: -0.7 }] },
+      at_lamp: { go: [{ do: 'read', at: [-5, 6.2], face: 0.2 }] },
+    },
     start: [['at_roundwin', 0, 11.2, 0, 0], ['at_bunk', -20.6, 0, -13.2, 0], ['at_trunk', 20.6, 0, -13.4, 0]],
     en: {
       '다락방': 'Attic Room', '노을 창문': 'Sunset Window', '창가 벤치': 'Window Bench', '이층 침대': 'Bunk Bed', '수집가 진열장': 'Curio Cabinet', '계단 서랍장': 'Stair Drawers', '다락 인형집': 'Attic Dollhouse', '밧줄 선반': 'Rope Shelf', '재봉틀 탁자': 'Sewing Table', '여행 가방 탑': 'Suitcase Stack', '모자 상자 탑': 'Hatbox Tower', '꽃잎 탁자': 'Petal Table', '라탄 의자': 'Rattan Chair', '뜨개 푸프': 'Knit Pouf', '민트 난로': 'Mint Stove', '태슬 스탠드': 'Fringe Lamp', '다락 줄 전구': 'Attic Lights', '털실 바구니': 'Yarn Basket', '담요 사다리': 'Blanket Ladder', '드라이플라워': 'Dried Flowers', '액자 세트': 'Photo Frames', '패치워크 깔개': 'Patchwork Rug', '데이지 깔개': 'Daisy Rug', '크림 꽃벽지': 'Cream Blooms', '코랄 꽃벽지': 'Coral Blooms', '헤링본 마루': 'Herringbone', '민트 꽃타일': 'Mint Tiles',

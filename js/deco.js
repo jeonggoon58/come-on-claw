@@ -57,7 +57,7 @@
   const isP = (o) => !!o.f, Y = (o) => o.by === undefined ? o.y : o.by, kind = (o) => isP(o) ? o.f.kind : 'doll', flat = (o) => kind(o) === 'rug' || kind(o) === 'hang' || kind(o) === 'fix';
   const keyOf = (o) => isP(o) ? o.id : o.spot ? o.spot.key : o.key;
   const all = () => pieces.concat(mates());
-  function show(o) { if (isP(o)) { o.obj.position.set(o.x, o.y + (o.up || 0) + (o.f.kind === 'rug' ? 0.02 + 0.03 * pieces.filter((p) => p.f.kind === 'rug').indexOf(o) : 0), o.z); o.obj.rotation.y = o.a; } }
+  function show(o) { if (isP(o)) { o.obj.position.set(o.x, o.y + (o.up || 0) + (o.f.kind === 'rug' ? 0.02 + 0.03 * pieces.filter((p) => p.f.kind === 'rug').indexOf(o) : 0), o.z); o.obj.rotation.set(0, o.a, 0); } }
   function put(o, x, y, z) { if (o.by !== undefined) { o.x = o.hx = x; o.z = o.hz = z; o.by = y; } else { o.x = x; o.y = y; o.z = z; } show(o); }
   const angle = (o) => isP(o) ? o.a : o.hy;
   function turn(o, by) { if (isP(o)) { o.a = (o.a + by) % (HP * 4); show(o); } else o.hy = (o.hy + by) % (HP * 4); }
@@ -69,11 +69,11 @@
     const out = [];
     for (const p of pieces) if (p.m.tops && p !== skip) for (const t of p.m.tops) {
       const c = Math.round(Math.cos(p.a)), s = Math.round(Math.sin(p.a)), at = (x, z) => [p.x + x * c + z * s, p.z - x * s + z * c], a = at(t.b[0], t.b[2]), b = at(t.b[1], t.b[3]);
-      out.push({ p, y: p.y + t.y, q: [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])] });
+      out.push({ p, i: p.m.tops.indexOf(t), y: p.y + t.y, q: [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])] });
     }
     return out;
   }
-  const under = (o, L, dy) => (L || tops(o)).find((s) => Math.abs(s.y - Y(o)) < (dy || 0.12) && o.x > s.q[0] - 0.4 && o.x < s.q[1] + 0.4 && o.z > s.q[2] - 0.4 && o.z < s.q[3] + 0.4);
+  const under = (o, L, dy, e = 0.4) => (L || tops(o)).find((s) => Math.abs(s.y - Y(o)) < (dy || 0.12) && o.x > s.q[0] - e && o.x < s.q[1] + e && o.z > s.q[2] - e && o.z < s.q[3] + e);
   function kids(p) { if (!isP(p) || !p.m.tops) return []; const L = tops().filter((s) => s.p === p); return all().filter((o) => o !== p && !flat(o) && kind(o) !== 'floor' && Y(o) > 0 && under(o, L)); }
 
   function foot(o, x, z) { if (kind(o) === 'floor') { const h = wide(o); return { q: [x - h[0], x + h[0], z - h[1], z + h[1]] }; } return { x, z, r: rad(o) }; }
@@ -159,7 +159,7 @@
       used[r[0]] = (used[r[0]] || 0) + 1;
       if (used[r[0]] > (have[r[0]] || 0) - away(r[0], true) || out.length >= MAX) continue;
       const t = typeOf(r[0]), big = r[5] === 1 && r[2] <= 0 && bigs.length < BIGN && !bigs.includes(t.id) && best(t);      // 조건이 안 맞으면 보통 크기로
-      const o = spot(r[0], r[1], r[2], r[3], r[4], big), s = r[2] > 0 ? under(o, L, 0.2) || !sv.f && under(o, L, 4) : null, q = settle(o, o.x, 0, o.z, s);
+      const o = spot(r[0], r[1], r[2], r[3], r[4], big), s = r[2] > 0 ? under(o, L, 0.2) || under(o, L, 0.3, 1.3) || !sv.f && under(o, L, 4) : null, q = settle(o, o.x, 0, o.z, s);
       if (!q.ok) { let w = anywhere(o, o.big ? o.x : 0, o.big ? o.z : 8); if (!w && o.big) { o.big = 0; w = anywhere(o, o.x, o.z); } if (!w) continue; Object.assign(q, w); }
       if (o.big) bigs.push(t.id);
       o.x = q.x; o.y = q.y; o.z = q.z; out.push(o);
@@ -449,7 +449,7 @@
       drag = null; if (!isP(o)) o.poke = 1; shove(o).forEach(drop); select(o); draw(); done(); if (swapped(o)) note(P.T('기존 조명 보관')); H.snd(1); if (P.daily) P.daily.add('deco', 1);
     };
     const swapped = (o) => { const y = !!o.was; delete o.was; return y; };
-    const vis = (o, y) => { (isP(o) ? o.obj : o.root).visible = y; };
+    const vis = (o, y) => { const q = isP(o) ? o.obj : o.root; if (q) q.visible = y; };
     tray.addEventListener('pointerdown', (e) => { const c = e.target.closest('[data-k]'); if (c && e.isPrimary && !drag && tab !== 'wall' && tab !== 'floor') pend = { k: c.dataset.k, id: e.pointerId, x: e.clientX, y: e.clientY }; });
     canvas.addEventListener('pointerdown', onDown);
     addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);

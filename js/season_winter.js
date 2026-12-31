@@ -50,6 +50,7 @@
       K.lathe([[0, 0], [0.9, 0], [1.15, 1.9], [1.0, 2], [0.9, 1.6], [0, 1.55]], CREAM, -4.6, 5.9, -3, 16); K.T(0.6, 0.2, CREAM, -5.8, 6.9, -3, 0, 0); K.put(new TS.CircleGeometry(0.92, 14), COCOA, -4.6, 7.55, -3, -K.HP); K.E(K.heartS(0.42), 0.1, 0.08, RED, -4.6, 6.9, -1.9);
     },
     s_w_sled(K) {
+      K.move('sled');      // 통째로 살짝 흔들린다
       K.both((k) => {
         const z = k * 3.5;
         K.tube([[-7.6, 1.3, z], [-6.4, 0.45, z], [-2, 0.42, z], [3.5, 0.42, z], [6.4, 0.9, z], [8.2, 2.6, z], [8.4, 4.6, z], [7, 5.6, z], [5.8, 4.8, z], [6.3, 3.9, z]], 0.42, K.au(GOLD), 36);
@@ -71,6 +72,7 @@
       K.CY(0.26, 0.26, 7, WOODD, 7.9, 4.6, 0, K.HP, 0, 8);
       for (const [a, b] of [[-0.9, 0.7], [0.9, 0.7], [0, 1]]) K.S(0.8, FIR, 8.3 + a * 0.2, 4.9 + b * 0.5, a, 0.55, 0.4, 1);
       K.S(0.65, K.au(GOLD), 8.7, 4.3, 0); K.S(0.42, RED, 8.4, 5.6, 0); K.S(0.36, RED, 8.6, 5.3, 0.6);
+      K.move();
     },
     s_w_mug(K) {
       const TS = K.THREE;
@@ -174,13 +176,18 @@
     items: (F) => [
       F('s_w_kotatsu', '귤 담요 탁자', 'table', 'floor', 420, 1, [{ y: 5.95, b: [-4.4, 0.8, -0.8, 2.8] }]),
       F('s_w_sled', '빨간 눈썰매', 'seat', 'floor', 380, 1, [{ y: 4.75, b: [-3.2, 3.6, -1.2, 1.2] }]),
-      F('s_w_mug', '코코아 욕조', 'seat', 'floor', 500, 1, [{ y: 5.75, b: [-1.4, 1.8, -0.4, 1.4] }]),
+      F('s_w_mug', '코코아 욕조', 'seat', 'floor', 500, 1, [{ y: 5.55, b: [-1.4, 1.8, -0.4, 1.4] }]),
       F('s_w_penguin', '펭귄 등불', 'light', 'small', 160, 1),
       F('s_w_globe', '스노우볼', 'prop', 'small', 90, 1),
       F('s_w_socks', '뜨개 양말 걸이', 'hang', 'hang', 200, 1),
       F('s_w_paper', '니트 눈꽃 벽지', 'wall', 'paper', 220, 1),
       F('s_w_plaid', '빨간 체크 카펫', 'floor', 'paper', 200, 1),
     ],
+    use: {
+      s_w_kotatsu: { go: [{ do: 'tea', at: [-10.2, 3.8], face: 0.5 }, { do: 'doze', at: [10.2, 3.8], face: -0.5 }] },
+      s_w_sled: { do: 'ride', pivot: [0, 0, 0], swing: { axis: 'z', amp: 0.045, per: 1.7 }, face: 0.82 },
+      s_w_mug: { do: 'splash', drip: 'cocoa' },
+    },
     scale: { s_w_kotatsu: 0.92, s_w_sled: 0.9, s_w_mug: 0.88, s_w_penguin: 0.82, s_w_globe: 0.82, s_w_socks: 0.9 },
     light: { s_w_penguin: [3.5, 2.6, 2.6] },
     en: {

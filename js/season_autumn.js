@@ -160,6 +160,11 @@
       F('f_au_leaf', '낙엽 마루', 'floor', 'paper', 220, 1),
     ],
     make, paper,
+    use: {
+      s_au_chair: { do: 'read' },
+      s_au_stump: { do: 'sit', go: [{ do: 'tea', at: [-10.6, 3.6], face: 0.5 }, { do: 'tea', at: [11.2, 3.6], face: -0.5 }] },
+      s_au_tree: { go: [{ do: 'doze', at: [-5.8, 8.8], face: 0.35 }] },
+    },
     scale: { s_au_chair: 0.82, s_au_stump: 0.85, s_au_tree: 0.92, s_au_pumpkin: 0.9, s_au_apples: 0.75, s_au_rug: 0.85 },
     light: { s_au_pumpkin: [0, 3.2, 4] },
     en: {

@@ -532,7 +532,7 @@
   };
   P.roomLove = (d) => {
     if (mode !== 'room' || !ready) return;
-    const v = new ready.THREE.Vector3(d.x, d.by + d.r * 2.5 * P.roomScale, d.z); v.project(ready.camera);
+    const v = d.cy === undefined ? new ready.THREE.Vector3(d.x, d.by + d.r * 2.5 * P.roomScale, d.z) : new ready.THREE.Vector3(d.cx, d.cy + d.r * 1.5 * P.roomScale, d.cz); v.project(ready.camera);
     const b = ready.canvas.getBoundingClientRect(), a = $('app').getBoundingClientRect(), el = document.createElement('div');
     el.className = 'love'; el.style.left = (b.left - a.left + (v.x + 1) / 2 * b.width) + 'px'; el.style.top = (b.top - a.top + (1 - v.y) / 2 * b.height) + 'px';
     el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11.5 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 3.5-2 7-10 13z" fill="#f0397f" stroke="#fff" stroke-width="1.4"/><ellipse cx="7.5" cy="8" rx="2" ry="1.4" fill="#fff" opacity=".8" transform="rotate(-35 7.5 8)"/></svg>';

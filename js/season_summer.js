@@ -153,6 +153,11 @@
       F('f_su_deck', '하늘색 마루', 'floor', 'paper', 200, 1),
     ],
     make, paper,
+    use: {
+      s_su_bench: { do: 'sit' },
+      s_su_stand: { do: 'tea', call: [0], go: [{ do: 'tea', at: [-6.4, 8.4], face: 0.6 }, { do: 'tea', at: [6.4, 8.4], face: -0.6 }] },
+      s_su_pool: { go: [{ do: 'splash', at: [-9.4, 5.8], face: 0.6 }, { do: 'splash', at: [9.4, 5.8], face: -0.6 }] },
+    },
     scale: { s_su_bench: 0.85, s_su_stand: 0.9, s_su_pool: 0.9, s_su_jelly: 0.95, s_su_ice: 0.72 },
     light: { s_su_jelly: [0, 3.5, -1] },
     en: {

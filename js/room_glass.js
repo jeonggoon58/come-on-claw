@@ -68,10 +68,12 @@
       B(16, 0.8, 8.6, 0.35, gl(W), 0, 0, 0);
       for (const z of [-2.6, 2.6]) { tube(K, [[-7.4, 0.5, z], [-7.4, 11, z], [-6.6, 18, z], [-3.8, 21.6, z], [0, 22.8, z], [3.8, 21.6, z], [6.6, 18, z], [7.4, 11, z], [7.4, 0.5, z]], 0.34, W, 44, 6); }
       for (let y = 4; y < 20; y += 3.6) for (const k of [-1, 1]) CY(0.18, 0.18, 5.2, W, k * (y > 16 ? 6.8 : 7.4), y, 0, K.HP, 0, 6);
-      for (const x of [-5.6, 5.6]) for (const z of [-2, 2]) tube(K, [[x, 5.4, z], [x * 0.92, 21.2 - (z > 0 ? 0 : 0), z]], 0.14, gl(HONEY), 2, 5);
+      CY(0.3, 0.3, 13.6, gl(HONEY), 0, 18.4, 0, 0, K.HP, 8); for (const x of [-6.1, 6.1]) ring(K, 0.42, 0.16, gl(HONEY), x, 18.4, 0, 0, K.HP);      // 줄을 매단 가로대
+      K.move('seat');      // 줄과 의자는 함께 흔들린다(room_use.js)
+      for (const x of [-6.1, 6.1]) for (const z of [-2, 2]) tube(K, [[x, 4.6, z], [x, 18.4, z * 0.06]], 0.14, gl(HONEY), 2, 5);
       B(13, 1.2, 6, 0.5, gl(W), 0, 3.6, 0); B(12, 1.5, 5.2, 0.7, PINK, 0, 4.5, 0.2);
       for (let i = -2; i <= 2; i++) K.puff(K.heartS(1.5), 0.3, 0.8, i % 2 ? MINT : BLUSH, i * 2.5, 8.2, -2.3);
-      B(13, 0.6, 0.6, 0.25, au(GOLD), 0, 10, -2.8);
+      B(13, 0.6, 0.6, 0.25, au(GOLD), 0, 10, -2.8); K.move();
       vine(K, [[-7.5, 2, 3], [-7.8, 10, 3], [-6.6, 18, 3.1], [-3, 22.6, 3], [2, 23.2, 3], [6.4, 19, 3.1], [7.8, 12, 3]], { n: 30, f: PINK, fr: 0.95, every: 3, s: 0.8 });
       for (const [x, y, c] of [[-5.6, 21, ROSE], [-1, 23.3, W], [4.6, 21.8, ROSE], [-7.8, 15, W], [1.8, 23.2, PINK]]) bloom(K, x, y, 3.6, 1.15, c);
       wisteria(K, -3.6, 20.6, 2.6, 3.6, LILAC, 0xd6c2f6); wisteria(K, 5.2, 18.8, 2.6, 3, LILAC, 0xd6c2f6);
@@ -91,7 +93,7 @@
       bloom(K, 0, 11.6, -2.8, 1.6, ROSE); leaf(K, -2, 11.3, -3, 1.1, 0.3); leaf(K, 2, 11.3, -3, 1.1, -0.3);
     },
     gl_swan(K) {
-      const { gl, au, TAU } = K, w = gl(W), w2 = gl(0xffe6ee), g = au(GOLD);
+      const { gl, au, TAU } = K, w = gl(W), w2 = gl(0xffe6ee), g = au(GOLD); K.move('swan');      // 통째로 흔들린다
       const b = lathe(K, [[0, 0], [3.4, 0], [4.6, 0.7], [5.5, 2.4], [5.7, 3.7], [5.2, 4.2], [4.6, 3.6], [0, 3.4]], w, 0, 0, 0, 36); b.scale.set(1.28, 1, 0.92);
       const r = ring(K, 5.5, 0.17, g, 0, 4.05, 0, K.HP); r.scale.set(1.28, 0.92, 1);
       const c = ball(K, 4.6, PINK, 0.2, 3.5, 0, 1.2, 0.3, 0.86); c.scale.set(1.2, 0.28, 0.86);
@@ -370,8 +372,8 @@
       },
     },
     items: (F) => [
-      F('gl_fountain', '대리석 꽃 분수', 'prop', 'floor', 1400, 19, [{ y: 4.6, b: [-6.6, 6.6, 9, 9.8] }, { y: 4.6, b: [-10, -9.4, -2, 3.6] }, { y: 4.6, b: [9.4, 10, -2, 3.6] }, { y: 13.4, b: [-3.6, 3.6, 4, 5] }, { y: 13.4, b: [-6, -5.6, -1.8, -1] }, { y: 13.4, b: [5.6, 6, -1.8, -1] }, { y: 21.9, b: [-0.8, 0.8, 2, 2.6] }]),
-      F('gl_swing', '꽃 아치 그네', 'seat', 'floor', 1100, 18, [{ y: 6, b: [-5.3, 5.3, -0.2, 1.8] }]),
+      F('gl_fountain', '대리석 꽃 분수', 'prop', 'floor', 1400, 19, [{ y: 4.6, b: [-6.6, 6.6, 9, 9.8] }, { y: 4.6, b: [-10, -9.4, -2, 3.6] }, { y: 4.6, b: [9.4, 10, -2, 3.6] }, { y: 13.56, b: [-3.6, 3.6, 4, 5] }, { y: 13.56, b: [-6, -5.6, -1.8, -1] }, { y: 13.56, b: [5.6, 6, -1.8, -1] }, { y: 21.9, b: [-0.8, 0.8, 2, 2.6] }]),
+      F('gl_swing', '꽃 아치 그네', 'seat', 'floor', 1100, 18, [{ y: 6, b: [-4.7, 4.7, -0.2, 1.8] }]),
       F('gl_sofa', '라탄 소파', 'seat', 'floor', 860, 15, [{ y: 5, b: [-7.6, 7.6, -0.2, 2.2] }]),
       F('gl_swan', '백조 의자', 'seat', 'floor', 760, 16, [{ y: 4.6, b: [-1.6, 0.6, -0.8, 1] }]),
       F('gl_tea', '철제 티 테이블', 'table', 'floor', 540, 14, [{ y: 7.2, b: [-3.8, 3.8, -3.8, 3.8] }]),
@@ -399,6 +401,18 @@
     ],
     make: MAKE, shell,
     scale: { gl_fountain: 0.96, gl_vshelf: 0.95, gl_cage: 0.92, gl_stairs: 0.92, gl_swan: 0.84, gl_tray: 0.88, gl_lemon: 0.92, gl_teaset: 0.8, gl_rose: 0.77 },
+    use: {
+      gl_swing: { do: 'swing', pivot: [0, 18.4, 0], swing: { axis: 'x', amp: 0.16, per: 2.6 } },
+      gl_sofa: { do: 'sit' },
+      gl_swan: { do: 'doze', pivot: [0, 0, 0], swing: { axis: 'z', amp: 0.055, per: 3.6 } },
+      gl_tea: { go: [{ do: 'tea', at: [-9.6, 3], face: 0.7 }, { do: 'tea', at: [9.6, 3], face: -0.7 }] },
+      gl_tray: { do: 'tea', front: true },
+      gl_stairs: { do: 'sit' },
+      gl_fountain: { do: 'splash', go: [{ do: 'splash', at: [-14, 5.4], face: 0.8 }, { do: 'splash', at: [14, 5.4], face: -0.8 }] },
+      gl_bench: { go: [{ do: 'game', at: [-12.4, 2.2], face: 0.85 }, { do: 'game', at: [12.4, 2.2], face: -0.85 }] },
+      gl_butterfly: { go: [{ do: 'cheer', at: [5.2, 4.6], face: -0.2 }] },
+      gl_lemon: { go: [{ do: 'read', at: [7.6, 3.8], face: -0.3 }] },
+    },
     light: { gl_lantern: [0, 20.5, 2], gl_chand: [0, -8, 2] },
     start: [['gl_sofa', 0, 0, -13, 0], ['gl_tea', 0, 0, 2, 0], ['gl_bench', -26, 0, -14, 0]],
     en: { '유리 온실': 'Glass Garden', '대리석 꽃 분수': 'Marble Fountain', '꽃 아치 그네': 'Flower Swing', '라탄 소파': 'Rattan Sofa', '백조 의자': 'Swan Chair', '철제 티 테이블': 'Garden Table', '삼단 케이크 선반': 'Cake Stand', '금빛 새장 진열장': 'Golden Birdcage', '꽃 계단 화단': 'Flower Steps', '화분 작업대': 'Potting Bench', '덩굴 벽 선반': 'Vine Shelf', '벌집 벽 선반': 'Honeycomb Shelf', '장미 덤불': 'Rose Bush', '레몬 나무': 'Lemon Tree', '나비 모빌': 'Butterfly Mobile', '온실 가로등': 'Garden Lantern', '꽃 샹들리에': 'Bloom Chandelier', '분홍 물뿌리개': 'Watering Can', '파란 수국 화분': 'Hydrangea Pot', '장미 찻잔 세트': 'Rose Tea Set', '유리 돔 장미': 'Rose Dome', '나비 꽃 리스': 'Flower Wreath', '모자이크 깔개': 'Mosaic Rug', '장미 격자 벽지': 'Rose Trellis', '장미 다발 벽지': 'Rose Bouquet', '팔각 모자이크': 'Mosaic Floor', '민트 대리석': 'Mint Marble' },

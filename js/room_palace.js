@@ -93,6 +93,7 @@ const chand = (x, y, z, s, n) => {
       lathe([[0, 0], [10.4, 0], [10.8, 0.5], [10.2, 1.2], [9.8, 1.4], [0, 1.4]], gl(IV), 0, 0, 0, 40);
       CY(9.5, 9.5, 0.1, gl(DLV), 0, 1.37, 0, 0, 0, 36); tor(9.5, 0.14, Y, 0, 1.45, 0, HP); CY(4.6, 4.6, 0.1, gl(PK), 0, 1.42, 0, 0, 0, 24); tor(4.6, 0.14, Y, 0, 1.5, 0, HP);
       tor(10.6, 0.25, Y, 0, 0.55, 0, HP); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; bead(0.34, i % 2 ? [0xffe39a] : gl(HOT), Math.sin(a) * 10.55, 1.05, Math.cos(a) * 10.55); }
+      K.move('ride');      // 여기부터 돈다(room_use.js)
       lathe([[2.6, 0], [2.6, 1], [2, 1.4], [2, 12.6], [2.8, 13.4], [2.8, 14.8]], gl(PK), 0, 1.4, 0, 8); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU, s = Math.sin(a), c = Math.cos(a), o = S(0.62, gl(i % 2 ? 0xd9ecff : 0xf3e4ff), s * 1.86, 9.6, c * 1.86, 0.85, 2.6, 0.2); o.rotation.set(0, a, 0); tube([[s * 2.05, 2.8, c * 2.05], [s * 2.05, 14, c * 2.05]], 0.1, G, 1, 4); }
       for (const y of [2.6, 14.2]) tor(2.35, 0.26, Y, 0, y, 0, HP);
       for (let i = 0; i < 6; i++) {
@@ -232,6 +233,7 @@ const chand = (x, y, z, s, n) => {
       both((k) => scroll(k * 2.3, 18.2, 0.7, 1, k)); bear(0, 18.6, 0.8, 1.2); crown(0, 19.7, 0.8, 0.75);
     },
     pa_swing(K) {
+      K.move('seat');      // 고리에 걸린 채 통째로 흔들린다
       const { B, E, gl, both, heartS, poly } = K, { G, Y, bead, tube, rose, S, gem } = tools(K), a = [];
       for (let i = 0; i <= 26; i++) { const t = Math.PI * (1.06 + 0.88 * i / 26); a.push([Math.cos(t) * 8, 8 + Math.sin(t) * 8]); } for (let i = 0; i <= 26; i++) { const t = Math.PI * (1.94 - 0.88 * i / 26); a.push([Math.cos(t) * 7.9, 9.4 + Math.sin(t) * 5.9]); }
       E(poly(a), 1.2, 0.5, gl(0xffd666), 0, 0.6, 1.6); for (const [x, y, r] of [[-4.6, 3.1, 0.55], [4.9, 3.4, 0.45], [-2.6, 1.8, 0.35], [2.8, 1.8, 0.5]]) S(r, gl(0xf7bd45), x, y, 2.6, 1, 1, 0.3);
@@ -248,6 +250,7 @@ const chand = (x, y, z, s, n) => {
     },
     pa_coach(K) {
       const { B, CY, E, gl, HP, TAU, both, THREE: T3, put } = K, { G, Y, lathe, tube, bead, crown, scroll, drape, swag, rose, quilt, slab, T, S } = tools(K), X = 1.4;
+      K.move('body');      // 바퀴와 차대 말고는 흔들린다
       const rib = (a, lo, hi) => { const p = []; for (let i = 0; i <= 10; i++) { const t = lo + (hi - lo) * i / 10; p.push([Math.cos(t), Math.sin(t)]); } return p; };
       const lobe = (a, c, lo, hi) => { const e = new T3.PlaneGeometry(1, 1, 6, 10), p = e.attributes.position, da = TAU / 14; for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i) + 0.5, t = lo + (hi - lo) * v, b = a + u * da, r = (1 + 0.1 * Math.cos(u * Math.PI)) * Math.pow(Math.cos(t), 0.72); p.setXYZ(i, X + Math.sin(b) * 7.7 * r, 11 + Math.sin(t) * 6.4 * (1 - 0.1 * Math.pow(Math.sin(Math.max(t, 0)), 6)), Math.cos(b) * 5.6 * r); } e.computeVertexNormals(); put(e, c); };
       for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, door = Math.cos(a) > 0.55; const c = gl(i % 2 ? 0xf77fae : 0xff9cc2); if (door) { lobe(a, c, 0.78, 1.5); lobe(a, c, -1.35, -0.72); } else lobe(a, c, -1.35, 1.5); }
@@ -257,8 +260,10 @@ const chand = (x, y, z, s, n) => {
       swag(X - 5, X, 15, 3.4, 2.2, HOT, 0.4); swag(X, X + 5, 15, 3.4, 2.2, HOT, 0.4); both((k) => drape((v) => X + k * (4.9 + v * 0.3), (v) => 1.8 - 0.7 * Math.sin(v * 3.1), 13.6, 6.4, 3.4, 2, gl(PK), 0.22)); rose(X, 15.2, 4.4, 0.85, 0xfff0f4);
       CY(3, 3.2, 0.5, Y, X, 17.1, 0, 0, 0, 22); CY(2.7, 2.7, 0.3, gl(LV), X, 17.5, 0, 0, 0, 20); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; S(1.1, gl(i % 2 ? 0x7fd6b0 : MINT), X + Math.sin(a) * 3.6, 16.7, Math.cos(a) * 3.2, 0.9, 0.3, 1.3).rotation.y = a; }
       B(4.8, 0.8, 5, 0.35, Y, -8.4, 5, 0); B(4.4, 0.8, 4.6, 0.38, gl(RED), -8.4, 5.6, 0); tube([[-6, 5.4, 2.4], [-8.4, 4.8, 2.6], [-11.2, 5.4, 2.6], [-11.8, 7.8, 2.6], [-10.9, 8.4, 2.6]], 0.3, G, 20, 6); tube([[-6, 5.4, -2.4], [-8.4, 4.8, -2.6], [-11.2, 5.4, -2.6], [-11.8, 7.8, -2.6], [-10.9, 8.4, -2.6]], 0.3, G, 20, 6);
+      K.move();
       both((j) => { tube([[-10, 4.6, j * 3.4], [-5, 3.4, j * 3.4], [1.4, 4.2, j * 3.4], [7, 3.6, j * 3.4], [10.6, 6, j * 3.4], [10.4, 8, j * 3.4]], 0.36, Y, 30, 6); scroll(10.2, 8.6, j * 3.4, 0.9, 1, Y);
         for (const [x, R] of [[-7.4, 2.9], [7.6, 3.7]]) { const z = j * 4.7; T(R, 0.42, Y, x, R + 0.3, z); T(R * 0.72, 0.14, gl(HOT), x, R + 0.3, z); for (let i = 0; i < 4; i++) { const o = CY(0.2, 0.2, R * 2, gl(WH), x, 0, z, 0, i / 4 * Math.PI + 0.2, 6); o.position.y = R + 0.3; } S(0.85, gl(HOT), x, R + 0.3, z + j * 0.3, 1, 1, 0.6); T(0.8, 0.16, Y, x, R + 0.3, z + j * 0.4); } });
+      K.move('body');
       both((k) => { const x = X + k * 6.9; tube([[X + k * 6.4, 12, 3.4], [x + k * 0.6, 12.8, 4], [x + k * 0.2, 11.9, 4.2]], 0.14, G, 8, 5); S(0.75, [0xffe39a], x + k * 0.2, 10.9, 4.2, 1, 1.25, 1); K.N(0.85, 0.8, Y, x + k * 0.2, 11.6, 4.2, 0, 0, 8); });
     },
     pa_mirror(K) {
@@ -298,12 +303,13 @@ const chand = (x, y, z, s, n) => {
     },
   };
 
+  let moonM, silkM;      // 창과 벽감 그림은 한 번만 그려 둔다(방에 들어올 때마다 그리면 쌓인다)
   function shell(K, S) {
     const { CY, E, gl, put, pic, both, TAU, HP, THREE: T3, heartS } = K, { G, Y, lathe, tube, bead, column, scroll, crown, rose, bear, chand, gem, slat, S: ball, T: tor } = tools(K), RX = S.RX, Z = -20;
     const arch = (cx, w, lo, hi) => { const s = new T3.Shape(); s.moveTo(cx - w, lo); s.lineTo(cx + w, lo); s.lineTo(cx + w, hi); s.absarc(cx, hi, w, 0, Math.PI, false); s.lineTo(cx - w, lo); return s; };
     const band = (cx, r0, r1, lo, hi, d, c, z) => { const s = arch(cx, r1, lo, hi), h = new T3.Path(); h.moveTo(cx - r0, lo + 0.01); h.lineTo(cx + r0, lo + 0.01); h.lineTo(cx + r0, hi); h.absarc(cx, hi, r0, 0, Math.PI, false); h.lineTo(cx - r0, lo + 0.01); s.holes.push(h); const e = new T3.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 18 }); put(e, c, 0, 0, z); };
     const WY = 30.5, WR = 13, WL = 8.4, W1 = 768, H1 = 1010, U = W1 / (2 * WR);
-    const m = pic(W1, H1, (q) => {
+    const m = moonM = moonM || pic(W1, H1, (q) => {
       const cx = W1 / 2, cy = WR * U, col = ['#ff9cc4', '#c3a2f5', '#93e0d6', '#ffd58c', '#a3c8ff'];
       let g = q.createLinearGradient(0, 0, 0, H1); g.addColorStop(0, '#6a57c4'); g.addColorStop(cy / H1, '#a085e3'); g.addColorStop(1, '#a085e3'); q.fillStyle = g; q.fillRect(0, 0, W1, H1);
       for (let i = 0; i < 6; i++) { g = q.createLinearGradient(0, cy, 0, H1); g.addColorStop(0, '#a085e3'); g.addColorStop(1, i % 2 ? '#f6bddb' : '#efaed3'); q.fillStyle = g; q.fillRect(i * W1 / 6, cy, W1 / 6, H1 - cy); }
@@ -319,7 +325,7 @@ const chand = (x, y, z, s, n) => {
     put(new T3.ShapeGeometry(arch(0, WR, WL, WY), 32), m, 0, 0, Z + 0.12);
     band(0, WR - 0.3, WR + 0.5, WL, WY, 0.55, Y, Z); band(0, WR + 0.5, WR + 2.5, WL, WY, 0.4, gl(WH), Z); band(0, WR + 2.5, WR + 3, WL, WY, 0.55, Y, Z);
     for (let i = 0; i <= 14; i++) { const a = Math.PI * i / 14; bead(0.42, i % 2 ? gl(PK) : Y, Math.cos(a) * (WR + 1.5), WY + Math.sin(a) * (WR + 1.5), Z + 0.2); }
-    const CX = 34.6, AR = 14.2, AY = 26.5, v = pic(512, 512, (q) => { K.fillAll(q, '#8463c6'); for (let i = 0; i < 4; i++) for (let j = -1; j < 5; j++) { const x = i * 128 + 64, y = j * 128 + (i % 2) * 64 + 64; q.strokeStyle = '#9374d3'; q.lineWidth = 5; q.beginPath(); q.moveTo(x, y - 62); q.bezierCurveTo(x + 58, y - 36, x + 58, y + 36, x, y + 62); q.bezierCurveTo(x - 58, y + 36, x - 58, y - 36, x, y - 62); q.stroke(); bloom(q, x, y, 0.95, '#9576d6'); } });
+    const CX = 34.6, AR = 14.2, AY = 26.5, v = silkM = silkM || pic(512, 512, (q) => { K.fillAll(q, '#8463c6'); for (let i = 0; i < 4; i++) for (let j = -1; j < 5; j++) { const x = i * 128 + 64, y = j * 128 + (i % 2) * 64 + 64; q.strokeStyle = '#9374d3'; q.lineWidth = 5; q.beginPath(); q.moveTo(x, y - 62); q.bezierCurveTo(x + 58, y - 36, x + 58, y + 36, x, y + 62); q.bezierCurveTo(x - 58, y + 36, x - 58, y - 36, x, y - 62); q.stroke(); bloom(q, x, y, 0.95, '#9576d6'); } });
     v.map.wrapS = v.map.wrapT = T3.RepeatWrapping; v.map.repeat.set(1 / 20, 1 / 20);
     both((k) => {
       const c = k * CX; put(new T3.ShapeGeometry(arch(c, AR, 8.4, AY), 32), v, 0, 0, Z + 0.1);
@@ -347,7 +353,7 @@ const chand = (x, y, z, s, n) => {
   const ring = (y, R, n, a0) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + (a0 || 0); return pt(y, Math.sin(a) * R, Math.cos(a) * R); });
   const LIST = [
     ['pa_stair', '대계단 발코니', 'Grand Stairs', 'table', 'floor', 4000, 34, [T_(12.4, -10, 10, -5.4, -0.4), T_(20.6, -5, 5, -6.4, -6), T_(1.4, -7.5, 7.5, 0.2, 0.7), T_(2.7, -5.4, 5.4, -7, -2), ...[-1, 1].flatMap((k) => [pt(1.12, k * 12.7, 6.7), pt(4.21, k * 14.7, 3.7), pt(7.3, k * 15.7, 0.4), pt(10.39, k * 15.1, -2.9)])]],
-    ['pa_carousel', '인형 회전목마', 'Carousel', 'prop', 'floor', 3600, 33, ring(5, 7.3, 6)],
+    ['pa_carousel', '인형 회전목마', 'Carousel', 'prop', 'floor', 3600, 33, ring(5, 7.3, 6, -0.065)],
     ['pa_bed', '왕관 캐노피 침대', 'Canopy Bed', 'seat', 'floor', 2600, 30, [T_(5.5, -5, 5, 0, 5.4)]],
     ['pa_throne', '금빛 왕좌', 'Golden Throne', 'seat', 'floor', 3200, 32, [pt(5.6, 0, -0.9), T_(1.2, -2.6, 2.6, 2.4, 2.8)]],
     ['pa_crown', '삼단 왕관 진열대', 'Crown Tiers', 'table', 'floor', 2400, 29, [pt(3.9, -6.6, 0), pt(3.9, -4.6, 4.7), pt(3.9, 0, 6.6), pt(3.9, 4.6, 4.7), pt(3.9, 6.6, 0), pt(11.5, -4.2, 1.6), pt(11.5, 0, 4.5), pt(11.5, 4.2, 1.6), pt(19.1, 0, 0.8)]],
@@ -355,7 +361,7 @@ const chand = (x, y, z, s, n) => {
     ['pa_fount', '조개 분수', 'Shell Fountain', 'prop', 'floor', 2800, 31, [pt(1.9, -9.6, -0.5), pt(1.9, 9.6, -0.5), pt(1.9, -8, 4.6), pt(1.9, -3, 8.4), pt(1.9, 3, 8.4), pt(1.9, 8, 4.6)]],
     ['pa_case', '궁전 장식장', 'Royal Cabinet', 'table', 'floor', 2200, 29, [T_(4.9, -5, 5, 0, 0.5), T_(12.4, -5, 5, 0, 0.5), T_(19.9, -5, 5, 0, 0.5)]],
     ['pa_jewel', '보석함 진열대', 'Jewel Box', 'table', 'floor', 2000, 28, [T_(9.1, -5, 5, -4.4, -4), T_(6.3, -5, 5, -0.6, 0), T_(3.5, -5.4, 5.4, 4, 4.4)]],
-    ['pa_coach', '호박 마차', 'Pumpkin Coach', 'table', 'floor', 3000, 32, [T_(6.6, -1.4, 4.2, 0.4, 1.4), pt(17.8, 1.4, 0), pt(6.4, -8.6, 0)]],
+    ['pa_coach', '호박 마차', 'Pumpkin Coach', 'table', 'floor', 3000, 32, [T_(6.6, -1.4, 4.2, 0.4, 1.4), pt(17.8, 1.4, 0), pt(6.4, -9.1, 0)]],
     ['pa_harp', '금빛 하프', 'Golden Harp', 'prop', 'floor', 1600, 28],
     ['pa_chand', '궁전 샹들리에', 'Royal Chandelier', 'light', 'fix', 3800, 34],
     ['pa_candle', '촛대 기둥', 'Candle Pillar', 'light', 'floor', 1100, 27],
@@ -378,6 +384,15 @@ const chand = (x, y, z, s, n) => {
     skirt: null,
     lamp: { sky: 0xfff2fa, ground: 0xd3a8dc, hemi: 0.98, tint: 0xffecd2, sun: 1.0 },
     paper, make, shell, en, scale: { pa_swing: 0.82, pa_coach: 0.86, pa_crown: 0.82, pa_throne: 0.92, pa_carousel: 0.92, pa_bed: 0.96 },
+    use: {
+      pa_carousel: { do: 'ride', pivot: [0, 0, 0], spin: 0.36 },
+      pa_bed: { do: 'sleep', to: [0, -1], side: true, head: [0, -4.8], mat: [-6.9, 6.9, -7, 7.6], cloth: LV },
+      pa_throne: { do: ['sit', 0] }, pa_angel: { do: 'sit' }, pa_sofa: { do: 'sit' }, pa_pouf: { do: 'sit', front: true }, pa_cloud: { do: 'doze' },
+      pa_swing: { do: 'swing', pivot: [0, 21.6, 1.6], swing: { axis: 'z', amp: 0.085, per: 3.2 } },
+      pa_coach: { do: 'swing', pivot: [1.4, 4, 0], swing: { axis: 'z', amp: 0.034, per: 1.4 } },      // 바퀴는 서 있고 몸통만 덜컹거린다
+      pa_harp: { go: [{ do: 'play', at: [7.75, -0.8], face: -0.92 }], from: [0.6, 13, 0.6] },
+      pa_fount: { do: 'splash', face: [0.9, -0.9, 0.75, 0.35, -0.35, -0.75] },
+    },
     light: { pa_chand: [0, -4.4, 10], pa_candle: [0, 18.6, 2] },
     items: (F) => LIST.map((r) => F(r[0], r[1], r[3], r[4], r[5], r[6], r[7])).concat([F('w_pa', '궁전 비단 벽지', 'wall', 'paper', 2000, 27), F('f_marble_pa', '궁전 대리석', 'floor', 'paper', 2000, 27)]),
     start: [['pa_bed', 0, 0, -10, 0], ['pa_case', 30, 0, -15, 0], ['pa_pouf', -26, 0, -8, 0]],

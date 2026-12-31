@@ -22,9 +22,9 @@
         if (to >= n && n < P.deco.rooms.length) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); el.querySelector('b').textContent = P.T('{r} 클리어 시 해금', { r: n + '-20' }); clearTimeout(tell); tell = setTimeout(draw, 2200); if (P.roomPop) P.roomPop(0.6); return; }
         if (n < 2) return;
       }
-      busy = true; if (P.roomPop) P.roomPop(1.2);
+      busy = true; const dc = document.getElementById('btnDeco'); if (dc) dc.disabled = true; if (P.roomPop) P.roomPop(1.2);      // 넘기는 사이에 꾸미기를 누르면 두 방이 섞인다
       const cv = R.canvas; cv.classList.add('turn');      // 살짝 어두워진 사이에 방을 바꾼다
-      setTimeout(() => { turn(to); requestAnimationFrame(() => requestAnimationFrame(() => { cv.classList.remove('turn'); busy = false; })); }, 170);
+      setTimeout(() => { turn(to); requestAnimationFrame(() => requestAnimationFrame(() => { cv.classList.remove('turn'); busy = false; if (dc) dc.disabled = false; })); }, 170);
     });
     new MutationObserver(draw).observe(room, { attributes: true, attributeFilter: ['class'] });      // 꾸미기에서 방을 바꾸고 돌아온 때
     draw();

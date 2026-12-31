@@ -420,6 +420,17 @@
     paper, make, shell,
     scale: { ha_clock: 0.76, ha_vase: 0.85, ha_console: 0.84, ha_library: 0.97, ha_niche: 0.9, ha_tier: 0.85, ha_globe: 0.92, ha_gramo: 0.84, ha_otto: 0.9 },
     light: { ha_fire: [0, 4, 4], ha_candle: [0, 7, 1], ha_sconce: [0, 5, 3], ha_chand: [0, -3, 2] },
+    use: {
+      ha_piano: { do: 'dance', call: [0], go: [{ do: 'play', at: [-10.7, 7], face: 1.1 }, { do: 'play', at: [10.7, 7], face: -1.1 }], from: [0, 11.5, 3] },
+      ha_stool: { do: 'sit', near: { ha_piano: 'play' } },
+      ha_sofa: { do: ['sit', 0, 0, 0] },
+      ha_chair: { do: 'read' },
+      ha_otto: { do: 'doze', front: true },
+      ha_fire: { go: [{ do: 'warm', at: [-8.4, 8.2], face: 1.35 }, { do: 'warm', at: [8.4, 8.2], face: -1.35 }] },
+      ha_library: { do: 'read', go: [{ do: 'read', at: [-4.4, 10.4], face: 0.3 }] },
+      ha_chess: { go: [{ do: 'tea', at: [-9.4, 1.6], face: 0.8 }, { do: 'tea', at: [9.4, 1.6], face: -0.8 }] },
+      ha_gramo: { go: [{ do: 'dance', at: [-8, 9], face: 0.35 }, { do: 'dance', at: [8, 9], face: -0.35 }], from: [0, 9, 2] },
+    },
     items: (F) => [
       F('ha_fire', '대리석 벽난로', 'table', 'floor', 1900, 25, [T(13.2, -10.2, 10.2, -1, 1.6)]),
       F('ha_portrait', '금테 인형 초상화', 'hang', 'hang', 2200, 26),

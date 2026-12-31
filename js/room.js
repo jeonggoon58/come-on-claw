@@ -165,6 +165,10 @@
       reach: [0.62, 1.22, 0.3],   // 머리 위로 쭉 뻗음 (곰곰 기지개, v0.4.1). stretch 자리는 곰곰 귀(±0.64, 0.74, 0 · 반지름 0.3)와
       poke: [0.2, -0.05, 1.12],   // 앞으로 쭉 내밂 (앞발로 콕)
       rub: [0.33, 0.2, 0.98],     // 눈앞에서 작게 문지름 (눈 비비기)
+      grip: [0.32, -0.22, 1.02],  // 앞의 것을 잡음 (회전목마)
+      keyL: [0.42, -0.1, 1.04], keyR: [0.42, -0.1, 1.04],      // 건반 두드리기
+      cup: [0.34, -0.34, 1.0], sip: [0.34, 0.0, 1.0],      // 잔·책 들기, 마시기
+      warm: [0.5, 0.0, 0.98],     // 불 쬐기
       flap: [1.02, 0.12, 0],      // 옆으로 벌림 (날갯짓. 위아래로 치는 움직임은 animate 가 따로 더한다)
     };
     const POSE_OF = { bear: { rub: [0.28, 0.38, 0.88], reach: [0.84, 0.36, 0.16] },
@@ -277,12 +281,14 @@
       for (const d of dolls) {
         if (n >= 80 || !d.root.visible) continue;
         const k = d.r * S * 1.12 / (1 + d.hop * 0.12);
+        if (d.use) { if (d.use.m && d.use.ph === 'use') bm.makeRotationFromQuaternion(d.use.m.q).scale(ctr.set(k, 1, k * 0.86)); else bm.makeScale(k, 1, k * 0.86); bm.setPosition(d.cx + (d.lying ? 0 : 0.25), d.fy + (d.fy > 0.4 ? 0.08 : 0.4), d.cz + 0.1); blobs.setMatrixAt(n++, bm); continue; }
         bm.makeScale(k, 1, k * 0.86); bm.setPosition(d.x + 0.25, d.by + (d.by > 0 ? 0.08 : 0.4), d.z + 0.1); blobs.setMatrixAt(n++, bm);
       }
       blobs.count = n; blobs.instanceMatrix.needsUpdate = true;
     }
     let duo = null, duoWait = 4, duoTurn = 0;
-    function build() {
+    function build(stay) {      // stay: 꾸미기를 막 끝냈다
+      if (use) use.clear();
       for (const d of dolls) scene.remove(d.root);
       dolls = []; byId = {};
       const spots = P.roomSpots ? P.roomSpots(HOMES) : null;
@@ -315,6 +321,7 @@
       }
       btnAll.textContent = lx(showAll ? '내 인형만 보기' : '전부 보기(시험)');
       btnAll.classList.toggle('on', showAll);
+      if (use && !editing) use.begin(stay === true);
     }
     btnAll.addEventListener('click', () => { showAll = !showAll; build(); });
 
@@ -328,7 +335,7 @@
     function prankGoal(d) {
       let best = null, bd = Infinity;
       for (const q of dolls) {
-        if (q === d || q.t.trait === 'calm' || q.by > 0) continue;
+        if (q === d || q.t.trait === 'calm' || q.by > 0 || q.use) continue;
         const dx = d.hx - q.x, dz = d.hz - q.z, L = Math.hypot(dx, dz) || 1, gap = (d.r + q.r) * S + 1.2;
         if (L >= bd) continue;
         const gx = q.x + dx / L * gap, gz = q.z + dz / L * gap;
@@ -430,7 +437,7 @@
     ];
     function match(ta, tb, ok) {
       const L = [];
-      for (const a of dolls) if (a.t.trait === ta && !(a.by > 0)) for (const b of dolls) if (b.t.trait === tb && !(b.by > 0)) L.push([a, b, Math.hypot(a.hx - b.hx, a.hz - b.hz)]);
+      for (const a of dolls) if (a.t.trait === ta && !(a.by > 0) && !a.use) for (const b of dolls) if (b.t.trait === tb && !(b.by > 0) && !b.use) L.push([a, b, Math.hypot(a.hx - b.hx, a.hz - b.hz)]);
       L.sort((p, q) => p[2] - q[2]);
       const M = []; for (const p of L) { if (!ok || ok(p[0], p[1])) M.push(p); if (M.length > 2) break; }
       return M.length ? M[Math.floor(Math.random() * M.length)] : [];
@@ -543,9 +550,11 @@
       say(d.trick ? lx('개인기 · {t}', { t: d.t.trick }) : lx(REACT_SAY[d.t.trait], { a: subj(d.t.name) }), 1);
     }
     function endReact(d) {
+      if (d.use) { go(d, 'use'); return; }      // 가구를 쓰던 중이면 이어서 쓴다
       if (Math.hypot(d.hx - d.x, d.hz - d.z) > 0.05) { go(d, 'back'); return; }
       go(d, 'wait'); d.next = rnd(2, 4);
     }
+    const use = P.roomUse ? P.roomUse({ THREE, scene, camera, S, G: G2, dolls: () => dolls, solid, go, free: (d) => !editing && d.act === 'wait' && !d.touchQ && !inDuo(d) }) : null;
     const REACT = {
       active(d) {
         if (d.at > 2.0) { endReact(d); return; }
@@ -687,9 +696,10 @@
       const ray = picker.ray;
       let best = null, bd = Infinity;
       for (const d of dolls) {
-        ctr.set(d.x, d.by + (d.r * d.sq + d.hop) * S, d.z);
-        const reach = d.r * S * 1.25;
-        if (ray.distanceSqToPoint(ctr) > reach * reach) continue;
+        if (d.cy === undefined) ctr.set(d.x, d.by + (d.r * d.sq + d.hop) * S, d.z); else ctr.set(d.cx, d.cy, d.cz);
+        const reach = d.r * S * 1.25; let off = ray.distanceSqToPoint(ctr) > reach * reach;
+        if (off && d.lying > 0.5 && d.use.lie) { const h = d.use.lie.h; ctr.x -= h[0] * reach * 0.95; ctr.z -= h[1] * reach * 0.95; off = ray.distanceSqToPoint(ctr) > reach * reach; }      // 자는 인형은 이불을 눌러도 된다
+        if (off) continue;
         const along = ctr.sub(ray.origin).dot(ray.direction);
         if (along < bd) { bd = along; best = d; }
       }
@@ -725,6 +735,7 @@
       else {
         if (d.touchQ) { d.touchQ = false; startReact(d); }   // 교감이 끝나기를 기다리던 터치
         if (d.act === 'touch') (d.trick ? TRICK[d.t.as || d.t.id] : REACT[d.t.trait])(d, dt, T);
+        else if (d.use) use.play(d, o, dt, T);
         else SCRIPT[d.t.trait](d, dt, T);
       }
       if (d.big && !editing) { o.hop *= 0.45; o.sq = 1 + (o.sq - 1) * 0.6; }      // 큰 인형은 묵직하게: 낮게 뛰고 덜 눌린다
@@ -740,7 +751,7 @@
       d.yaw += turn * kY;
 
       d.root.position.set(d.x, d.by, d.z);
-      d.root.rotation.y = d.yaw + o.spin;
+      d.root.rotation.set(0, d.yaw + o.spin, 0);      // 세 축을 다 적는다: 가구를 쓰고 나면 x·z 에 반 바퀴가 남아 등을 보일 수 있다
       const w = 1 / Math.sqrt(d.sq);
       d.mesh.position.y = d.r * d.sq + d.hop;            // 눌려도 발은 바닥에 붙어 있다
       d.mesh.scale.set(w * d.k, d.sq * d.k, w * d.k);
@@ -755,10 +766,11 @@
         const a = d.arms[i], name = o.arm[i];
         let px = a.rest[0], py = a.rest[1], pz = a.rest[2];
         if (name !== 'rest') {
-          const p = (d.mesh.userData.rig && POSE_OF[d.t.id] && POSE_OF[d.t.id][name]) || POSE[name];
-          px = a.k * p[0]; py = p[1]; pz = p[2];
+          const p = (d.mesh.userData.rig && POSE_OF[d.t.id] && POSE_OF[d.t.id][name]) || POSE[name], H = name === 'cup' || name === 'sip' ? d.hand : null;
+          px = a.k * p[0]; py = p[1]; pz = p[2]; if (H) { px = H[0] + a.k * H[3]; py = H[1]; pz = H[2]; }      // 잔·책을 든 손은 든 것을 따라간다
           if (name === 'up') { px += a.k * 0.12 * Math.sin(T * 11); py += 0.07 * Math.cos(T * 11); }
           else if (name === 'half') px += a.k * 0.07 * Math.sin(T * 9);
+          else if (name === 'keyL' || name === 'keyR') py += 0.2 * Math.max(0, Math.sin(T * 12.4 + (name === 'keyL' ? 0 : Math.PI)));
           else if (name === 'rub') { px += a.k * 0.06 * Math.sin(T * 12); py += 0.04 * Math.cos(T * 12); }
         }
         a.c[0] += (px - a.c[0]) * kA; a.c[1] += (py - a.c[1]) * kA; a.c[2] += (pz - a.c[2]) * kA;
@@ -769,6 +781,7 @@
         a.m.position.set((a.c[0] + a.k * 0.16 * beat) * d.t.r, (a.c[1] + 0.14 * beat) * d.t.r, a.c[2] * d.t.r);      // mesh 안의 자리라 원래 반지름
         a.m.rotation.z = -a.k * (clamp((a.c[1] - a.rest[1]) / 0.5, 0, 1) * (a.lift === undefined ? 0.9 : a.lift) + 0.5 * a.f + 0.6 * beat);
       }
+      if (use) use.place(d, o, dt);
     }
 
     const query = new URLSearchParams(location.search), freeze = parseFloat(query.get('at'));
@@ -789,6 +802,7 @@
           if (editing) duo = null;
           else if (duo) stepDuo(dt);
           else if ((duoWait -= dt) <= 0) startDuo();
+          if (use && !editing) use.step(dt, T);
           for (const d of dolls) animate(d, dt);
         }
         if (blobs) shade();
@@ -810,8 +824,8 @@
     if (P.roomReady) P.roomReady({ THREE, renderer, scene, camera, G: G2, canvas, dolls: () => dolls, cam, build, shade() { dark = 2; }, refit() { lastW = 0; wide(); fit(); dark = 2; },      // refit: 방을 옮겨 방의 크기(P.roomSize)가 바뀐 뒤
       edit: {
         pick,
-        start() { duo = null; showAll = false; editing = true; held = null; for (const d of dolls) { d.x = d.hx; d.z = d.hz; d.touchQ = false; go(d, 'wait'); d.next = rnd(1, 3); } },
-        stop() { editing = false; held = null; build(); },
+        start() { if (use) use.clear(); duo = null; showAll = false; editing = true; held = null; for (const d of dolls) { d.x = d.hx; d.z = d.hz; d.touchQ = false; go(d, 'wait'); d.next = rnd(1, 3); } },
+        stop() { editing = false; held = null; build(true); },
         redo() { held = null; build(); for (const d of dolls) go(d, 'wait'); },      // 방을 바꾸거나 되돌린 뒤 다시 놓는다(꾸미기는 계속)
         hold(d) { held = d; },
         add(q) { const d = addDoll(TYPES.find((k) => k.id === q.id), q); dolls.push(d); return d; },

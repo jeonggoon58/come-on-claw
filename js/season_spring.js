@@ -168,6 +168,12 @@
       F('s_p_paper', '벚꽃 벽지', 'wall', 'paper', 220, 1),
       F('s_p_floor', '꽃잎 마루', 'floor', 'paper', 200, 1),
     ],
+    use: {
+      s_p_sakura: { do: 'sit' },
+      s_p_tulip: { do: 'doze' },
+      s_p_cart: { do: 'sit' },
+      s_p_mat: { go: [{ do: 'tea', at: [-6.4, 1.6], face: 0.75 }, { do: 'tea', at: [6.4, 1.6], face: -0.75 }, { do: 'tea', at: [0, -4], face: 0 }] },
+    },
     scale: { s_p_sakura: 0.95, s_p_tulip: 0.9, s_p_cart: 0.88, s_p_lily: 0.85, s_p_boots: 0.78 },
     light: { s_p_lily: [2.8, 6.8, 1.6] },
     en: {

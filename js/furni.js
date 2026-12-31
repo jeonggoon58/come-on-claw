@@ -105,11 +105,11 @@
   P.roomSize = Object.assign({}, SIZE);
   const def = (id) => L.find((f) => f.id === id);
 
-  let THREE = null, g = null, flatM = null, glowM = null, fineM = null, haloM = null, seed = 11;
+  let THREE = null, g = null, flatM = null, glowM = null, fineM = null, haloM = null, seed = 11, mv = '';      // mv: 지금 만드는 조각이 움직이는 덩어리면 그 이름(K.move). 인형이 쓰는 그네, 회전목마(room_use.js)
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   function put(geo, c, x, y, z, rx, ry, rz) {
     const o = new THREE.Mesh(geo, c && c.isMaterial ? c : flatM);
-    if (!(c && c.isMaterial)) o.userData.c = c;
+    if (!(c && c.isMaterial)) o.userData.c = c; if (mv) o.userData.mv = mv;
     o.position.set(x || 0, y || 0, z || 0); o.rotation.set(rx || 0, ry || 0, rz || 0); g.add(o);
     return o;
   }
@@ -302,7 +302,7 @@
       for (let i = -2; i <= 2; i++) E(i % 2 ? heartS(0.62) : starS(0.75, 0.5), 0.12, 0.12, C.white, i * 3, 1.3, 5.78);
     },
     stand() {
-      for (let i = 0; i < 4; i++) { const h = 2.6 + 3 * i, z = 4.4 - 3.5 * i; B(25, h, 3.5, 0.4, i % 2 ? 0xffc4d8 : 0xffe3ee, 0, 0, z); B(25.4, 0.6, 3.7, 0.3, C.white, 0, h - 0.6, z); for (let x = -10; x <= 10; x += 5) S(0.55, i % 2 ? C.gold : C.hot, x, h - 1.7, z + 1.75, 1, 1, 0.35); }
+      for (let i = 0; i < 4; i++) { const h = 2.6 + 3 * i, z = 4.4 - 3.5 * i; B(25, h - 0.08, 3.5, 0.4, i % 2 ? 0xffc4d8 : 0xffe3ee, 0, 0, z); B(25.4, 0.6, 3.7, 0.3, C.white, 0, h - 0.6, z); for (let x = -10; x <= 10; x += 5) S(0.55, i % 2 ? C.gold : C.hot, x, h - 1.7, z + 1.75, 1, 1, 0.35); }
       both((k) => { B(0.9, 14.4, 15, 0.45, C.lilac, k * 12.9, 0, -0.9); E(heartS(1.7), 0.4, 0.3, C.hot, k * 13.3, 10.6, 3.2).rotation.y = k * HP; S(0.9, C.gold, k * 12.9, 14.6, 6); S(0.9, C.gold, k * 12.9, 14.6, -7.8); });
     },
     case2() {
@@ -428,17 +428,18 @@
 
   function merge(grp, s) {
     grp.scale.setScalar(s); grp.updateMatrixWorld(true);
-    const pile = { flat: [], glow: [], metal: [], gloss: [], glass: [] }, out = [];
+    const piles = {}, heap = (v) => piles[v] || (piles[v] = { flat: [], glow: [], metal: [], gloss: [], glass: [] }), out = []; heap('');
     grp.traverse((o) => {
       if (!o.isMesh) return;
-      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld), c = o.userData.c;
+      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld), c = o.userData.c, v = o.userData.mv || '';
       if (o.matrixWorld.determinant() < 0 && geo.index) geo.index.array.reverse();
-      if (c === undefined) out.push({ geo, mat: o.material, cast: !o.userData.rug, get: true });
-      else pile[Array.isArray(c) ? 'glow' : c && c.m || 'flat'].push([geo, Array.isArray(c) ? c[0] : c && c.m ? c.c : c]);
+      if (c === undefined) out.push({ geo, mat: o.material, cast: !o.userData.rug, get: true, mv: v });
+      else heap(v)[Array.isArray(c) ? 'glow' : c && c.m || 'flat'].push([geo, Array.isArray(c) ? c[0] : c && c.m ? c.c : c]);
       o.geometry.dispose();
     });
     const col = new THREE.Color();
-    Object.keys(pile).forEach((k) => {
+    for (const mv in piles) Object.keys(piles[mv]).forEach((k) => {
+      const pile = piles[mv];
       const list = pile[k]; if (!list.length) return;
       let nv = 0, ni = 0; for (const [q] of list) { nv += q.attributes.position.count; ni += q.index ? q.index.count : q.attributes.position.count; }
       const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), rgb = new Float32Array(nv * 3), idx = new Uint32Array(ni);
@@ -452,7 +453,7 @@
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-      out.push({ geo, mat: k === 'glow' ? glowM : k === 'flat' ? flatM : fineM[k], cast: k !== 'glow' && k !== 'glass', get: k !== 'glow' && k !== 'glass' });
+      out.push({ geo, mat: k === 'glow' ? glowM : k === 'flat' ? flatM : fineM[k], cast: k !== 'glow' && k !== 'glass', get: k !== 'glow' && k !== 'glass', mv });
     });
     return out;
   }
@@ -460,13 +461,15 @@
   function get(id) {
     if (made[id]) return made[id];
     const f = def(id), s = SCALE[id] || 1;
-    seed = 11; g = new THREE.Group(); MAKE[id]();
+    seed = 11; mv = ''; g = new THREE.Group(); MAKE[id](); mv = '';
     const parts = merge(g, s), box = new THREE.Box3(), b = new THREE.Box3(); g = null;
     for (const p of parts) { p.geo.computeBoundingBox(); box.union(b.copy(p.geo.boundingBox)); }
     const wall = f.kind === 'hang' || f.kind === 'fix', cx = (box.min.x + box.max.x) / 2, cz = wall ? box.min.z : (box.min.z + box.max.z) / 2, y0 = wall ? 0 : box.min.y;
     for (const p of parts) p.geo.translate(-cx, -y0, -cz);
-    const l = LIGHT[id];
-    return (made[id] = { id, f, parts, w: box.max.x - box.min.x, d: box.max.z - box.min.z, h: box.max.y - y0, low: wall ? box.min.y : 0,
+    const l = LIGHT[id], U = P.USE && P.USE[id], fl = (q) => [q[0] * s - cx, q[1] * s - cz], up = (q) => [q[0] * s - cx, q[1] * s - y0, q[2] * s - cz];      // 쓰임새(room_use.js)의 자리도 같은 만큼 옮긴다
+    const use = U && Object.assign({}, U, U.head && { head: fl(U.head) }, U.mat && { mat: [U.mat[0] * s - cx, U.mat[1] * s - cx, U.mat[2] * s - cz, U.mat[3] * s - cz] }, U.pivot && { pivot: up(U.pivot) }, U.from && { from: up(U.from) }, U.go && { go: U.go.map((q) => Object.assign({}, q, { at: fl(q.at) })) });
+    if (use && use.pivot) for (const p of parts) if (p.mv) p.geo.translate(-use.pivot[0], -use.pivot[1], -use.pivot[2]);
+    return (made[id] = { id, f, use, parts, w: box.max.x - box.min.x, d: box.max.z - box.min.z, h: box.max.y - y0, low: wall ? box.min.y : 0,
       tops: f.tops && f.tops.map((t) => ({ y: t.y * s - y0, b: [t.b[0] * s - cx, t.b[1] * s - cx, t.b[2] * s - cz, t.b[3] * s - cz] })), light: l && [l[0] * s - cx, l[1] * s, l[2] * s - cz] });
   }
   const TINT = P.TINT = P.TD([['딸기', 0xff93b6], ['레몬', 0xffdb78], ['민트', 0x8addc6], ['하늘', 0x8cc4f4], ['포도', 0xb79df0], ['우유', 0xfff4e8], ['초코', 0x9b6b50]]), LOOKS = {}, DYED = {};
@@ -517,7 +520,7 @@
   const repaint = (o, id, c) => { dyed(id, c).forEach((p, i) => { o.children[i].geometry = p.geo; }); };
   function mesh(id, c) {
     const m = get(id), o = new THREE.Group();
-    for (const p of dyed(id, c === undefined ? hue(id) : c)) { const q = new THREE.Mesh(p.geo, p.mat); q.castShadow = p.cast && m.f.kind !== 'rug'; q.receiveShadow = p.get; o.add(q); }
+    for (const p of dyed(id, c === undefined ? hue(id) : c)) { const q = new THREE.Mesh(p.geo, p.mat); q.castShadow = p.cast && m.f.kind !== 'rug'; q.receiveShadow = p.get && !p.mv; if (p.mv) { q.userData.mv = p.mv; if (m.use) q.position.set(...m.use.pivot); } o.add(q); }
     if (m.light) { const h = new THREE.Sprite(haloM); h.position.set(...m.light); h.scale.setScalar(m.f.kind === 'small' ? 20 : 27); h.raycast = () => {}; h.userData.halo = true; o.add(h); }
     return o;
   }
@@ -567,7 +570,7 @@
     for (const k in o.make || {}) MAKE[k] = () => o.make[k](K);
     for (const k in o.paper || {}) PAPER[k] = (q) => o.paper[k](q, K);
     Object.assign(SCALE, o.scale); Object.assign(LIGHT, o.light);
-    ROOMS[o.n] = o;
+    ROOMS[o.n] = o; P.USE = Object.assign(P.USE || {}, o.use);
   };
   P.addSeason = function (o) {
     if (o.en && P.EN) Object.assign(P.EN, o.en);
@@ -575,7 +578,7 @@
     for (const f of rows) { f.season = o.id; L.push(f); }
     for (const k in o.make || {}) MAKE[k] = () => o.make[k](K);
     for (const k in o.paper || {}) PAPER[k] = (q) => o.paper[k](q, K);
-    Object.assign(SCALE, o.scale); Object.assign(LIGHT, o.light);
+    Object.assign(SCALE, o.scale); Object.assign(LIGHT, o.light); P.USE = Object.assign(P.USE || {}, o.use);      // use: 인형이 어떻게 쓰는지(room_use.js)
   };
   let shell = null, root = null, host = null;
   const setPaper = (kind, id) => {
@@ -588,6 +591,7 @@
   function buildShell(i) {
     const o = ROOMS[i] || {}, S = Object.assign(P.roomSize, SIZE, o.size), Z0 = S.Z0, Z1 = 74, HH = S.H, RX = S.RX, W = 2 * RX, D = Z1 - Z0;
     if (root) { host.remove(root); root.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }
+    if (shell) for (const k of ['floor', 'wall', 'side']) { shell[k].map.dispose(); shell[k].dispose(); }
     root = new THREE.Group(); delete made.bulbs;
     const m = () => new THREE.MeshStandardMaterial({ map: tex(sheet(2, 2, () => {})), roughness: 0.92 });
     const plane = (w, h, mt, x, y, z, rx, ry) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mt); q.position.set(x, y, z); q.rotation.set(rx || 0, ry || 0, 0); q.receiveShadow = true; root.add(q); return q; };
@@ -604,6 +608,6 @@
     if (P.deco && P.deco.furnish) P.deco.furnish(host); else { setPaper('wall', 'w_moon'); setPaper('floor', 'f_wood'); }
     return root;
   };
-  const K = { get THREE() { return THREE; }, C, TAU, HP, put, B, CY, S, H, N, T, E, puff, au, gl, vi, poly, starS, heartS, moonS, umb, both, sheet, tex, pic, face, dot, star, moon, heart, flake, wool, round, win, frame, wood, grid, fillAll, rnd };
+  const K = { get THREE() { return THREE; }, C, TAU, HP, put, B, CY, S, H, N, T, E, puff, au, gl, vi, poly, starS, heartS, moonS, umb, both, sheet, tex, pic, face, dot, star, moon, heart, flake, wool, round, win, frame, wood, grid, fillAll, rnd, move(n) { mv = n || ''; } };
   P.furni = { def, get, mesh, repaint, look: (id) => { const l = look(id); return l && { near: l.near }; }, setPaper, init, shell: buildShell, kit: K, halo(v) { haloM.opacity = v; }, shine(v) { fineM.metal.envMapIntensity = 1.25 * v; fineM.gloss.envMapIntensity = 0.5 * v; fineM.glass.envMapIntensity = 0.9 * v; } };
 })();

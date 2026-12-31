@@ -472,7 +472,7 @@
       });
       const out = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), q = new THREE.Vector3(), c = new THREE.Vector3(), mid = new THREE.Vector3();
       const peep = [], hold = new THREE.Vector3(); let held = 0;
-      src.traverse((m) => { if (!m.isMesh || !m.material.userData.eye) return; const k = sz(m) * t.r, p = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), o = peep.find((e) => e.p.distanceTo(p) < Math.max(e.k, k) * 0.7); if (!o) peep.push({ p, k }); else if (k > o.k) { o.p = p; o.k = k; } });
+      src.traverse((m) => { if (!m.isMesh || !m.material.userData.eye) return; const k = sz(m) * t.r, p = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), o = peep.find((e) => e.p.distanceTo(p) < Math.max(e.k, k) * 0.7); if (!o) peep.push({ p, k, m: m.matrixWorld.clone() }); else if (k > o.k) { o.p = p; o.k = k; o.m = m.matrixWorld.clone(); } });
       const seat = (p) => { hold.set(0, 0, 0); held = 0; for (const e of peep) { const u = Math.min(Math.max((2.8 - e.p.distanceTo(p) / e.k) / 1.5, 0), 1), w = u * u * (3 - 2 * u); hold.addScaledVector(e.p, w).addScaledVector(p, -w); held += w; } if (held > 1) { hold.divideScalar(held); held = 1; } return hold; };      // p 에서 눈 가운데까지 옮겨 갈 만큼
       const top = Math.max(0, ...big.map((e) => e.k)), trunk = big.filter((e) => e.k > top * 0.55);      // 몸통이 공 모양이 아니면(컵케이크, 푸딩, 유령, 복주머니) 어디가 몸인지 모른다 → 통째로 거의 안 눌린다. 전에는 장식을 몸으로 알아서 집는 순간 체리가 크림 속으로 사라졌다
       const limb = (p) => { if (top < 0.4) return 1; let k = 9; for (const e of trunk) { const l = q.copy(p).applyMatrix4(e.inv).length() || 1e-6; k = Math.min(k, (l - e.form.rad(q.multiplyScalar(1 / l))) * e.k * t.r); } const f = trunk.length ? Math.min(Math.max((k - 0.1) / 0.45, 0), 1) : 0; return f * f * (3 - 2 * f); };
@@ -533,7 +533,7 @@
           geo.setAttribute('arm', new THREE.Float32BufferAttribute(arm, 2)); geo.setAttribute('lay', new THREE.Float32BufferAttribute(lay, 4)); out.push({ geo, mat: mat.userData.base || mat, shadow: false, get: false });
         });
       }
-      if (at) for (const b of out) b.geo.translate(-at[0] * t.r, -at[1] * t.r, -at[2] * t.r);
+      if (at) for (const b of out) b.geo.translate(-at[0] * t.r, -at[1] * t.r, -at[2] * t.r); else out.eyes = peep.map((e) => e.m);
       return out;
     }
     const RIG = {
@@ -784,7 +784,7 @@
     function put(list, g) {
       for (const b of list) {
         const m = new THREE.Mesh(b.geo, P.softSkin ? P.softSkin(b.mat) : b.mat);
-        m.castShadow = b.shadow; m.receiveShadow = b.get;
+        m.castShadow = b.shadow; m.receiveShadow = b.get; if (b.mat.userData.eye) m.userData.eye = true;      // 내 방에서 자는 인형은 눈을 감는다(room_use.js)
         g.add(m);
       }
       return g;
@@ -798,7 +798,7 @@
       const far = G.dollLod === 1 && P.STAGES && P.STAGES[t.home - 1], lv = once ? baked[t.id + '/1'] ? 1 : 0 : far && far.lod || G.dollLod || 0, B = need(t, lv);      // 그림을 찍을 때 기계 안에 쓰려고 구워 둔 것이 있으면 그것으로 찍는다
       if (!once) live[t.id + '/' + lv] = ++used;
       if (!B) return null;   // 모르는 종류는 dolls.js 의 임시 모양으로
-      const g = put(B.body, new THREE.Group());
+      const g = put(B.body, new THREE.Group()); g.userData.eyes = B.body.eyes;
       if (B.R) {
         const rig = g.userData.rig = { arms: [], ears: [] };
         for (const k of [-1, 1]) {
