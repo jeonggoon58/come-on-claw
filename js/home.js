@@ -212,9 +212,10 @@
     const b = $('btnTower'); if (!b || !P.tower) return;
     (b.querySelector('.tw-far') || b.appendChild(Object.assign(document.createElement('i'), { className: 'tw-far' }))).textContent = P.tower.sub();
   }
+  function noRoom(t) { if (document.querySelector('#loading:not([hidden]) .failbox')) openBox('<h2>' + t + '</h2><p class="u-note">' + T('게임을 불러오지 못했습니다<br>인터넷 연결을 확인하세요') + '</p>'); }
   function openTower() {
     if (!P.tower || mode !== 'lobby') return;
-    if (!ready) { soon = 'tower'; return; }      // 방이 준비되면 연다(roomReady)
+    if (!ready) { soon = 'tower'; noRoom(T('인형 탑')); return; }      // 방이 준비되면 연다(roomReady)
     P.tower.open({ host: $('app'), face, snd: (k) => pop(k), buzz: (ms) => P.feel(ms), done: () => { drawMe(); drawCoin(); drawFar(); setTimeout(welcome, 300); } });
   }
   let hello = null;
@@ -278,7 +279,7 @@
     else if (D.a === 'mus') { const on = musOff(); if (P.bgm) P.bgm.set(on); pop(1); at.setAttribute('aria-checked', String(on)); }
     else if (D.a === 'feel') { P.feel.set(!P.feel.on); pop(1); at.setAttribute('aria-checked', String(P.feel.on)); }
     else if (D.a === 'bell') { pop(1); P.bell.press(at, 'data-a="bell"'); }
-    else if (D.a === 'swap') { if (P.daily && P.daily.swap()) { pop(2); openCoin(true); } }
+    else if (D.a === 'swap') { if (P.daily && P.daily.press()) { pop(2); openCoin(true); } }
     else if (D.a === 'adcoin') P.pay.watch('coin', () => CO.add(P.pay.ADS.coin.n)).then((ok) => { if (ok) pop(2); if (ok && $('coinWait')) openCoin(true); });
     else if (D.a === 'packs') openStore('shop', 'pack', () => openCoin(), 'coin');
     else if (D.a === 'paytest') { P.pay.setTest(!P.pay.test); pop(1.2); openSet(true); }
@@ -436,9 +437,9 @@
 
   let dexBack = false, dlTop = 0;
   function openAll() {
-    if (!G || !G.dexCard) { pend = -2; return; }
+    if (!G || !G.dexCard) { pend = -2; noRoom(T('도감')); return; }
     const a = looksAll();
-    let seen = []; try { seen = JSON.parse(localStorage.getItem('pocketCrane.dexSeen')) || []; } catch (e) { /* 무시 */ }
+    let seen = []; try { const s = JSON.parse(localStorage.getItem('pocketCrane.dexSeen')); if (Array.isArray(s)) seen = s; } catch (e) { /* 무시 */ }
     const card = (t) => {      // 그림 · 이름 · 단추. 못 만난 친구는 그림자와 ??? 만
       const n = P.have(t), two = n && P.ODD[t.id] && ME.looks(t.id, n)[t.id + '*'];
       return '<button type="button" class="u-cell' + (n ? n >= 10 ? ' best' : '' : ' lock') + '" data-t="' + TYPES.indexOf(t) + '"><i class="u-pic om-ico' + (n ? '' : ' none') + '">' + pic(t) + '</i>' + (two ? '<i class="om-ico dl-two">' + pic(t, 1, true) + '</i>' : '') + '<b class="fit1">' + (n ? t.name : '???') + '</b>' + (n ? '<s class="bts">' + AP.row(AP.btn(t.id)) + '</s>' + (seen.includes(t.id) ? '' : '<em class="u-tag hot">NEW</em>') : '') + '</button>';
@@ -467,7 +468,7 @@
   const dexEl = $('dex'), body = $('dexBody');
   let di = 0, pend = -1;
   function openDex(i) {
-    if (!G || !G.dexCard) { pend = i; return; }        // 방이 아직 준비 중이면 준비되는 대로 연다
+    if (!G || !G.dexCard) { pend = i; noRoom(T('도감')); return; }        // 방이 아직 준비 중이면 준비되는 대로 연다
     di = (i + TYPES.length) % TYPES.length;
     const t = TYPES[di], n = P.have(t);
     body.innerHTML = G.dexCard({ t, i: di, n, tr: P.TRAITS[t.trait], icon: pic(t, 1, false, true) });

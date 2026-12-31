@@ -12,6 +12,7 @@
   const GOLD = { one: () => D.r ? 20 * D.r : 50, all: () => D.r ? 40 + 20 * D.r : 150, week: () => D.r ? 40 + 20 * D.r : 100, plain: () => D.r ? 60 + 30 * D.r : 150 };
   const coinAt = (i) => !(D.l && i);
   const ALL = { tickets: 2 };
+  let pressed = -1e4;
   const GIFTS = [{ coin: 1 }, { gold: 100 }, { item: 'candy' }, { coin: 1 }, { gold: 200 }, { item: 'lens' }, { coin: 2, gold: 300 }];
   const PACK = 3, PRICE = 120, SWAPS = 3;
   const WPOOL = [[['clear', 15], ['save', 8]], [['win', 30], ['star', 10]], [['perfect', 40], ['combo', 4]]], WSEQ = [0, 3, 5, 6, 1, 2, 4, 7], WEEK = { tickets: 2 };
@@ -120,6 +121,7 @@
     },
     swaps() { roll(); return SWAPS - D.w; },
     swap() { if (X.swaps() <= 0 || CO.n() >= CO.MAX || !ME.pay(PRICE)) return false; D.w++; save(); CO.add(PACK); tell(); return true; },
+    press() { const n = performance.now(); if (n - pressed < 500 || !X.swap()) return false; pressed = n; return true; },
     swapRow(attr) {
       const n = X.swaps(), poor = ME.gold < PRICE, full = CO.n() >= CO.MAX;
       return P.skin.row({ btn: 1, attr, off: n <= 0 || poor || full, pic: CO.icon, n: '+' + PACK, t: T('코인 교환'), end: '<span class="u-go">' + P.store.coin + PRICE + '</span>',

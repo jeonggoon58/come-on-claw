@@ -506,7 +506,7 @@
       scene.remove(mark); mark.geometry.dispose(); markM.dispose(); el.remove();
       E.stop();
     }
-    const leave = (e) => { if (!drag && (e.type === 'pagehide' || document.visibilityState === 'hidden')) store(); };
+    const leave = (e) => { if (e.type !== 'pagehide' && document.visibilityState !== 'hidden') return; if (drag) onUp({ type: 'pointercancel', pointerId: drag.id }); store(); };
     document.addEventListener('visibilitychange', leave); addEventListener('pagehide', leave);
     fill(); note(HINT[tab]); requestAnimationFrame(frame);
   }

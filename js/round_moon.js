@@ -301,7 +301,7 @@
         if (act === 'adstar') { P.pay.watch('star', () => { if (!live || cardKind !== 'lost' || !items.star()) return; cardEl.hidden = true; mode = 'play'; idleAt = -1; chip(); }); return; }
         if (act === 'adgold') { const g = more(); P.pay.watch('gold', () => { ME.earn(g); paid.more = g; const n = cardEl.querySelector('.st-gold b'); if (n) n.textContent = '+' + goldSum(); b.remove(); if (G.ding) G.ding('great'); }); return; }
         if (act === 'bell') { P.bell.press(b, 'data-act="bell"'); return; }
-        if (act === 'swap') { if (P.daily && P.daily.swap()) { if (G.ding) G.ding('great'); emptyDraw(); } return; }
+        if (act === 'swap') { if (P.daily && P.daily.press()) { if (G.ding) G.ding('great'); emptyDraw(); } return; }
         if (act === 'end' && SEC) { tales += '.end.'; openTale('end', 99, () => { if (!ghost()) P.secret.tell(2); rest(leave); }); return; }
         if (act === 'end') { openTale('end', LIST[idx].st, () => rest(() => { if (idx + 1 < N && (idx + 1) % (5 * P.PER)) goTo(idx + 1); else leave(); })); return; }
         if (act === 'candy' || act === 'key') { if (items.save(act)) { cardEl.hidden = true; mode = 'play'; idleAt = -1; chip(); } return; }
@@ -458,7 +458,8 @@
           if (idleAt < 0) idleAt = s.time;
           const since = s.time - idleAt;
           const rest = remain();
-          if (rest.length && since > 0.5 && (rest.every((q) => q.asleep) || since > 6) && s.popupT <= 1) { hidePopup(); cheer = P.cheer && !ghost() ? P.cheer.add(nth(idx)) : null; openCard('lost'); }
+          const roll = rest.concat(G.dolls.filter((q) => q.type.star));      // 별 인형도 기다린다. 구르다 출구로 들어가면 기회가 늘어 이어서 한다
+          if (rest.length && since > 0.5 && (roll.every((q) => q.asleep) || since > 6) && s.popupT <= 1) { hidePopup(); cheer = P.cheer && !ghost() ? P.cheer.add(nth(idx)) : null; openCard('lost'); }
         }
       } else if (mode === 'wait') {
         clearInput();
