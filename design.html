@@ -23,7 +23,7 @@
   if (l === 'ja') { var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@800&display=swap'; document.head.appendChild(f); }
 })();
 </script>
-<style>html:not([lang=ko]):not(.tr) .ld-name, html:not([lang=ko]):not(.tr) .ld-text { visibility: hidden; } html:not([lang=ko]):not(.tr) #btnGrab { color: transparent; }</style>
+<style>html:not([lang=ko]):not(.tr) .ld-text { visibility: hidden; } html:not([lang=ko]):not(.tr) #btnGrab { color: transparent; }</style>
 <title>뽑혀라 얍!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Lilita+One&display=swap">
@@ -155,39 +155,10 @@
     background: radial-gradient(120% 60% at 50% 34%, #3a2f63 0%, #211B38 74%);
   }
   
-  .ld-sign {
-    display: flex; flex-direction: column; align-items: center;
-  }
-  
-  .ld-shop { position: relative; width: 190px; margin-top: 10px; filter: drop-shadow(0 8px 18px rgba(10,6,26,.5)); }
-  .ld-shop > svg { display: block; width: 100%; height: auto; }
-  .ld-win { position: absolute; left: 11%; top: 16.5%; width: 78%; height: 54%; overflow: hidden; }
-  .ld-claw { position: absolute; left: 50%; top: -34%; width: 30%; margin-left: -15%; animation: ldClaw 2.8s ease-in-out infinite; }
-  .ld-claw svg { display: block; width: 100%; height: auto; }
-  @keyframes ldClaw { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(22%); } }
-  html.ldhold #loading { display: flex !important; z-index: 9; }
-  .ld-moon {
-    width: 56px; height: 56px; fill: #FFE4A6;
-    filter: drop-shadow(0 0 8px rgba(255,228,166,.8));
-    animation: ldMoon 2.4s ease-in-out infinite;
-  }
-  .ld-name {
-    margin-top: 4px; font-size: 20px; font-weight: 800; line-height: 1.3; white-space: nowrap;
-    color: #FFF1DF; text-shadow: 0 0 12px rgba(255,120,157,.7);
-  }
-  .ld-stars { display: flex; gap: 10px; margin-top: 10px; }
-  .ld-stars svg { width: 18px; height: 18px; fill: rgba(255,241,223,.2); animation: ldStar 2.4s ease-in-out infinite both; }
-  .ld-stars svg:nth-child(2) { animation-delay: .3s; }
-  .ld-stars svg:nth-child(3) { animation-delay: .6s; }
   .ld-text { margin-top: 14px; font-size: var(--f3, 14px); color: #CFC5EE; }
   
-  .ld-help { margin-top: 12px; font-size: var(--f4, 13px); color: #CFC5EE; visibility: hidden; opacity: 0; animation: ldHelp .3s 5s forwards; }
+  .ld-help { margin-top: 12px; font-size: var(--f4, 13px); color: #CFC5EE; visibility: hidden; opacity: 0; animation: ldHelp .3s 8s forwards; }
   @keyframes ldHelp { to { visibility: visible; opacity: 1; } }
-  @keyframes ldMoon { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
-  @keyframes ldStar {
-    0%, 82%, 100% { fill: rgba(255,241,223,.2); transform: scale(.86); filter: drop-shadow(0 0 0 rgba(255,201,77,0)); }
-    14%, 68% { fill: #FFC94D; transform: scale(1.08); filter: drop-shadow(0 0 5px rgba(255,201,77,.9)); }
-  }
   #loading a { color: #FFB3C8; }
   
   #loading .failbox a { display: inline-block; padding: 6px 4px; }
@@ -406,9 +377,6 @@
     #popup .bt.hit svg, #popup .pm-unl, #popup .pm-new { animation: none; }
     #popup, #popup.show { transform: translateY(-50%); transition: opacity .2s; }
     #btnGrab, #btnGrab:not(.busy) { animation: none; }
-    
-    .ld-moon, .ld-claw { animation: none; }
-    .ld-stars svg { animation: none; fill: #FFC94D; }
   }
   
   .popm #popup .t {
@@ -468,8 +436,6 @@
     #btnSound { top: -1px; }   
     #toast { top: 42px; }
     #loading { padding: 10px 16px; }
-    .ld-moon { width: 32px; height: 32px; }
-    .ld-shop { width: 132px; margin-top: 6px; }
     .ld-text { margin-top: 6px; }
     .ld-help { margin-top: 4px; }
     #controls { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
@@ -499,7 +465,7 @@
   }
   
   #rotate {
-    display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 30;
+    display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50;
     flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     padding: 16px; box-sizing: border-box; text-align: center;
     background: radial-gradient(90% 120% at 50% 40%, #3a2f63 0%, #211B38 76%);
@@ -528,9 +494,13 @@
 <link rel="stylesheet" href="css/dex.css?v=11">
 <link rel="stylesheet" href="css/stage.css?v=g28">
 <link rel="stylesheet" href="css/season.css?v=4">
+<link rel="stylesheet" href="css/loading.css?v=1">
+<script src="js/loading_pic.js?v=1"></script>
+<script src="js/loading.js?v=1"></script>
 </head>
 <body>
 <div id="app">
+  <script>window.LOADING && LOADING.boot();</script>
   <div id="hud">
     <span class="brand"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5A9 9 0 1 0 19.5 15A7.5 7.5 0 1 1 14 3.5Z"/><path class="st" d="M19 4l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg><b>달빛 인형가게</b></span>
     <span class="tag"><small hidden>시험 8판 · 주문 1판</small><a id="lnkOrder" href="design.html">라운드 도전</a><a id="lnkTest" href="index.html?at=lobby">내 방</a></span>
@@ -544,40 +514,6 @@
     <div id="toast" class="fit1"></div>
     <div id="popup"><div class="t">획득</div><div class="i" id="popIcon"></div><div class="n fit1" id="popName"></div><div class="s" id="popNote"></div></div>
     <div id="loading">
-      <div class="ld-sign" aria-hidden="true">
-        <svg class="ld-moon" viewBox="0 0 24 24"><path d="M14 3.5A9 9 0 1 0 19.5 15A7.5 7.5 0 1 1 14 3.5Z"/></svg>
-        <div class="ld-name">&nbsp;</div>
-        <div class="ld-shop">
-          <svg viewBox="0 0 200 200">
-            <rect x="8" y="4" width="184" height="190" rx="20" fill="#FFF1DF"/>
-            <rect x="22" y="22" width="156" height="120" rx="10" fill="#4B3C80"/>
-            <path d="M150 48A13 13 0 1 0 160 67A11 11 0 1 1 150 48Z" fill="#FFE4A6"/>
-            <g fill="#FFE4A6"><circle cx="42" cy="58" r="1.6"/><circle cx="62" cy="82" r="1.6"/><circle cx="130" cy="88" r="1.6"/></g>
-            <g fill="#FFC94D"><circle cx="54" cy="122" r="19"/><path d="M50 105q4-10 8 0z"/></g>
-            <path d="M50 122h8l-4 5z" fill="#F08A3C"/>
-            <g fill="#FFA9BE"><ellipse cx="93" cy="94" rx="5" ry="15"/><ellipse cx="107" cy="94" rx="5" ry="15"/><circle cx="100" cy="122" r="19"/></g>
-            <path d="M97 122h6l-3 4z" fill="#E85A86"/>
-            <g fill="#86C96A"><circle cx="146" cy="123" r="19"/><circle cx="137" cy="106" r="7"/><circle cx="155" cy="106" r="7"/></g>
-            <path d="M138 125q8 7 16 0" fill="none" stroke="#3F7A35" stroke-width="2" stroke-linecap="round"/>
-            <g fill="#211B38"><circle cx="47" cy="118" r="2.4"/><circle cx="61" cy="118" r="2.4"/><circle cx="93" cy="118" r="2.4"/><circle cx="107" cy="118" r="2.4"/><circle cx="137" cy="105" r="3"/><circle cx="155" cy="105" r="3"/></g>
-            <rect x="8" y="140" width="184" height="9" fill="#FF789D"/>
-            <rect x="26" y="158" width="46" height="26" rx="7" fill="#211B38" stroke="#FF789D" stroke-width="4"/>
-            <circle cx="112" cy="171" r="9" fill="#79DFCF"/><circle cx="150" cy="171" r="12" fill="#FF789D"/>
-            <g fill="#FF789D"><path d="M8 18h23a11.5 12 0 0 1-23 0zM54 18h23a11.5 12 0 0 1-23 0zM100 18h23a11.5 12 0 0 1-23 0zM146 18h23a11.5 12 0 0 1-23 0z"/></g>
-            <g fill="#79DFCF"><path d="M31 18h23a11.5 12 0 0 1-23 0zM77 18h23a11.5 12 0 0 1-23 0zM123 18h23a11.5 12 0 0 1-23 0zM169 18h23a11.5 12 0 0 1-23 0z"/></g>
-          </svg>
-          <div class="ld-win"><div class="ld-claw"><svg viewBox="0 0 48 100">
-            <path d="M24 0V66" stroke="#CFC5EE" stroke-width="3"/>
-            <path d="M18 72L7 82l5 13M30 72l11 10-5 13M24 74v16" fill="none" stroke="#E9E4F7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="12" y="60" width="24" height="15" rx="7" fill="#FF789D"/>
-          </svg></div></div>
-        </div>
-        <div class="ld-stars">
-          <svg viewBox="0 0 24 24"><path d="M14 3.5A9 9 0 1 0 19.5 15A7.5 7.5 0 1 1 14 3.5Z"/></svg>
-          <svg viewBox="0 0 24 24"><path d="M14 3.5A9 9 0 1 0 19.5 15A7.5 7.5 0 1 1 14 3.5Z"/></svg>
-          <svg viewBox="0 0 24 24"><path d="M14 3.5A9 9 0 1 0 19.5 15A7.5 7.5 0 1 1 14 3.5Z"/></svg>
-        </div>
-      </div>
       <div class="ld-text">불러오는 중</div>
             <div class="ld-help"><a href="design.html?off=shop,icons,env,dolls">저사양 모드로 열기</a></div>
     </div>
@@ -630,6 +566,7 @@
   function ja(s) { if (document.documentElement.lang === 'ja') for (var k in JA) s = s.replace(k, JA[k]); return s; }
   window.moonFailLink = ja(window.moonFailLink);
   if (REL && help) help.innerHTML = ja(help.innerHTML);
+  if (window.LOADING) LOADING.help(help);      // 로딩 화면 위로 옮긴다
   var RKEY = 'pc_reopen', missed = false, reopening = false;
   function tries() { try { return +sessionStorage.getItem(RKEY) || 0; } catch (e) { return 0; } }
   var tried = tries();
@@ -665,7 +602,6 @@
     report(String((e.reason && e.reason.message) || e.reason));
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted && !(window.PC && window.PC.state.saveFailed)) location.reload(); });
-  if (/[?&]hold=load(&|$)/.test(location.search)) document.documentElement.className += ' ldhold';
   var go = document.getElementById('rotGo');
   if (go) go.addEventListener('click', function () {
     document.documentElement.className += ' norot';
@@ -720,9 +656,10 @@
 <script src="js/stage_ghost.js?v=2"></script>
 <script src="js/stage_hanok.js?v=2"></script>
 <script src="js/stage_cloud.js?v=2"></script>
-<script src="js/themes.js?v=13"></script>
+<script src="js/themes.js?v=15"></script>
 <script src="js/skin.js?v=k24"></script>
 <script src="js/back.js?v=4"></script>
+<script src="js/cover.js?v=1"></script>
 <script src="js/quest.js?v=q17"></script>
 <script src="js/me.js?v=24"></script>
 <script src="js/adopt.js?v=3"></script>
@@ -755,7 +692,7 @@
 <script src="js/hud_moon.js?v=d13"></script>
 <script src="js/view_moon.js?v=v5"></script>
 <script src="js/rounds.js?v=r44"></script>
-<script src="js/secret.js?v=11"></script>
+<script src="js/secret.js?v=13"></script>
 <script src="js/star_moon.js?v=a7"></script>
 <script src="js/grip_moon.js?v=g26"></script>
 <script src="js/gauge_moon.js?v=u15"></script>
@@ -771,8 +708,8 @@
 <script src="js/guide_moon.js?v=4"></script>
 <script src="js/clock_moon.js?v=5"></script>
 <script src="js/coach.js?v=1"></script>
-<script src="js/tutor.js?v=6"></script>
-<script src="js/round_moon.js?v=r63"></script>
+<script src="js/tutor.js?v=8"></script>
+<script src="js/round_moon.js?v=r65"></script>
 <script src="js/fx_moon.js?v=f19"></script>
 <script src="js/quality_moon.js?v=q1"></script>
 <script>

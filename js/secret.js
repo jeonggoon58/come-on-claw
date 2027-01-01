@@ -130,6 +130,5 @@
   if (S.now && !S.open()) S.now = 0;           // 아직 닫혀 있으면 주소로도 들어갈 수 없다
   if (S.now) {
     P.stageNow = 99; P.theme = THEME;
-    const sign = document.querySelector('.ld-name'); if (sign) sign.textContent = THEME.name;
   }
 })();

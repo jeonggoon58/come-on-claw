@@ -23,21 +23,27 @@
   if (l === 'ja') { var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@800&display=swap'; document.head.appendChild(f); }
 })();
 </script>
-<style>html:not([lang=ko]):not(.tr) .ld-name, html:not([lang=ko]):not(.tr) .ld-text { visibility: hidden; } html:not([lang=ko]):not(.tr) #loading, html:not([lang=ko]):not(.tr) #turn { color: transparent; }</style>
+<style>html:not([lang=ko]):not(.tr) #loading, html:not([lang=ko]):not(.tr) #turn { color: transparent; }</style>
 <title>뽑혀라 얍!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="css/skin.css?v=k6">
 <link rel="stylesheet" href="css/dex.css?v=11">
-<link rel="stylesheet" href="css/home.css?v=h37">
+<link rel="stylesheet" href="css/home.css?v=h39">
 <link rel="stylesheet" href="css/lobby.css?v=5">
 <link rel="stylesheet" href="css/event.css?v=1">
 <link rel="stylesheet" href="css/room.css?v=7">
 <link rel="stylesheet" href="css/season.css?v=4">
 <link rel="stylesheet" href="css/tower.css?v=4">
+<link rel="stylesheet" href="css/loading.css?v=1">
+<link rel="stylesheet" href="css/studio.css?v=1">
+<script src="js/loading_pic.js?v=1"></script>
+<script src="js/loading.js?v=1"></script>
+<script src="js/studio.js?v=1"></script>
 </head>
 <body>
 <div id="app">
+  <script>window.LOADING && LOADING.boot(); window.STUDIO && STUDIO.boot();</script>
   <div id="stage"><canvas id="room"></canvas><div id="loading">불러오는 중</div></div>
   <div id="hud"><a href="index.html?at=lobby">다시 열기</a></div>
   <button id="btnAll"></button><div id="empty"></div><div id="chips"></div>
@@ -47,7 +53,6 @@
   <div id="title" hidden></div>
   <div id="dex" hidden><div class="card"><button id="dexClose" aria-label="닫기">✕</button><div id="dexBody"></div></div></div>
   <div id="pop" class="pop" hidden></div>
-  <div id="wipe"></div>
   <div id="err" hidden></div>
   <div id="turn">세로 화면 전용</div>
 </div>
@@ -64,7 +69,7 @@
   }, true);
   addEventListener('unhandledrejection', function (e) { show(String((e.reason && e.reason.message) || e.reason)); });
   addEventListener('load', function () { try { sessionStorage.removeItem(K); } catch (e) { /* 무시 */ } });
-  addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });      // 스테이지에서 뒤로 왔을 때 새 기록을 읽는다
+  addEventListener('pageshow', function (e) { if (!e.persisted) return; try { sessionStorage.setItem('pocketCrane.studio', Date.now()); } catch (x) { /* 무시 */ } location.reload(); });      // 스테이지에서 뒤로 왔을 때 새 기록을 읽는다. 켠 것이 아니니 JEQN(studio.js)은 나오지 않는다
 })();
 </script>
 <script src="js/config.js?v=0.4.42"></script>
@@ -97,9 +102,10 @@
 <script src="js/stage_ghost.js?v=2"></script>
 <script src="js/stage_hanok.js?v=2"></script>
 <script src="js/stage_cloud.js?v=2"></script>
-<script src="js/themes.js?v=13"></script>
+<script src="js/themes.js?v=15"></script>
 <script src="js/skin.js?v=k24"></script>
 <script src="js/back.js?v=4"></script>
+<script src="js/cover.js?v=1"></script>
 <script src="js/quest.js?v=q17"></script>
 <script src="js/me.js?v=24"></script>
 <script src="js/adopt.js?v=3"></script>
@@ -115,7 +121,7 @@
 <script src="js/claw_prong.js?v=2"></script>
 <script src="js/claw_skin.js?v=1"></script>
 <script src="js/rounds.js?v=r44"></script>
-<script src="js/secret.js?v=11"></script>
+<script src="js/secret.js?v=13"></script>
 <script src="js/dolls.js?v=0.4.14"></script>
 <script src="js/dolls_moon.js?v=d28"></script>
 <script src="js/furni.js?v=17"></script>
@@ -143,10 +149,10 @@
 <script src="js/deco.js?v=26"></script>
 <script src="js/tower.js?v=7"></script>
 <script src="js/profile.js?v=2"></script>
-<script src="js/lobby.js?v=4"></script>
+<script src="js/lobby.js?v=6"></script>
 <script src="js/coach.js?v=1"></script>
-<script src="js/tutor.js?v=6"></script>
-<script src="js/home.js?v=h48"></script>
+<script src="js/tutor.js?v=8"></script>
+<script src="js/home.js?v=h50"></script>
 <script src="js/rooms.js?v=6"></script>
 <script src="js/room_use.js?v=1"></script>
 <script src="js/room.js?v=1.6"></script>

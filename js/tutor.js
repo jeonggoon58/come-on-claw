@@ -496,9 +496,10 @@
       if (gone) return;
       gone = true;
       if (P.bgm) P.bgm.fade();
-      if (toRound) P.hop(link('design.html', 'round=1'));
-      else if (toTitle) P.hop('index.html');
-      else P.backTo(link('index.html', 'at=lobby'), 'index.html?at=lobby');
+      const cover = P.cover || { go: (to, f) => f() };
+      if (toRound) cover.go({ round: 0 }, () => P.hop(link('design.html', 'round=1')));
+      else if (toTitle) cover.go('', () => P.hop('index.html'));
+      else cover.go('lobby', () => P.backTo(link('index.html', 'at=lobby'), 'index.html?at=lobby'));
     }
     const skipNow = () => { if (first && !(read() || {}).s) write({ s: 'skip', n: 1 }); leave(first); };
     const stepBack = () => { leave(false, first && !(read() || {}).s); return 'go'; };
@@ -520,7 +521,7 @@
     const FAR = 7.5;      // 화살표로 맞출 만한 거리(cm)
     function tick() {
       const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1); last = now;
-      if (!laid) { if (!G.started) return; laid = true; lay(board); go(0); }
+      if (!laid) { if (!G.started) return; laid = true; lay(board); go(0); if (P.cover) P.cover.done(); }
       h.sample();
       if (guide) guide.tick(ch < 6 && step !== 'end' && !(step === 'look' && Math.abs(view.az) < 0.3));
       const inBox = dolls.indexOf(target) >= 0;

@@ -6,7 +6,7 @@
   const KEEP = (location.search.match(/[?&](release=1|off=[\w,%]+)/g) || []).map((s) => s.slice(1));
   const link = (page, first) => { const l = (first ? [first] : []).concat(KEEP); return page + (l.length ? '?' + l.join('&') : ''); };
   const ROOM_URL = link('index.html', 'at=lobby'), SK = P.skin, Q = P.quest, ME = P.me, ST = P.store, CO = P.coins, AD = P.admin || { on: false, see() {} };
-  const KEY = 'pocketCrane.round';
+  const KEY = 'pocketCrane.round', cover = P.cover || { go: (to, f) => f(), done() {} };      // 로딩 화면(cover.js). 시험 화면에는 없다
   const T = P.T;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -105,7 +105,7 @@
       for (const el of [cardEl, menuEl, goalEl, lifeEl, menuBtn, backBtn, $('itBar')]) if (el) el.remove();
       for (const m of markers) m.visible = false;
       document.body.classList.remove('om');
-      warn(e);
+      warn(e); cover.done();
     }
 
     const inBox = (d) => !!d && dolls.indexOf(d) >= 0;
@@ -134,7 +134,7 @@
     function goTo(i) {
       if (SEC || LIST[i].st === P.stageNow) { begin(i); return; }
       mode = 'boot'; live = false;
-      P.hop(link('design.html', 'round=' + (i + 1)));
+      cover.go({ round: i }, () => P.hop(link('design.html', 'round=' + (i + 1))));
     }
     function openTale(kind, n, then) {
       tale = { kind, n, p: 0, then };
@@ -291,7 +291,7 @@
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         if (act === 'leave') { stepBack(); return; }
         if (act === 'home') { e.preventDefault(); rest(leave); return; }
-        if (act === 'tower' || act === 'quests') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; P.hop('index.html?at=lobby&play=' + act); return; }
+        if (act === 'tower' || act === 'quests') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go(act === 'tower' ? 'tower' : 'lobby', () => P.hop('index.html?at=lobby&play=' + act)); return; }
         if (act === 'tale') {
           if (++tale.p < P.stageOf(tale.n)[tale.kind].length) { drawTale(); return; }
           const f = tale.then; tale = null; cardEl.hidden = true; f(); return;
@@ -315,7 +315,7 @@
       } catch (err) { kill(err); }
     });
 
-    function leave() { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; P.backTo(ROOM_URL, 'index.html?at=lobby'); }
+    function leave() { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go('lobby', () => P.backTo(ROOM_URL, 'index.html?at=lobby')); }
     function stepBack() {
       if (!live) return mode === 'dead' ? false : 'go';
       try {
@@ -375,7 +375,7 @@
         else if (act === 'list') showList();
         else if (act === 'st') showList(+b.getAttribute('data-s'));
         else if (act === 'back') redraw();
-        else if (act === 'tutor') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; P.hop(link('design.html', 'tutor=1&stage=1')); }
+        else if (act === 'tutor') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go('tutor', () => P.hop(link('design.html', 'tutor=1&stage=1'))); }
         else if (act === 'quest') menuEl.innerHTML = box('<h2>' + T('퀘스트') + '</h2>' + Q.html(), 'back');
         else if (act === 'again' || act === 'pick' || act === 'skip') rest(() => { mode = 'play'; closeMenu(); goTo(act === 'pick' ? +b.getAttribute('data-i') : act === 'skip' ? Math.min(idx + 1, N - 1) : idx); });
       } catch (err) { kill(err); }
@@ -441,6 +441,7 @@
       if (mode === 'boot') {
         const ask = SEC ? P.secret.now : parseInt((/[?&]round=(\d+)/.exec(location.search) || [])[1], 10);
         begin(Math.min(ask >= 1 ? ask - 1 : cleared(), N - 1));
+        cover.done();      // 시작 카드까지 나왔다: 로딩 화면을 걷는다
         return;
       }
       markers.forEach((m, k) => {

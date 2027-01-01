@@ -65,14 +65,14 @@
       '<g fill="url(#title-gold)"><circle cx="156" cy="25" r="4"/><circle cx="234" cy="25" r="4"/><circle cx="141" cy="33" r="2"/><circle cx="249" cy="33" r="2"/></g>'+
       '<path d="M-2 51Q53 42 195 44Q337 42 392 51" fill="none" stroke="#ffdfd4" stroke-width="1.5"/></svg></div>' +
       '<div class="sk-logo" role="img" aria-label="' + T('뽑혀라 얍!') + '"></div><button class="sk-round spk" id="btnSpk"></button>' + (P.move && P.move.fresh() ? '<button class="mvb" id="btnMove">' + T('데이터 이전') + '</button>' : '') +
-      '<div id="cab"><svg class="dk" viewBox="0 0 390 141" preserveAspectRatio="none" aria-hidden="true">'+
-        '<path fill="url(#title-counter)" d="M0 3H390V145H0Z"/><path fill="url(#title-desk)" d="M0 15H390L369 119H21Z"/>'+
+      '<div id="cab"><svg class="dk" viewBox="0 0 390 95" preserveAspectRatio="none" aria-hidden="true">'+
+        '<path fill="url(#title-counter)" d="M0 3H390V99H0Z"/><path fill="url(#title-desk)" d="M0 15H390L376 73H14Z"/>'+
         '<rect y="3" width="390" height="13" fill="url(#title-lip)"/><path d="M0 5H390" stroke="#ffedf3" stroke-width=".8"/>'+
-        '<path d="M3 20L17 116M387 20L373 116" stroke="#ffced3" stroke-width="2.2"/>'+
-        '<rect y="118" width="390" height="11" fill="#aa365b"/><rect y="115" width="390" height="10" fill="url(#title-mint)"/><rect y="115" width="390" height="1" fill="#dffff4"/>'+
-        '<path d="M101 145Q101 131 117 131H273Q289 131 289 145" fill="#502859" stroke="#a21a51" stroke-width="2"/><circle cx="29" cy="135" r="5" fill="url(#title-pin)" stroke="#9d3958"/><circle cx="361" cy="135" r="5" fill="url(#title-pin)" stroke="#9d3958"/></svg>' +
+        '<path d="M3 20L14 70M387 20L376 70" stroke="#ffced3" stroke-width="2.2"/>'+
+        '<rect y="72" width="390" height="11" fill="#aa365b"/><rect y="69" width="390" height="10" fill="url(#title-mint)"/><rect y="69" width="390" height="1" fill="#dffff4"/>'+
+        '<path d="M101 99Q101 85 117 85H273Q289 85 289 99" fill="#502859" stroke="#a21a51" stroke-width="2"/><circle cx="29" cy="89" r="5" fill="url(#title-pin)" stroke="#9d3958"/><circle cx="361" cy="89" r="5" fill="url(#title-pin)" stroke="#9d3958"/></svg>' +
       '<svg class="joy" viewBox="0 0 100 108" aria-hidden="true"><defs><radialGradient id="jb" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#ffc3da"/><stop offset=".25" stop-color="#ff7fb0"/><stop offset=".6" stop-color="#f0397f"/><stop offset="1" stop-color="#b81c60"/></radialGradient></defs><ellipse cx="50" cy="92" rx="48" ry="15" fill="#1d1440"/><ellipse cx="50" cy="87" rx="46" ry="14" fill="#54375e" stroke="#a97890" stroke-width="2"/><ellipse cx="50" cy="86" rx="22" ry="7" fill="#1d1440"/><rect x="41" y="56" width="18" height="31" rx="6" fill="#2b1e5a"/><rect x="45" y="58" width="4" height="26" rx="2" fill="#7d6ac0"/><circle cx="50" cy="38" r="36" fill="url(#jb)"/><ellipse cx="38" cy="22" rx="10" ry="6" fill="#fff" opacity=".8" transform="rotate(-30 38 22)"/></svg>' +
-      '<button class="sk-btn" id="btnStart">' + SK.ic('play') + T('시작') + '</button></div>';
+      '</div><button id="btnStart" aria-label="' + T('시작') + '"></button>';
     $('app').classList.add('at-title');
     titleEl.hidden = false;
     logo = { size: P.logo.size(P.lang !== 'ko'), rows: P.logo.bake(P.lang !== 'ko', 1.15) };      // 3D 가 준비되기 전에는 이 그림이 보인다
@@ -96,7 +96,7 @@
   let spot = null;
   function place() {
     const el = titleEl.querySelector('.sk-logo'), en = P.lang !== 'ko'; if (!el) return;
-    const p = ins.p, h = $('app').clientHeight / p, awn = 72 + Math.max(0, ins.st / p - 4), deck = h - 128 - ins.sb / p, w = en ? 339 : 343, lh = w * logo.size[1] / logo.size[0], foot = en ? 131 : 0, gap = en ? 10 : 69;
+    const p = ins.p, h = $('app').clientHeight / p, awn = 72 + Math.max(0, ins.st / p - 4), deck = h - 82 - ins.sb / p, w = en ? 339 : 343, lh = w * logo.size[1] / logo.size[0], foot = en ? 131 : 0, gap = en ? 10 : 69;
     const need = 330 + lh + foot, k = Math.min(1.025, Math.max(0.6, (deck - awn - gap) / need)), slack = Math.max(0, deck - awn - gap - need * k), bot = deck - gap - foot * k - slack * 0.4;
     const width = w * Math.pow(k,.68);
     spot = { u: p, awn, deck, top: bot - width * logo.size[1] / logo.size[0], bot, k, lw: width };
@@ -106,18 +106,21 @@
 
   let busy = false;
   document.addEventListener('click', (e) => { if (busy) { e.preventDefault(); e.stopPropagation(); } }, true);      // 막이 지나가는 동안의 두 번째 누름은 다음 화면에 닿지 않는다
-  function wipe(mid) {
+  const cover = P.cover;
+  function wipe(mid, to, leave) {
     if (busy) return;
     busy = true;
-    const w = $('wipe'); w.className = 'in';
-    setTimeout(() => { mid(); setTimeout(() => { w.className = 'out'; setTimeout(() => { w.className = ''; busy = false; }, 320); }, 80); }, 360);
+    if (leave) cover.go(to, mid); else cover.swap(to, () => { cover.after(() => { busy = false; }); mid(); settle(3000); });
   }
+  let seen = 0;      // 타이틀의 3D 를 그린 횟수
+  const drawn = () => mode === 'title' ? seen > 7 : !!ready && (mode === 'room' || LB.full());
+  function settle(most) { const t = performance.now(); (function look() { if (drawn() || performance.now() - t > most) cover.done(); else setTimeout(look, 60); })(); }
   let held = false;
   function start() {
-    if (P.cloud && (P.cloud.state === 'wait' || P.cloud.state === 'back')) {
-      if (held) return;
-      held = true; const b = $('btnStart'), was = b.innerHTML; b.textContent = T('불러오는 중'); pop(1.2);
-      Promise.race([P.cloud.ready, new Promise((r) => setTimeout(r, 8000))]).then(() => { held = false; if (!b.isConnected || P.cloud.state === 'back') return; b.innerHTML = was; begin(); });
+    if (held || busy || cover.on()) return;
+    if (P.cloud && (P.cloud.state === 'wait' || P.cloud.state === 'back')) {      // 계정의 기록을 읽는 중이면 로딩 화면에서 기다린다
+      held = true; pop(1.2);
+      cover.swap('', () => Promise.race([P.cloud.ready, new Promise((r) => setTimeout(r, 8000))]).then(() => { held = false; if (P.cloud.state !== 'back') begin(); }));
       return;
     }
     begin();
@@ -129,8 +132,8 @@
       titleEl.hidden = true; $('app').classList.remove('at-title'); titleEl.innerHTML = '';
       if (title3) { title3.dispose(); title3 = null; } logo = null;
       show('lobby'); P.setUrl('?at=lobby');
-      if (ready) setTimeout(welcome, 500);
-    });
+      if (ready) cover.after(hail);
+    }, 'lobby');
   }
 
   const typeOf = (o) => TYPES.find((t) => t.id === o.t), nameOf = (o) => o.odd ? P.ODD[o.t].name : typeOf(o).name;
@@ -143,7 +146,8 @@
   const go = (q) => {
     if (P.tutor) q = P.tutor.route(q);      // 처음 온 사람의 1-1 앞에는 연습 판(tutor.js)
     const r = /round=(\d+)/.exec(q); try { sessionStorage.setItem('pocketCrane.lbAt', /secret=/.test(q) ? 99 : r ? Math.ceil(r[1] / P.PER) : 0); } catch (e) { /* 지금 기계 앞으로 돌아온다 */ }
-    pop('start'); if (P.bgm) P.bgm.fade(); wipe(() => { if (titleEl.hidden || !/tutor=1/.test(q)) P.leaving(); location.href = 'design.html?release=1' + q; }); };      // 타이틀에서 연습 판으로 간 사람의 뒤로가기는 타이틀
+    pop('start'); if (P.bgm) P.bgm.fade(); const n = (k) => { const m = new RegExp(k + '=(\\d+)').exec(q); return m ? m[1] - 1 : -1; };
+    wipe(() => { if (titleEl.hidden || !/tutor=1/.test(q)) P.leaving(); location.href = 'design.html?release=1' + q; }, /tutor=1/.test(q) ? 'tutor' : n('secret') >= 0 ? { secret: n('secret') } : { round: n('round') }, true); };      // 타이틀에서 연습 판으로 간 사람의 뒤로가기는 타이틀
   P.goRound = (i) => go('&round=' + (i + 1));      // 도감의 '만날 수 있는 곳'(dex_moon.js)
   P.goSecret = (i) => go('&secret=' + (i + 1));
   const myFace = () => { const own = TYPES.find((t) => P.have(t) > 0); return ME.face && TYPES.some((t) => t.id === P.look(ME.face).id) ? ME.face : own ? own.id : 'chick'; };
@@ -203,10 +207,10 @@
     if (mode === 'room') { if (f) f(); return; }
     if (busy) { setTimeout(() => toRoom(f), 200); return; }
     pop('open'); then = f || null;
-    wipe(() => { show('room'); P.setUrl('?at=room'); drawNest(); if (ready) { ready.refit(); setTimeout(inRoom, 420); } });
+    wipe(() => { show('room'); P.setUrl('?at=room'); drawNest(); if (ready) { ready.refit(); cover.after(inRoom); } }, 'room');
   }
   function inRoom() { const f = then; then = null; if (f && mode === 'room' && ready) f(); }
-  function toLobby() { pop(0.8); wipe(() => { show('lobby'); P.setUrl('?at=lobby'); drawMe(); drawNest(); setTimeout(welcome, 500); }); }
+  function toLobby() { pop(0.8); wipe(() => { show('lobby'); P.setUrl('?at=lobby'); drawMe(); drawNest(); cover.after(hail); }, 'lobby'); }
   let soon = (/[?&]play=(tower|quests)/.exec(location.search) || [])[1];      // 스테이지에서 코인이 떨어져서 왔다(round_moon.js)
   function drawFar() {      // 로비의 '인형 탑' 단추 위에 달까지 남은 거리
     const b = $('btnTower'); if (!b || !P.tower) return;
@@ -257,7 +261,7 @@
     if (e.target.closest('[data-back]')) { stepBack(); return; }
     const at = e.target.closest('[data-r],[data-a],[data-s],[data-n],[data-f],[data-t],[data-mt],[data-l],[data-hand],[data-set],[data-sr],[data-qt]'); if (!at) return;
     const D = at.dataset;
-    if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload()); }
+    if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload(), '', true); }
     else if (D.a === 'newroom') { const i = +D.i; after = null; shut(); toRoom(() => { if (P.roomTurn) P.roomTurn(i); }); }
     else if (D.a === 'meet') { after = null; shut(); toRoom(hello); }
     else if (D.l) setLang(D.l);
@@ -309,10 +313,10 @@
       (AD.can ? SK.row({ t: T('관리자 모드') + mine, end: SK.sw(AD.on, 'data-a="admin"', T('관리자 모드')) }) : '') + (P.pay && P.pay.canTest ? SK.row({ t: T('광고 미리보기') + mine, end: SK.sw(P.pay.test, 'data-a="paytest"', T('광고 미리보기')) }) : '') + '</div>' +
       (P.cloud && P.cloud.state ? '<p class="u-note fit1">' + T(SAVE[P.cloud.state] || SAVE.wait) + '</p>' : '') + '<div class="u-links">' + L.map((x) => '<button data-a="' + x[0] + '">' + T(x[1]) + '</button>').join('') + '</div><p class="u-note u-say fit1"></p>', still === true ? 'still' : '');
   }
-  function openMove(back) { P.move.open({ box: openBox, pop, back, leave: () => wipe(() => { P.setUrl('?at=lobby'); location.reload(); }) }); }
-  function legal(n) { pop(1.1); keepSet(); if (P.bgm) P.bgm.fade(); wipe(() => { location.href = 'legal/' + n + '.html?in=1&lang=' + P.lang; }); }
+  function openMove(back) { P.move.open({ box: openBox, pop, back, leave: () => wipe(() => { P.setUrl('?at=lobby'); location.reload(); }, 'lobby', true) }); }
+  function legal(n) { pop(1.1); keepSet(); if (P.bgm) P.bgm.fade(); wipe(() => { location.href = 'legal/' + n + '.html?in=1&lang=' + P.lang; }, '', true); }
   const keepSet = () => { try { sessionStorage.setItem('pocketCrane.set', '1'); } catch (e) { /* 창이 안 열릴 뿐이다 */ } };
-  function setLang(l) { if (l === P.lang || !P.setLang(l)) return; pop(1.3); keepSet(); wipe(() => location.reload()); }
+  function setLang(l) { if (l === P.lang || !P.setLang(l)) return; pop(1.3); keepSet(); wipe(() => location.reload(), '', true); }
 
   let tale = null;
   function openTale() {
@@ -375,10 +379,11 @@
     if (first) { named = true; welcome(); }
   }
   let touring = null;
+  const hail = () => setTimeout(welcome, 160);
   function welcome() {
     const dex = $('dex'); if (P.tower && P.tower.on) return; if (mode !== 'lobby' || P.autoTest) return;
     owe = !popEl.hidden || !!(dex && !dex.hidden && dex.offsetParent); if (owe) return;      // 다른 창이 열려 있으면 닫힌 뒤에 한다
-    if (busy) { setTimeout(welcome, 400); return; }      // 막이 걷히는 중이면 걷힌 다음에
+    if (busy || cover.on()) { cover.after(hail); return; }      // 덮여 있으면 걷힌 다음에
     if (!ME.name) { openName(); return; }
     if (P.lobbyTour && P.tutor && P.tutor.tourDue()) {      // 처음 온 사람: 삐아리가 로비를 한 바퀴 보여 준다(coach.js)
       P.tutor.toured(); touring = P.lobbyTour($('app'), { face: () => face('chick'), snd: pop, done: () => { touring = null; pop(1); welcome(); } }); return;
@@ -483,7 +488,7 @@
   });
 
   function stepBack() {
-    if (busy) return true;
+    if (busy || cover.on()) return true;
     if (touring) { touring.end(); return true; }
     if (P.tower && P.tower.back()) return true;
     if (room.classList.contains('deco')) { const d = $('app').querySelector('[data-d=done]'); if (d) d.click(); return true; }
@@ -497,7 +502,7 @@
     pop(0.8); toTitle();
     return 'go';
   }
-  function toTitle() { if (P.bgm) P.bgm.fade(); wipe(() => P.hop('index.html')); }
+  function toTitle() { if (P.bgm) P.bgm.fade(); wipe(() => P.hop('index.html'), '', true); }
   P.onBack(stepBack);
 
   P.roomInset = () => ({ t: Math.round(62 * ins.p + ins.st), b: Math.round(104 * ins.p + ins.sb) });
@@ -513,7 +518,7 @@
     if (mode === 'lobby') return true;      // 로비에서는 방을 그리지 않는다(배터리와 60fps)
     if (ready && dt > 0) pace(dt);
     if (mode !== 'title' || !title3) return false;
-    title3.frame(dt); return true;
+    title3.frame(cover.full() ? (seen < 8 ? 0.004 : 0) : dt); seen++; return true;      // 덮여 있는 동안에는 첫 자세로 기다렸다가, 걷히면 집게가 토끼를 뽑아 올린다
   };
   P.roomScale = 0.64;
   P.roomReady = (R) => {
@@ -524,13 +529,12 @@
     drawMe(); LB.ready(); for (const a of early) G.dollIcon(a[0], 1, a[1], 0);
     if (pend >= 0) openDex(pend); else if (pend === -2) openAll();
     pend = -1;
-    if (mode === 'room' && then) setTimeout(inRoom, 60);
+    if (mode === 'room' && then) cover.after(inRoom);
     if (soon && mode === 'lobby') { const go = soon; soon = ''; P.setUrl('?at=lobby'); if (go === 'tower') openTower(); else { $('btnQuest').click(); welcome(); } } else welcome();      // 다른 알림은 그 창을 닫은 뒤에 뜬다
     try { if (sessionStorage.getItem('pocketCrane.set')) { sessionStorage.removeItem('pocketCrane.set'); if (mode === 'lobby' && popEl.hidden) openSet(); } } catch (e) { /* 창이 안 열릴 뿐이다 */ }      // 언어를 바꾸고 돌아왔다
     if (mode === 'title') {
       try { title3 = P.makeTitle({ lamps: titleEl.querySelectorAll('.bulb'), THREE: R.THREE, renderer: R.renderer, canvas: R.canvas, lay: () => spot, logo, logoOn: () => { const el = titleEl.querySelector('.sk-logo'); if (el) el.style.opacity = 0; } }); } catch (e) { title3 = null; }      // 못 만들면 구운 로고만 보인다
-      R.canvas.addEventListener('pointerdown', (e) => { if (title3 && title3.tap(e.clientX, e.clientY)) { e.stopImmediatePropagation(); pop(1.3); } }, true);
-      $('stage').addEventListener('click', (e) => { if (mode === 'title') e.stopPropagation(); }, true);      // 뒤에 숨은 방의 인형이 눌리지 않게
+      $('btnStart').addEventListener('pointerdown', (e) => { if (title3) title3.tap(e.clientX, e.clientY); });      // 누른 인형은 통 튄다
     }
   };
   P.roomLove = (d) => {
@@ -541,4 +545,5 @@
     el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11.5 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 3.5-2 7-10 13z" fill="#f0397f" stroke="#fff" stroke-width="1.4"/><ellipse cx="7.5" cy="8" rx="2" ry="1.4" fill="#fff" opacity=".8" transform="rotate(-35 7.5 8)"/></svg>';
     $('app').appendChild(el); setTimeout(() => el.remove(), 1500); pop(1.6);
   };
+  settle(4000);      // 처음 열 때(loading.js 의 boot 이 덮어 두었다)
 })();

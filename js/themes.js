@@ -179,7 +179,6 @@
   P.stageOf = (n) => STAGES[(n || 1) - 1] || P.SECRET || STAGES[0];      // 99 = 비밀 바느질 방(secret.js)
   P.stageNow = Math.max(1, Math.min(st || 1, STAGES.length));
   P.theme = STAGES[P.stageNow - 1];
-  const sign = document.querySelector('.ld-name'); if (sign) sign.textContent = P.theme.name;      // 불러오는 화면의 간판
   P.look = (key) => { const m = /^(.*?)(?:-\d)?(\*)?$/.exec(String(key)); return { id: m[1], st: 1, odd: !!m[2] }; };
   P.lookKey = (id, st, odd) => id + (odd ? '*' : '');
   P.lookName = (key) => { const o = P.look(key), t = P.TYPES.find((x) => x.id === o.id); return o.odd && P.ODD[o.id] ? P.ODD[o.id].name : t ? t.name : ''; };
