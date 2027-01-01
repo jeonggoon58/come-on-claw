@@ -36,14 +36,12 @@
 <link rel="stylesheet" href="css/season.css?v=4">
 <link rel="stylesheet" href="css/tower.css?v=4">
 <link rel="stylesheet" href="css/loading.css?v=1">
-<link rel="stylesheet" href="css/studio.css?v=1">
 <script src="js/loading_pic.js?v=1"></script>
-<script src="js/loading.js?v=1"></script>
-<script src="js/studio.js?v=1"></script>
+<script src="js/loading.js?v=2"></script>
 </head>
 <body>
 <div id="app">
-  <script>window.LOADING && LOADING.boot(); window.STUDIO && STUDIO.boot();</script>
+  <script>window.LOADING && LOADING.boot();</script>
   <div id="stage"><canvas id="room"></canvas><div id="loading">불러오는 중</div></div>
   <div id="hud"><a href="index.html?at=lobby">다시 열기</a></div>
   <button id="btnAll"></button><div id="empty"></div><div id="chips"></div>
@@ -69,7 +67,7 @@
   }, true);
   addEventListener('unhandledrejection', function (e) { show(String((e.reason && e.reason.message) || e.reason)); });
   addEventListener('load', function () { try { sessionStorage.removeItem(K); } catch (e) { /* 무시 */ } });
-  addEventListener('pageshow', function (e) { if (!e.persisted) return; try { sessionStorage.setItem('pocketCrane.studio', Date.now()); } catch (x) { /* 무시 */ } location.reload(); });      // 스테이지에서 뒤로 왔을 때 새 기록을 읽는다. 켠 것이 아니니 JEQN(studio.js)은 나오지 않는다
+  addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });      // 스테이지에서 뒤로 왔을 때 새 기록을 읽는다
 })();
 </script>
 <script src="js/config.js?v=0.4.42"></script>
@@ -132,7 +130,7 @@
 <script src="js/songs_near.js?v=1"></script>
 <script src="js/bgm_ins.js?v=1"></script>
 <script src="js/bgm.js?v=b7"></script>
-<script src="js/logo.js?v=4"></script>
+<script src="js/logo.js?v=5"></script>
 <script src="js/photo.js?v=2"></script>
 <script src="js/title_cast.js?v=5"></script>
 <script src="js/title_toys.js?v=4"></script>

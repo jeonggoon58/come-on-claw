@@ -1,7 +1,7 @@
 'use strict';
 (function () {
   const KEY = 'pocketCrane.cover', IN = 300, OUT = 350, LEAST = 800, FRESH = 60000, HOLD = /[?&]hold=load(&|$)/.test(location.search);
-  let el = null, plate, state = '', t0 = 0, away = false, turn = 0, later = [], watch = 0, began = 0, front = null, pend = null;
+  let el = null, plate, state = '', t0 = 0, away = false, turn = 0, later = [], watch = 0, began = 0, pend = null;
   const $ = (id) => document.getElementById(id);
   const keep = (v) => { try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) { /* 간판 없이 덮을 뿐이다 */ } };
   const kept = () => { try { const m = JSON.parse(sessionStorage.getItem(KEY)), d = Date.now() - m.t; return d >= 0 && d < FRESH && (!m.p || m.p === location.pathname) ? m : null; } catch (e) { return null; } };
@@ -27,7 +27,7 @@
     if ((l && !l.hidden && l.querySelector('a[href=""]')) || (e && !e.hidden)) { drop(); return; }
     if (window.PC && window.PC.started && !away) { began = began || Date.now(); if (Date.now() - began > 6000) done(); }
   }
-  function drop() { if (!el || HOLD) return; const F = front; front = null; if (F) F(); turn++; away = false; keep(''); set(''); plate.innerHTML = ''; const L = later; later = []; for (const f of L) f(); }
+  function drop() { if (!el || HOLD) return; turn++; away = false; keep(''); set(''); plate.innerHTML = ''; const L = later; later = []; for (const f of L) f(); }
 
   function boot() {
     const m = kept(); t0 = m ? m.t : Date.now();
@@ -53,18 +53,17 @@
     if (f) after(f);
     if (!state || state === 'out' || away || pend || HOLD) return;
     const my = ++turn;
-    calm(() => front ? front() : setTimeout(() => {
+    calm(() => setTimeout(() => {
       if (my !== turn) return;
       set('out'); keep('');
       setTimeout(() => { if (my === turn) drop(); }, OUT);
     }, Math.max(0, LEAST - (Date.now() - t0))));
   }
-  const stand = (f) => { front = f; }, step = () => { front = null; t0 = Date.now(); };      // 달밤이 드러나면 그때부터 다시 센다: 번쩍 나왔다 사라지지 않게
   const on = () => !!state, full = () => !!state && state !== 'out';
   function after(f) { if (!on()) f(); else if (!later.includes(f)) later.push(f); }
 
   for (const k of ['click', 'keydown']) addEventListener(k, (e) => { if (on() && e.isTrusted && !(e.target.closest && e.target.closest('.ld-help'))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   addEventListener('pagehide', () => { if (el && away) plate.innerHTML = ''; });
   addEventListener('pageshow', (e) => { if (!e.persisted || !el) return; const m = kept(); if (m) { t0 = m.t; plate.innerHTML = m.h; } away = false; set('on'); pace(); });
-  window.LOADING = { boot, show, done, drop, stand, step, after, on, full, help(h) { if (el && h) el.appendChild(h); } };
+  window.LOADING = { boot, show, done, drop, after, on, full, help(h) { if (el && h) el.appendChild(h); } };
 })();
