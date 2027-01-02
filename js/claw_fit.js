@@ -7,7 +7,7 @@
     hug: 0.14,                    // 쥐고 있을 때 판정의 각도보다 이만큼까지 더 오므려 겉에 붙인다(라디안)
     wide: 0.55, far: 1.7, lean: 0.3,         // 손가락을 더 벌리는 한도(라디안), 인형을 비켜 그리는 한도(cm)와 돌려 그리는 한도(라디안: 꼬리나 귀가 날 사이에 걸렸을 때)
     turn: 0.12, held: 0.3, by: 5, spin: 0.2,        // 누가 더 움직이는지: 손가락(라디안²/cm²), 쥔 인형, 옆 인형, 도는 쪽의 몫
-    back: 12, rest: 8, fast: 18, haste: 0.4, lag: 0.2, jump: 0.6, it: 32,     // 제자리로 돌아오는 빠르기(손가락, 인형) / 그림이 푼 값을 따라가기: cm/초, 남은 길이의 몫, 이만큼까지만 뒤처진다, 한 장면에 이만큼까지만(cm) / 한 장면에 몇 번 맞추는지
+    back: 12, rest: 8, fast: 18, haste: 0.4, lag: 0.2, jump: 0.6, ease: 8, it: 32,     // 제자리로 돌아오는 빠르기(손가락, 인형) / 그림이 푼 값을 따라가기: cm/초, 남은 길이의 몫, 이만큼까지만 뒤처진다, 한 장면에 이만큼까지만(cm), 손가락이 도로 오므릴 때의 빠르기(푼 값은 장면마다 0.3cm 까지 오락가락해서 날 끝이 떨렸다) / 한 장면에 몇 번 맞추는지
   };
 
   const made = new WeakMap();
@@ -146,17 +146,45 @@
     }
     if (near.length) solve(th, C, S, G.DIRS);
     for (const q of near) { const d = q.d; if (!d.fit && q.o.some((x) => Math.abs(x) > 1e-3)) d.fit = { o: [0, 0, 0, 0, 0, 0], v: [0, 0, 0, 0, 0, 0] }; if (d.fit) for (let k = 0; k < 6; k++) d.fit.o[k] = q.o[k]; }
-    for (let i = 0; i < 3; i++) { const g = s0.e[i] - s0.v[i], m = pace(Math.abs(g) * 6.7, step) / 6.7; s0.v[i] += Math.min(Math.max(g, -m), m); pr[i].rotation.z = Math.max(th[i] + s0.v[i], Math.min(th[i], G.rig.SHUT_TH)); }
+    for (const d of dolls) if (d.mesh.wings) d.mesh.hit = false; for (const q of near) if (q.d.mesh.wings) q.d.mesh.hit = true;
+    const calm = s.phase === 'rise' || s.phase === 'return' ? 1e-5 : step;      // 들고 가는 동안에는 작은 차이도 나누어 따라간다(떨림)
+    for (let i = 0; i < 3; i++) { const g = s0.e[i] - s0.v[i], m = g > 0 ? pace(g * 6.7, step) / 6.7 : Math.max(0.3 * dt, -g * (1 - Math.exp(-dt * F.ease))); s0.v[i] += Math.min(Math.max(g, -m), m); pr[i].rotation.z = Math.max(th[i] + s0.v[i], Math.min(th[i], G.rig.SHUT_TH)); }
     for (const d of dolls) {
       const f = d.fit; if (!f) continue; const o = f.o, v = f.v; let all = 0;
-      for (let j = 0; j < 6; j += 3) { const l = Math.hypot(o[j] - v[j], o[j + 1] - v[j + 1], o[j + 2] - v[j + 2]) * (j ? 3.5 : 1), k = l > step ? pace(l, step) / l : 1; for (let i = j; i < j + 3; i++) { v[i] += (o[i] - v[i]) * k; all += Math.abs(v[i]) + Math.abs(o[i]); } }
+      for (let j = 0; j < 6; j += 3) { const l = Math.hypot(o[j] - v[j], o[j + 1] - v[j + 1], o[j + 2] - v[j + 2]) * (j ? 3.5 : 1), k = l > calm ? pace(l, calm) / l : 1; for (let i = j; i < j + 3; i++) { v[i] += (o[i] - v[i]) * k; all += Math.abs(v[i]) + Math.abs(o[i]); } }
       if (all < 2e-3) { d.fit = null; continue; }
       const m = d.mesh, e = m.matrix.elements; m.position.x += v[0]; m.position.y += v[1]; m.position.z += v[2]; turnOf(v, RT);
       if (m.matrixAutoUpdate) { const a = Math.hypot(v[3], v[4], v[5]); if (a > 1e-5) m.quaternion.premultiply(Q.setFromAxisAngle(V3.set(v[3] / a, v[4] / a, v[5] / a), a)); continue; }
       for (let c = 0; c < 12; c += 4) { const x = e[c], y = e[c + 1], z = e[c + 2]; for (let r = 0; r < 3; r++) e[c + r] = RT[r * 3] * x + RT[r * 3 + 1] * y + RT[r * 3 + 2] * z; }
       e[12] += v[0]; e[13] += v[1]; e[14] += v[2];
     }
+    for (const d of dolls) if (d.mesh.wings) flap(d, pr, dt);
   };
+  const cut = []; let reach = null;
+  function flap(d, pr, dt) {
+    const m = d.mesh, hit = m.hit, W = m.wings;
+    if (!hit && W[0].f === undefined && W[1].f === undefined) return;
+    if (!reach) { reach = new Float32Array(40); const A = W[0].o.children[0].geometry.attributes.position; for (let i = 0; i < A.count; i++) { const b = Math.floor(A.getY(i) * 12) + 20; for (let k = b - 1; k < b + 2; k++) if (k >= 0 && k < 40) reach[k] = Math.max(reach[k], A.getX(i)); } }
+    if (hit) { if (m.matrixAutoUpdate) m.updateMatrix(); MI.copy(m.matrix).invert(); }
+    const v = MI.elements;
+    for (const w of W) {
+      if (w.n === undefined) continue; cut.length = 0; const p = w.o.position;
+      if (hit) for (let i = 0; i < 3; i++) {
+        const f = fr[i], c = Math.cos(pr[i].rotation.z), k = Math.sin(pr[i].rotation.z);
+        for (let j = 0; j < PT.length; j += 3) {
+          const r = PT[j] * c - PT[j + 1] * k, y = PT[j] * k + PT[j + 1] * c, z = PT[j + 2], X = f.h[0] + f.x[0] * r + f.y[0] * y + f.z[0] * z, Y = f.h[1] + f.x[1] * r + f.y[1] * y + f.z[1] * z, Z = f.h[2] + f.x[2] * r + f.y[2] * y + f.z[2] * z;
+          const b = Math.floor((v[1] * X + v[5] * Y + v[9] * Z + v[13] - p.y) / d.r * 12) + 20; if (!(b >= 0 && b < 40 && reach[b])) continue;
+          const x = (v[0] * X + v[4] * Y + v[8] * Z + v[12] - p.x) * w.k, q = v[2] * X + v[6] * Y + v[10] * Z + v[14] - p.z, l = Math.hypot(x, q); if (l < 0.5 || l > reach[b] * d.r + 0.1) continue;
+          const a = Math.atan2(-q, x), e = 0.42 / l; cut.push(a - e, a + e);
+        }
+      }
+      const f = w.f === undefined ? w.n : w.f; let to = w.n, lo = f, hi = f;
+      for (let go = true; go;) { go = false; for (let i = 0; i < cut.length; i += 2) { if (cut[i] < hi && cut[i + 1] > hi) { hi = cut[i + 1]; go = true; } if (cut[i] < lo && cut[i + 1] > lo) { lo = cut[i]; go = true; } } }
+      if (lo < hi) { if (!w.s) w.s = f - lo < hi - f ? -1 : 1; if (w.s < 0 ? lo < 0.15 && hi <= 2.3 : hi > 2.3 && lo >= 0.15) w.s = -w.s; to = w.s < 0 ? Math.max(lo, 0.15) : Math.min(hi, 2.3); }      // 날에 걸렸다: 가까운 쪽으로 비키고, 그쪽을 지킨다(앞으로는 몸에, 뒤로는 등에 닿을 때까지)
+      else w.s = 0; if (!w.s) for (let i = 0; i < cut.length; i += 2) { if (cut[i] >= f && cut[i] < to) to = cut[i]; if (cut[i + 1] <= f && cut[i + 1] > to) to = cut[i + 1]; }      // 날 너머로는 돌아가지 않는다
+      const m = (lo < hi ? 14 : 4) * dt; w.f = f + Math.min(Math.max(to - f, -m), m); if (!hit && Math.abs(w.f - w.n) < 0.05) w.f = undefined;
+    }
+  }
   function solve(th, C, S, DIRS) {
     for (let i = 0; i < 3; i++) {
       const D = DIRS[i], f = fr[i], X = D.x * S[0], Y = S[1], Z = D.z * S[0];

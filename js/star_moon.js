@@ -81,7 +81,7 @@
         aura.scale.setScalar(R * (4.3 + 0.9 * beat)); k.aura.rotation = T * 0.25;
         tag.visible = at.y > 0; tag.position.y = R * 2.35 + Math.sin(T * 3) * 0.3; tag.scale.setScalar(R * 1.55);
         sparks.forEach((p, i) => { const a = T * 1.1 + i * 1.57, q = 0.5 + 0.5 * Math.sin(T * 4 + i * 2); p.position.set(Math.cos(a) * R * 1.55, Math.sin(a * 1.7 + i) * R * 0.95, Math.sin(a) * R * 1.55); p.scale.setScalar(R * (0.16 + 0.3 * q)); });
-        for (const w of wings) w.o.rotation.y = w.k * (0.5 + 0.22 * Math.sin(T * 5));
+        for (const w of wings) { w.n = 0.5 + 0.22 * Math.sin(T * 5); w.o.rotation.y = w.k * (w.f === undefined ? w.n : w.f); }      // f: 집게 날에 닿아 접힌 각도(claw_fit.js)
         at.setFromMatrixPosition(g.matrixWorld); this.matrixWorld.makeTranslation(at.x, at.y, at.z);
         if (G.guideLift) tag.position.y += G.guideLift(tag, at.x, at.y + R * 2.35, at.z, R * .52, R * .6);
         fade(tag);
@@ -105,7 +105,7 @@
         put(k.smile, k.ink, 0, -0.03, 0.745).rotation.z = Math.PI;
       }
       for (const c of g.children.slice()) if (c !== up) pulse.add(c);
-      g.add(pulse);
+      g.add(pulse); g.wings = wings;
       return g;
     }
     G.dollMesh = (t, once, st) => t.star ? starMesh(t) : base ? base(t, once, st) : null;

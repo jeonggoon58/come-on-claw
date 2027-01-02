@@ -196,7 +196,7 @@ window.PC = (() => {
   }
   const have = (t) => state.collection[t.id] || 0;
 
-  const VERSION = '0.9.1';
+  const VERSION = '0.9.2';
 
   return {
     VERSION, $, fail, CFG, TYPES, TRAITS, MILESTONES, nextMilestone, winNote,

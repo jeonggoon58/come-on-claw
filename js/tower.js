@@ -357,7 +357,7 @@
   function newGame(from, again) {
     if (!pay()) { mapCard(); return; }
     D.plays++; save(); setSeq(D.plays);
-    const S = G.S = fresh(Math.min(TOP, from || 0));
+    const S = G.S = fresh(from);
     G.seed = D.plays * 104729 + 11; G.i = 0; G.doll = S.h; G.dolls = built(S.h); nextSpec();
     G.loose = []; G.sat = []; G.phase = 'aim'; G.t = 0; G.ph = -0.6; G.amp = G.p.A; G.cx = 0; G.cx0 = 0; G.camX = 0; G.enter = -0.7; G.big = null; G.flash = 0; G.fall = null; G.toast = 0;
     G.run = { gold: 0, coin: 0 }; G.fl = S.h; G.plant = 1;
@@ -678,7 +678,7 @@
       doll(s, x, py + 2, d.sq, sw * 0.03 + (i >= S.base ? S.lean * 0.08 * (i + 1 - S.base) / Math.max(1, n - S.base) : 0));
       if (i < S.base && i % 2 === 0) ribbon(x, py, s.w, s.h);
       if (scared && i >= n - 4) worry(x, py + 2, s, i);
-      if ((i + 1) % 10 === 0 && i + 1 <= S.base) flag(i + 1, x, py, i + 1 === S.base ? G.plant : 1);
+      if ((i + 1) % 10 === 0 && i + 1 <= Math.min(TOP, S.base)) flag(i + 1, x, py, i + 1 === S.base ? G.plant : 1);
     }
     for (const l of G.loose) {
       const s = spr(l.t, l.r), py = sy(l.y);
@@ -794,7 +794,7 @@
   const prizePic = (n) => { const z = PRIZE[n]; return z.gold ? goldIc() + '<b>' + z.gold + '</b>' : z.furni ? furniPic() : (P.store ? P.store.icon(z.item) : '') + (z.n > 1 ? '<b>x' + z.n + '</b>' : ''); };
   function mapHtml() {
     const rows = [50, 40, 30, 20, 10, 0].map((n) => {
-      const got = n && D.flag >= n, start = D.flag === n;
+      const got = n && D.flag >= n, start = D.best === n;
       const name = T(NAMES[n]);
       return '<li class="' + (got || !n ? 'got' : '') + (start ? ' start' : '') + '"><i>' + (n === TOP ? moonSvg : n ? flagSvg(got ? '#ff5f9e' : '#c9bfdc') : houseSvg) + '</i><b class="fit1">' + name + '</b><small>' + (n ? T('{n}층', { n }) : '') + '</small><span>' + (!n ? '' : D.z.includes(n) ? SK.DONE : prizePic(n)) + '</span></li>';
     }).join('');
@@ -813,14 +813,14 @@
       if (z.gold) old.gold += z.gold; else old.more += chip(z.furni ? furniPic() : P.store.icon(z.item), z.furni ? T('달 탑') : itemName(z.item) + ' x' + z.n);
     }
     const goldLeft = left();
-    setSeq(D.plays + 1); G.S = fresh(D.flag); G.dolls = built(D.flag); G.loose = []; G.doll = D.flag; G.i = 0; G.seed = 1; nextSpec(); G.phase = 'idle'; G.fl = D.flag; G.plant = 1; G.sw = 0; G.camX = 0;
+    setSeq(D.plays + 1); G.S = fresh(D.best); G.dolls = built(D.best); G.loose = []; G.doll = D.best; G.i = 0; G.seed = 1; nextSpec(); G.phase = 'idle'; G.fl = D.best; G.plant = 1; G.sw = 0; G.camX = 0;
     G.cam = camWant();
     const gifts = gotList(old.gold, old.coin, old.more);
     if (gifts) { show('<h2 class="fit1">' + T('받지 않은 보상') + '</h2>' + gifts + '<div class="u-btns">' + SK.btn(T('받기'), 'data-tw="got"') + '</div>', 'tw-result'); return; }
     const row = (pic, t, s, end, done) => SK.row({ pic, t, s, end: done ? SK.DONE : end, cls: done ? 'done' : '' });
     show(x() + '<h2 class="fit1">' + T('인형 탑 쌓기') + '</h2>' + mapHtml() +
       '<div class="u-list">' + row(coinIc(), T('오늘 10층 쌓기'), Math.min(10, D.n) + '/10', T('코인 +1'), D.c) + row(goldIc(), T('1층에 골드 1'), '', T('{n} 남음', { n: goldLeft }), !goldLeft) +
-      '</div>' + purse() + '<div class="u-btns">' + playBtn('시작', 'start') + (D.flag ? '<div class="u-2">' + playBtn('처음부터', 'zero', { q: 1 }) + lobbyBtn() + '</div>' : lobbyBtn()) + '</div>', 'tw-start');
+      '</div>' + purse() + '<div class="u-btns">' + playBtn('시작', 'start') + (D.best ? '<div class="u-2">' + playBtn('처음부터', 'zero', { q: 1 }) + lobbyBtn() + '</div>' : lobbyBtn()) + '</div>', 'tw-start');
   }
   function moonCard() {
     G.state = 'moon'; G.playing = false;
@@ -894,9 +894,9 @@
       if (G.card.contains(b) && (G.state === 'result' || G.state === 'moon') && performance.now() - G.shown < 800) return;      // 떨어뜨리려고 연타하던 손가락
       const a = b.dataset.tw;
       if ((a === 'start' || a === 'zero') && performance.now() - G.shown < 500) return;      // 두 번 톡톡 누른 손에 골드가 나가지 않게
-      if (a === 'start') newGame(D.flag);
+      if (a === 'start') newGame(D.best);
       else if (a === 'zero') newGame(0);
-      else if (a === 'again') newGame(G.S.base, true);
+      else if (a === 'again') newGame(G.S.peak, true);
       else if (a === 'got') { snd('start'); mapCard(); }
       else if (a === 'map') { snd('back'); mapCard(); }
       else if (a === 'on') { G.card.hidden = true; G.card.innerHTML = ''; G.state = 'play'; G.playing = true; G.enter = 0; showRule(); }

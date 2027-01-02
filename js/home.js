@@ -294,7 +294,7 @@
     else if (D.a === 'adset') P.pay.choose().catch(() => {});
     else if (D.a === 'restore') { at.disabled = true; P.pay.press('restore').then((m) => { if (at.isConnected) { at.disabled = false; const n = popEl.querySelector('.u-say'); if (n) n.innerHTML = m[0]; } }); }
     else if (D.hand) { try { localStorage.setItem('pocketCrane.hand', D.hand); } catch (e) { /* 이번에만 안 바뀐다 */ } pop(1.2); openSet(true); }
-    else if (D.set) claimSet(+D.set, +D.k);
+    else if (D.set) claimSet(+D.set, +D.k, at);
     else if (D.a === 'share') sharePhoto();
     else if (D.a === 'title') toTitle();
     else if (D.a === 'tutor') go('&tutor=1&stage=1');
@@ -467,9 +467,15 @@
     }).join('') + (SEC ? head(P.SECRET.hue, T('비밀 인형')) + TYPES.filter((t) => t.secret).map(secret).join('') : '') + '</div>', 'map');
     popEl.querySelector('.dl').scrollTop = dlTop; dlTop = 0;
   }
-  function claimSet(s, k) {
-    const m = P.sets.of(s).marks[k], g = P.sets.claim(s, k), dl = popEl.querySelector('.dl'); if (dl) dlTop = dl.scrollTop;
-    openBox('<h2>' + T(g ? '세트 보상 획득!' : m.ok ? '수령 완료' : '세트 보상') + '</h2>' + (m.ok ? '' : '<div class="gs-got">' + P.sets.pics(m.gift) + '</div>') + line(T('{stage} 인형 {n}종 수집 시', { stage: P.STAGES[s - 1].name, n: m.at })) + btns(SK.btn(T('확인'), 'data-back')), 'ask', openAll); pop(g ? 2 : 1.1); drawMe();
+  let over = null;
+  const overOff = () => { over.remove(); over = null; pop(0.8); };
+  function claimSet(s, k, at) {
+    const m = P.sets.of(s).marks[k], g = P.sets.claim(s, k); if (over) return;
+    over = document.createElement('div'); over.className = 'pop';
+    over.innerHTML = '<div class="box u ask"><h2 class="fit1">' + T(g ? '세트 보상 획득!' : m.ok ? '수령 완료' : '세트 보상') + '</h2>' + (m.ok ? '' : '<div class="gs-got">' + P.sets.pics(m.gift) + '</div>') + line(T('{stage} 인형 {n}종 수집 시', { stage: P.STAGES[s - 1].name, n: m.at })) + btns(SK.btn(T('확인'), 'data-x')) + '</div>';
+    over.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) overOff(); });
+    popEl.after(over); pop(g ? 2 : 1.1);
+    if (g) { at.closest('.gs-bar').outerHTML = P.sets.html(s); drawMe(); }
   }
   let shot = null;
   function openPhoto() {
@@ -500,6 +506,7 @@
   function stepBack() {
     if (busy || cover.on()) return true;
     if (touring) { touring.end(); return true; }
+    if (over) { overOff(); return true; }
     if (P.tower && P.tower.back()) return true;
     if (room.classList.contains('deco')) { const d = $('app').querySelector('[data-d=done]'); if (d) d.click(); return true; }
     if (!dexEl.hidden) { $('dexClose').click(); return true; }
