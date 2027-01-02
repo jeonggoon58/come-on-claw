@@ -24,7 +24,7 @@
   function look() {
     if (pend || away) return;      // 바꾸는 중에 걷으면 할 일(f)이 사라져 그 자리에 갇힌다
     const l = $('loading'), e = $('err');
-    if ((l && !l.hidden && l.querySelector('a[href=""]')) || (e && !e.hidden)) { drop(); return; }
+    if ((l && !l.hidden && l.querySelector('a[href=""]')) || (e && !e.hidden && document.documentElement.classList.contains('dev'))) { drop(); return; }
     if (window.PC && window.PC.started && !away) { began = began || Date.now(); if (Date.now() - began > 6000) done(); }
   }
   function drop() { if (!el || HOLD) return; turn++; away = false; keep(''); set(''); plate.innerHTML = ''; const L = later; later = []; for (const f of L) f(); }

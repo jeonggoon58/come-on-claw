@@ -264,6 +264,7 @@
     if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload(), '', true); }
     else if (D.a === 'newroom') { const i = +D.i; after = null; shut(); toRoom(() => { if (P.roomTurn) P.roomTurn(i); }); }
     else if (D.a === 'meet') { after = null; shut(); toRoom(hello); }
+    else if (D.a === 'lang') { pop(1.1); openLang(); }
     else if (D.l) setLang(D.l);
     else if (D.qt) { P.quest.tab(at); pop(1.1); }
     else if (D.r) go('&round=' + (+D.r + 1));
@@ -308,10 +309,15 @@
   function openSet(still) {
     const mine = ' <span class="u-tag">' + T('나만') + '</span>', L = [['restore', '구매 복원', P.pay && P.pay.mode === 'live'], ['adset', '광고 동의', P.pay && P.pay.choice], ['title', '처음 화면', true], ['privacy', '개인정보 처리방침', true], ['support', '문의', true]].filter((x) => x[2]);
     openBox('<h2>' + T('설정') + '</h2><div class="u-list">' + [['mus', '음악', !musOff()], ['snd', '효과음', !mute]].map((r) => SK.row({ t: T(r[1]), end: SK.sw(r[2], 'data-a="' + r[0] + '"', T(r[1])) })).join('') + (P.feel.can ? SK.row({ t: T('진동'), end: SK.sw(P.feel.on, 'data-a="feel"', T('진동')) }) : '') + (P.bell.can ? P.bell.row('data-a="bell"') : '') +
-      SK.row({ t: T('언어'), end: SK.seg([['ko', T('한국어')], ['en', T('영어')], ['ja', T('일본어')]], P.lang, (v) => 'data-l="' + v + '"', T('언어')) }) + SK.row({ t: T('조이스틱'), end: SK.seg([['l', T('왼쪽')], ['r', T('오른쪽')]], hand(), (v) => 'data-hand="' + v + '"', T('조이스틱 자리')) }) +
+      SK.row({ btn: 1, attr: 'data-a="lang"', t: P.lang === 'ko' ? '언어 설정' : T('언어'), end: '<span class="u-val">' + P.LANGS[P.lang] + SK.CHEV + '</span>' }) + SK.row({ t: T('조이스틱'), end: SK.seg([['l', T('왼쪽')], ['r', T('오른쪽')]], hand(), (v) => 'data-hand="' + v + '"', T('조이스틱 자리')) }) +
       SK.row({ btn: 1, attr: 'data-a="tutor"', t: T('튜토리얼'), end: SK.CHEV }) + (P.move ? SK.row({ btn: 1, attr: 'data-a="move"', t: T('데이터 이전'), end: SK.CHEV }) : '') +
       (AD.can ? SK.row({ t: T('관리자 모드') + mine, end: SK.sw(AD.on, 'data-a="admin"', T('관리자 모드')) }) : '') + (P.pay && P.pay.canTest ? SK.row({ t: T('광고 미리보기') + mine, end: SK.sw(P.pay.test, 'data-a="paytest"', T('광고 미리보기')) }) : '') + '</div>' +
-      (P.cloud && P.cloud.state ? '<p class="u-note fit1">' + T(SAVE[P.cloud.state] || SAVE.wait) + '</p>' : '') + '<div class="u-links">' + L.map((x) => '<button data-a="' + x[0] + '">' + T(x[1]) + '</button>').join('') + '</div><p class="u-note u-say fit1"></p>', still === true ? 'still' : '');
+      (P.cloud && P.cloud.state ? '<p class="u-note fit1">' + T(SAVE[P.cloud.state] || SAVE.wait) + '</p>' : '') + '<div class="u-links">' + L.map((x) => '<button data-a="' + x[0] + '">' + T(x[1]) + '</button>').join('') + '</div><p class="u-note u-say fit1"><span class="u-ver">' + T('버전 {v}', { v: P.VERSION }) + '</span></p>', still === true ? 'still' : '');
+  }
+  function openLang() {
+    P.langFont();
+    openBox('<h2>' + (P.lang === 'ko' ? '언어 설정' : T('언어')) + '</h2><div class="u-list lg-l" role="radiogroup">' + Object.keys(P.LANGS).map((k) => SK.row({ btn: 1, cls: k === P.lang ? 'on' : '', attr: 'role="radio" aria-checked="' + (k === P.lang) + '" lang="' + k + '" data-l="' + k + '"', t: P.LANGS[k], end: k === P.lang ? SK.DONE : '' })).join('') + '</div>', 'lg', () => openSet());
+    const L = popEl.querySelector('.lg-l'), on = L.querySelector('.on'); L.scrollTop = on.offsetTop - L.offsetTop - (L.clientHeight - on.offsetHeight) / 2;
   }
   function openMove(back) { P.move.open({ box: openBox, pop, back, leave: () => wipe(() => { P.setUrl('?at=lobby'); location.reload(); }, 'lobby', true) }); }
   function legal(n) { pop(1.1); keepSet(); if (P.bgm) P.bgm.fade(); wipe(() => { location.href = 'legal/' + n + '.html?in=1&lang=' + P.lang; }, '', true); }
@@ -361,11 +367,11 @@
   const NA = ['달콤', '말랑', '배고픈', '수상한', '삐진', '용감한', '졸린', '신난', '새콤', '퍼펙트'], NB = ['집게', '젤리', '곰돌이', '토끼', '별사탕', '솜뭉치', '요정', '선장', '박사', '냥이'];
   const EA = ['Sleepy', 'Sunny', 'Fuzzy', 'Hungry', 'Grumpy', 'Speedy', 'Brave', 'Shady', 'Tiny', 'Jolly'], EB = ['Claw', 'Jelly', 'Bear', 'Bunny', 'Candy', 'Puff', 'Fairy', 'Pilot', 'Panda', 'Kitty'];
   const JA = ['ふわふわ', 'もこもこ', 'きらきら', 'ころころ', 'ぽかぽか', 'まんまる', 'のんびり', 'わくわく', 'ねむい', 'げんきな'], JB = ['アーム', 'ゼリー', 'くま', 'うさぎ', 'ねこ', 'ペンギン', 'わたあめ', 'はかせ', 'たんてい', 'こだぬき'];
-  const any = (a) => a[Math.floor(Math.random() * a.length)], nick = () => P.lang === 'ja' ? any(JA) + any(JB) : P.lang === 'en' ? any(EA) + ' ' + any(EB) : any(NA) + any(NB);
+  const any = (a) => a[Math.floor(Math.random() * a.length)], nick = () => P.NICKS && P.NICKS.length ? any(P.NICKS) : P.lang === 'ja' ? any(JA) + any(JB) : P.lang === 'ko' ? any(NA) + any(NB) : any(EA) + ' ' + any(EB);
   function openName() {
     const L = []; while (L.length < 4) { const n = nick(); if (!L.includes(n)) L.push(n); }
     openBox('<h2>' + T(ME.name ? '닉네임 변경' : '닉네임') + '</h2>' +
-      '<div class="nk"><input id="nick" maxlength="' + (P.lang === 'en' ? 12 : 8) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="' + T('닉네임') + '" placeholder="' + T('최대 8자') + '" value="' + ME.name + '"><button data-a="dice" aria-label="' + T('랜덤') + '">' + DICE + '</button></div>' +
+      '<div class="nk"><input id="nick" maxlength="' + P.nameMax + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="' + T('닉네임') + '" placeholder="' + T('최대 8자') + '" value="' + ME.name + '"><button data-a="dice" aria-label="' + T('랜덤') + '">' + DICE + '</button></div>' +
       '<div class="nk-l">' + L.map((n) => '<button data-n="' + n + '">' + n + '</button>').join('') + '</div><p class="u-note fit1 nk-e"></p>' + btns(SK.btn(T('확인'), 'data-a="nameok"')), ME.name ? 'name' : 'ask name', ME.name ? openMe : toTitle);
     $('nick').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) saveName(); });
   }
@@ -545,5 +551,6 @@
     el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11.5 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 3.5-2 7-10 13z" fill="#f0397f" stroke="#fff" stroke-width="1.4"/><ellipse cx="7.5" cy="8" rx="2" ry="1.4" fill="#fff" opacity=".8" transform="rotate(-35 7.5 8)"/></svg>';
     $('app').appendChild(el); setTimeout(() => el.remove(), 1500); pop(1.6);
   };
+  P.homeOn = true;      // 여기까지 오지 못하면 html 의 script 가 안내를 띄운다(oops.js)
   settle(4000);      // 처음 열 때(loading.js 의 boot 이 덮어 두었다)
 })();

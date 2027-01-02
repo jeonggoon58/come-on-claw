@@ -13,7 +13,7 @@
 .lb-hud { position: absolute; z-index: 9; left: calc(11 * var(--p)); right: calc(12 * var(--p)); top: calc(9 * var(--p) + var(--st)); height: calc(46 * var(--p)); display: flex; align-items: center; gap: calc(6 * var(--p)); }
 .lb-hud #prof, .lb-hud #gold, .lb-hud #coin, .lb-hud #btnGear { position: relative; left: auto; right: auto; top: auto; }
 html[lang] .lb-hud #coin { right: auto; }
-.lb-hud #prof { flex: 0 1 auto; width: calc(182 * var(--p)); min-width: 0; height: calc(46 * var(--p)); margin-right: auto; padding: 0 calc(8 * var(--p)) 0 calc(49 * var(--p)); } html[lang=ja] .lb-hud #prof b { letter-spacing: -.08em; }
+.lb-hud #prof { flex: 0 1 auto; width: calc(182 * var(--p)); min-width: 0; height: calc(46 * var(--p)); margin-right: auto; padding: 0 calc(8 * var(--p)) 0 calc(49 * var(--p)); } html:not([lang=ko], [lang=en]) .lb-hud #prof b { letter-spacing: -.08em; }
 .lb-hud #prof .om-ico { width: calc(40 * var(--p)); height: calc(40 * var(--p)); }
 .lb-hud #prof em { left: calc(27 * var(--p)); }
 .lb-hud #gold, .lb-hud .lb-chip { flex: none; display: flex; align-items: center; gap: calc(4 * var(--p)); height: max(30px, calc(34 * var(--p))); box-sizing: border-box; padding: 0 calc(11 * var(--p)) 0 calc(5 * var(--p)); border-radius: 99px; background: #191041; color: #fff3c4; font: 400 var(--f3)/1 var(--jua); box-shadow: inset 0 calc(2 * var(--p)) calc(3 * var(--p)) rgba(0,0,0,.45), 0 0 0 calc(1.8 * var(--p)) #7d68c8; }
@@ -104,7 +104,7 @@ html[lang] .lb-hud #coin { right: auto; }
 #lobby #nav #btnRoom > svg { width: calc(108 * var(--p)); height: calc(97 * var(--p)); margin-left: calc(-54 * var(--p)); bottom: calc(22 * var(--p)); filter: drop-shadow(0 calc(4 * var(--p)) calc(4 * var(--p)) rgba(90,30,70,.4)); }
 #lobby #nav #btnRoom > span.lb-nm { left: 50%; right: auto; bottom: 0; width: max(74px, calc(88 * var(--p))); margin-left: calc(max(74px, calc(88 * var(--p))) / -2); height: max(23px, calc(28 * var(--p))); line-height: max(23px, calc(28 * var(--p))); border-radius: 99px; box-sizing: border-box; padding: 0 calc(8 * var(--p)); background: linear-gradient(#ff72aa, #ea3a80); color: #fff; font-size: var(--f3); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 calc(2.5 * var(--p)) #fff6e8, 0 calc(3 * var(--p)) calc(3 * var(--p)) calc(2 * var(--p)) rgba(150,60,80,.35); }
 html:not([lang=ko]) #lobby #nav button:not(#btnRoom) > span.lb-nm { font-size: max(11px, calc(12.5 * var(--p))); }
-html[lang=ja] #lobby #nav #btnRoom > span.lb-nm { font-size: max(12px, calc(14.5 * var(--p))); padding: 0 calc(4 * var(--p)); }
+html:not([lang=ko], [lang=en]) #lobby #nav #btnRoom > span.lb-nm { font-size: max(12px, calc(14.5 * var(--p))); padding: 0 calc(4 * var(--p)); }
 #nav .lb-who { position: absolute; left: 50%; bottom: calc(42 * var(--p)); width: calc(36 * var(--p)); height: calc(36 * var(--p)); margin-left: calc(-18 * var(--p)); border-radius: 50%; overflow: hidden; } #nav .lb-who .om-ico, #nav .lb-who .rd-tint, #nav .lb-who .pic { display: block; width: 100%; height: 100%; margin: 0; } #nav .lb-who .om-ico { animation: peek 4.6s ease-in-out infinite; }
 @keyframes peek { 0%, 62%, 100% { transform: translateY(3%); } 70% { transform: translateY(-4%) rotate(-5deg); } 78% { transform: translateY(0) rotate(5deg); } 86% { transform: translateY(-3%) rotate(0); } }
 #lobby #nav em { position: absolute; color: #fff; font-style: normal; font-size: var(--f5); right: calc(2 * var(--p)); top: calc(34 * var(--p)); min-width: max(18px, calc(21 * var(--p))); height: max(18px, calc(21 * var(--p))); box-sizing: border-box; padding: 0 calc(5 * var(--p)); border-radius: 99px; background: linear-gradient(#ff72aa, #ea2f79); line-height: max(18px, calc(21 * var(--p))); text-align: center; box-shadow: 0 0 0 calc(2 * var(--p)) #fff6e8; z-index: 2; }
@@ -114,7 +114,7 @@ html[lang=ja] #lobby #nav #btnRoom > span.lb-nm { font-size: max(12px, calc(14.5
 #app[data-season] #nav::after { z-index: 0; }
 #btnBack { position: absolute; z-index: 5; left: calc(12 * var(--p)); top: calc(114 * var(--p) + var(--st)); width: max(36px, calc(40 * var(--p))); height: max(36px, calc(40 * var(--p))); }
 #lobby #btnBag { position: absolute; z-index: 5; right: calc(11 * var(--p)); top: calc(110 * var(--p) + var(--st)); width: max(42px, calc(50 * var(--p))); height: max(42px, calc(52 * var(--p))); }
-html[lang=ja] #lobby #btnBag { width: max(54px, calc(58 * var(--p))); }
+html:not([lang=ko], [lang=en]) #lobby #btnBag { width: max(54px, calc(58 * var(--p))); }
 #lobby [hidden] { display: none !important; }
 #nDex.new::after { content: ''; position: absolute; right: 14%; top: calc(40 * var(--p)); width: calc(14 * var(--p)); height: calc(14 * var(--p)); border-radius: 50%; background: #ee2f7d; box-shadow: 0 0 0 calc(2 * var(--p)) #fff6e8; }
 .lb-g2 svg { background: #fff6e8; border-radius: 50%; box-shadow: 0 0 0 1.500px #d39c78; }

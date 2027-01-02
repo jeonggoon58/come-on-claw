@@ -17,7 +17,7 @@
 #rmBar { position: absolute; left: 0; right: 0; bottom: calc(20 * var(--p) + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; gap: calc(18 * var(--p)); }
 #rmBar .side { width: calc(64 * var(--p)); height: calc(64 * var(--p)); border-radius: calc(21 * var(--p)); } #rmBar .side svg { width: calc(34 * var(--p)); height: calc(34 * var(--p)); }
 #rmBar #btnDeco { width: calc(176 * var(--p)); height: calc(64 * var(--p)); font-size: var(--f1); }
-html[lang=ja] #rmBar .side { width: max(58px, calc(66 * var(--p))); } html[lang=ja] #rmBar { gap: calc(14 * var(--p)); }
+html:not([lang=ko], [lang=en]) #rmBar .side { width: max(58px, calc(66 * var(--p))); } html:not([lang=ko], [lang=en]) #rmBar { gap: calc(14 * var(--p)); }
 .dc-top { height: calc(50 * var(--p)); padding: 0 calc(7 * var(--p)); }
 .dc-top div { min-width: calc(112 * var(--p)); text-align: center; line-height: 1.15; }
 .dc-top b { display: block; font-size: calc(18 * var(--p)); }

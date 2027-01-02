@@ -2,6 +2,7 @@
 Object.assign(window.PC.EN = window.PC.EN || {}, {
   '인형 탑': 'Tower',
   '뽑혀라 얍!': 'Come On, Claw!',
+  '자랑하기': 'Show Off', '버전 {v}': 'Version {v}', '인터넷 연결을 확인하세요': 'Check your internet connection',
   '설정': 'Settings', '언어': 'Language', '한국어': 'Korean', '영어': 'English', '개인정보 처리방침': 'Privacy Policy', '닫기': 'Close', '뒤로': 'Back',
   '일본어': 'Japanese',
   '다시하기': 'Retry', '이어하기': 'Continue', '나가기': 'Leave', '사용': 'Use', '사용 중': 'In use', '골드 부족': 'Not enough gold', '일일 퀘스트': 'Daily Quests',

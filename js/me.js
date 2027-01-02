@@ -35,7 +35,7 @@
   if (typeof addEventListener === 'function') addEventListener('storage', (e) => { if (e.key === 'pocketCrane.swap') { Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; location.reload(); return; } if (P.autoTest || e.key !== KEY || !e.newValue) return; D.i = {}; D.f = {}; D.h = {}; D.k = {}; load(); for (const f of subs) try { f(); } catch (x) { /* 화면 갱신 실패는 기록과 상관없다 */ } });
   const tell = () => { save(); for (const f of subs) try { f(); } catch (e) { /* 화면 갱신 실패는 기록과 상관없다 */ } };
 
-  function clean(s, max) { return Array.from(String(s).replace(/[<>&"'`\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max || (P.lang === 'en' ? 12 : 8)).join('').trim(); }
+  function clean(s, max) { return Array.from(String(s).replace(/[<>&"'`\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max || (P.nameMax || 8)).join('').trim(); }
 
   const old1 = (lv) => 20 + 20 * lv, old2 = (lv) => lv < 8 ? old1(lv) : 180 + 55 * (lv - 8), need = (lv) => 10 + 90 * lv;
   const at = (x, f) => { let lv = 1; while (x >= f(lv)) { x -= f(lv); lv++; } return { lv, x, need: f(lv) }; }, level = () => at(D.x, need);

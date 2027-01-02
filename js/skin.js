@@ -23,6 +23,7 @@
     shop: '<path ' + F + ' stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" d="M4.500 4h15l1.500 5.300q0 2.200-2.200 2.200-1.900 0-2.300-1.700-.4 1.700-2.250 1.700T12 9.800q-.4 1.700-2.250 1.700T7.500 9.800Q7.100 11.500 5.200 11.500 3 11.500 3 9.300z"/><path ' + L + ' stroke-width="2.300" d="M5.500 13.500V20h13v-6.500"/><path ' + L + ' stroke-width="2.300" d="M10 20v-4.500h4V20"/>',
     tower: '<path ' + L + ' stroke-width="2" d="M3 21.200h18"/><rect ' + L + ' stroke-width="2" x="4.600" y="14.600" width="14.800" height="6.400" rx="3.100"/><rect ' + L + ' stroke-width="2" x="6.400" y="8.300" width="11.600" height="6.200" rx="3"/><path ' + L + ' stroke-width="2" d="M8.200 8.200a4 4 0 0 1 8 0M9.300 4.700l-.8-2 2.300.9M15.100 4.700l.8-2-2.300.9"/>',
     cam: '<path ' + L + ' stroke-width="2.2" d="M4 8.500h3.300l1.500-2.700h6.400l1.500 2.700H20a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18v-8A1.500 1.500 0 0 1 4 8.500z"/><circle ' + L + ' stroke-width="2.2" cx="12" cy="13.700" r="3.300"/>',
+    share: '<path ' + L + ' d="M12 14.500V4.200M7.800 8L12 3.800 16.200 8"/><path ' + L + ' d="M8 11H6.500A1.500 1.500 0 0 0 5 12.500v6A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500H16"/>',
     quest: '<rect ' + L + ' x="5" y="4.500" width="14" height="16.500" rx="3"/><path ' + L + ' stroke-width="3.200" d="M9.500 4h5"/><path ' + L + ' d="M8.800 13.200l2.400 2.400 4.200-4.900"/>',
     gear: (() => {
       let d = '';
@@ -107,7 +108,7 @@
     .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   const all = () => { for (const x of document.querySelectorAll('.fit1')) later(x); };
   window.addEventListener('resize', all); if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);      // 글꼴이 늦게 오면 폭이 달라진다
-  if (P.lang === 'ja' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', all);      // 일본어 글꼴은 새 글자가 나올 때마다 조각을 받는다
+  if (P.fontReady && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', all);      // 일본어와 중국어 글꼴은 새 글자가 나올 때마다 조각을 받는다
   css.textContent += '.fit1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}';
   const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path ' + L + ' stroke-width="4" d="M9 4.500l7.500 7.500L9 19.500"/></svg>';
   const DONE = '<svg class="u-ok" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#2fae8f" stroke="#fff6e8" stroke-width="3"/><path d="M12 20.500l5.500 5.500 10.500-11.500" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';

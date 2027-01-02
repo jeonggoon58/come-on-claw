@@ -149,6 +149,17 @@
           '.none .pic-' + id + '{background-image:url("' + dataURL(sil) + '")}');
     }
 
+    G.dollShot = (t, odd, N) => {
+      open3(); const mesh = mesh3(t, true, odd);
+      mesh.rotation.set(TILT * 0.8, TURN * 0.7, 0); ps.add(mesh); box.setFromObject(mesh, true);
+      const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, half = Math.max(box.max.x - box.min.x, box.max.y - box.min.y) / 2 * 1.06;
+      cam.left = -half; cam.right = half; cam.top = half; cam.bottom = -half; cam.position.set(cx, cy, 60); cam.updateProjectionMatrix();
+      pr.setSize(N, N, false); if (P.softRest) P.softRest(); pr.render(ps, cam);
+      const c = sheet(N, (g) => g.drawImage(pr.domElement, 0, 0, N, N));
+      pr.setSize(S, S, false); ps.remove(mesh); if (mesh3.free) mesh3.free(t, odd); if (!going) close3();
+      return c;
+    };
+
     blank();
     document.body.classList.add('pics');
 

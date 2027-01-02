@@ -5,7 +5,8 @@ var EARN = false;       // 앱에 광고와 결제를 넣는가. true 로 바꾸
 (function () {
   var q = new URLSearchParams(location.search), root = document.documentElement, l = q.get('lang'), IN = q.get('in') === '1';
   var OK = /^(ko|en|ja)$/, JA = { Back: 'ゲームへ', mail: 'お問い合わせ用のメールアドレスは、アプリの公開時にここに記載します。', date: 'アプリの初回公開日' };
-  if (!OK.test(l)) { try { l = localStorage.getItem('pocketCrane.lang'); } catch (e) { l = ''; } }
+  if (!l) { try { l = localStorage.getItem('pocketCrane.lang'); } catch (e) { l = ''; } }
+  if (l && !OK.test(l)) l = 'en';      // 글은 세 언어로만 있다
   if (!OK.test(l)) l = (/^(ko|ja)/i.exec(navigator.language || 'ko') || ['en'])[0].toLowerCase();
   function lang(x) {
     root.lang = x;

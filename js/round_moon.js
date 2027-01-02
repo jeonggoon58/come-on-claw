@@ -105,7 +105,7 @@
       for (const el of [cardEl, menuEl, goalEl, lifeEl, menuBtn, backBtn, $('itBar')]) if (el) el.remove();
       for (const m of markers) m.visible = false;
       document.body.classList.remove('om');
-      warn(e); cover.done();
+      warn(e); cover.done(); if (window.OOPS) OOPS.show('run');
     }
 
     const inBox = (d) => !!d && dolls.indexOf(d) >= 0;
@@ -232,7 +232,8 @@
         const last = idx + 1 >= N, end = !SEC && (idx + 1) % P.PER === 0;
         const main = end || (SEC && last && (ghost() ? !saw('end') : !P.secret.told(2))) ? SK.btn(T('스토리 보기'), 'data-act="end"') : last ? SK.btn(T('라운드 선택'), 'data-act="list"', { ic: 'flag' }) : SK.btn(T('다음'), 'data-act="next"');
         redo = false;
-        h = head + '<div class="u-list">' + hero + '<div class="u-big fit1">' + T('{name} 획득!', { name: esc(what(o)) }) + '</div><div class="u-stars">' + stars(left(), Math.max(left(), o.tries)) + '</div>' +
+        const brag = P.brag && G.dollShot && !ghost() ? '<button type="button" class="br-go" data-act="brag"><i class="sk-round">' + SK.ic('share') + '</i><span class="fit1">' + T('자랑하기') + '</span></button>' : '';
+        h = head + '<div class="u-list">' + '<div class="br-w">' + hero + brag + '</div>' + '<div class="u-big fit1">' + T('{name} 획득!', { name: esc(what(o)) }) + '</div><div class="u-stars">' + stars(left(), Math.max(left(), o.tries)) + '</div>' +
           (end ? '<div class="u-prize">' + P.starPieces(o.st) + P.pieceText(o.st) + '</div>' : '') + payHtml() + adoptHtml() + '</div>' +
           '<div class="u-btns">' + main + (redo ? '<div class="u-2">' + SK.btn(T('다시하기'), 'data-act="again"', { q: 1, ic: 'again' }) : '') +
           SK.btn(!redo && P.adopt && P.adopt.due().length && !ghost() ? T('새 인형 보기') : T('로비'), 'data-act="home"', { q: 1, ic: 'home', href: ROOM_URL }) + (redo ? '</div>' : '') + '</div>';
@@ -290,6 +291,7 @@
       try {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         if (act === 'leave') { stepBack(); return; }
+        if (act === 'brag') { showOff(b); return; }
         if (act === 'home') { e.preventDefault(); rest(leave); return; }
         if (act === 'tower' || act === 'quests') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go(act === 'tower' ? 'tower' : 'lobby', () => P.hop('index.html?at=lobby&play=' + act)); return; }
         if (act === 'tale') {
@@ -316,9 +318,15 @@
     });
 
     function leave() { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go('lobby', () => P.backTo(ROOM_URL, 'index.html?at=lobby')); }
+    function showOff(b) {
+      const o = LIST[idx], t = typeOf(o), S = P.stageOf(SEC ? 99 : o.st), name = nameOf(o), sub = S.name + ' · ' + rname(idx), say = P.dollLine ? P.dollLine(t) : '';
+      b.disabled = true;
+      setTimeout(() => { let pic = null; try { pic = G.dollShot(t, !!o.odd, 900); } catch (e) { if (window.OOPS) OOPS.note('brag: ' + e.message); } if (!pic) { b.remove(); return; } P.brag.open({ pic, back: S.look.back, name, sub, say }, name + sub + say).then((ok) => { b.disabled = false; if (!ok) return; if (G.ding) G.ding('great'); }); }, 30);
+    }
     function stepBack() {
       if (!live) return mode === 'dead' ? false : 'go';
       try {
+        if (P.brag && P.brag.shut()) return true;
         if (state.dex) G.closeDex();
         else if (items && items.shut()) { /* 아이템 설명만 닫는다 */ }
         else if (menuOpen) { const b = menuEl.querySelector('[data-act=back]'); if (b) b.click(); else closeMenu(); }

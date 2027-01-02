@@ -196,8 +196,10 @@ window.PC = (() => {
   }
   const have = (t) => state.collection[t.id] || 0;
 
+  const VERSION = '0.9.0';
+
   return {
-    $, fail, CFG, TYPES, TRAITS, MILESTONES, nextMilestone, winNote,
+    VERSION, $, fail, CFG, TYPES, TRAITS, MILESTONES, nextMilestone, winNote,
     XW, ZW, CH_X, CH_Z, FENCE_T, FENCE_H, OX, OZ, TOP_Y, RAIL_Y, REST_Y, HOME,
     GX_MIN, GX_MAX, GZ_MIN, GZ_MAX, HUB_MIN_X, HUB_MAX_X, HUB_MIN_Z, HUB_MAX_Z,
     TIP_DY, HUB_B, OPEN, CLOSED, TIP_R, TIP_LIM_X, TIP_LIM_Z, DIRS, FLOOR, FENCE, STEP,

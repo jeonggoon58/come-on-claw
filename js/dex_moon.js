@@ -12,6 +12,7 @@
     frog:  '뽀뽀는 됐어, 이미 왕자야',
   };
   P.TD(LINES);
+  P.dollLine = (t) => LINES[t.id] || t.line || '';      // 인형의 한마디. 자랑하기 사진에도 나온다
   const BEST = 10;      // 이만큼 뽑으면 단짝: 카드와 도감 칸이 금빛이 된다
 
   function warn(e) {

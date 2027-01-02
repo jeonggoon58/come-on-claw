@@ -1,7 +1,7 @@
 
 #lobby #btnEvent { position: absolute; z-index: 5; right: calc(11 * var(--p)); top: calc(110 * var(--p) + var(--st) + max(42px, calc(52 * var(--p))) + max(7px, calc(10 * var(--p)))); width: max(42px, calc(50 * var(--p))); height: max(42px, calc(52 * var(--p))); }
 #lobby #btnEvent[hidden] { display: none; }
-html[lang=ja] #lobby #btnEvent { width: max(54px, calc(58 * var(--p))); }
+html:not([lang=ko], [lang=en]) #lobby #btnEvent { width: max(54px, calc(58 * var(--p))); }
 @media (max-width: 340px) { #lobby #btnBag, #lobby #btnEvent { right: 2px; } #lobby #btnBag em, #lobby #btnEvent em { right: 0; } }
 .ev-top { display: flex; justify-content: center; gap: var(--g2); margin-top: var(--g2); }
 .ev-top .u-tag { font-size: var(--f4); }

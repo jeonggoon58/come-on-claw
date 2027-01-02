@@ -863,7 +863,7 @@
       font: {}, dots: Array.from({ length: 80 }, () => ({ x: R(), y: R() * 1.6, r: 0.7 + R() * R() * 1.9, a: 0.45 + R() * 0.55, f: 0.6 + R() * 1.6, p: 0.3 + R() })),
       cl: [], state: 'map', playing: false, acc: 0, last: 0, wt: 0, cam: 0, camX: 0, cx: 0, cx0: 0, ph: 0, enter: 1, phase: 'idle', i: 0, doll: 0, seq: [], fall: null, flash: 0, big: null, raf: 0, poll: 0, sw: 0, fl: 0, plant: 1, seed: 1, best0: D.best, gust: 0, blow: 0,
     };
-    for (const s of [15, 20, 25, 90]) G.font[s] = s + 'px ' + (P.lang === 'ja' ? getComputedStyle(document.body).fontFamily : "Jua, system-ui, 'Malgun Gothic', sans-serif");
+    for (const s of [15, 20, 25, 90]) G.font[s] = s + 'px ' + (P.fontReady ? getComputedStyle(document.body).fontFamily : "Jua, system-ui, 'Malgun Gothic', sans-serif");
     if (P.fontReady) P.fontReady(T('{f} 도착', { f: T('달') + T('가게 지붕') + T('구름') + T('무지개') + T('별밤') }) + T('코인 +1') + T('방석 +1') + T('골드') + T('달 탑'));
     const C = rnd(17);
     for (const f of [2, 5]) G.cl.push({ f, x: C(), k: 1, v: 5 + C() * 5, a: 0.5 });

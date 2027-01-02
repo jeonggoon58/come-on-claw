@@ -13,14 +13,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>
 (function () {
-  var K = 'pocketCrane.lang', q = /[?&]lang=(ko|en|ja)(&|$)/.exec(location.search), l = q && q[1], nav = (/^(ko|ja)/i.exec(navigator.language || 'ko') || ['en'])[0].toLowerCase();
+  var K = 'pocketCrane.lang', A = window.LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'tr', 'id', 'vi', 'th'], d = document, R = 'Baloo+2:wght@700', l = (/[?&]lang=([\w-]+)/.exec(location.search) || [])[1];
+  var n = navigator.language || 'ko'; n = /^zh/i.test(n) ? (/hant|tw|hk|mo/i.test(n) ? 'zh-Hant' : 'zh-Hans') : n.slice(0, 2).toLowerCase(); if (A.indexOf(n) < 0) n = 'en';
+  if (A.indexOf(l) < 0) l = '';
   try {
-    if (!l) { l = localStorage.getItem(K); if (!/^(ko|en|ja)$/.test(l)) { l = localStorage.getItem('pocketCrane.me') || localStorage.getItem('pocketCrane.v1') ? 'ko' : nav; localStorage.setItem(K, l); } }
-  } catch (e) { l = l || nav; }
-  document.documentElement.lang = l;
-  if (l === 'en') document.querySelector('link[rel=manifest]').href = 'app.en.webmanifest';
-  if (l === 'ja') { document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Come On, Claw!'; document.querySelector('link[rel=manifest]').href = 'app.ja.webmanifest'; }
-  if (l === 'ja') { var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@800&display=swap'; document.head.appendChild(f); }
+    if (!l) { l = localStorage.getItem(K); if (A.indexOf(l) < 0) { l = localStorage.getItem('pocketCrane.me') || localStorage.getItem('pocketCrane.v1') ? 'ko' : n; localStorage.setItem(K, l); } }
+  } catch (e) { l = l || n; }
+  d.documentElement.lang = l;
+  if (l !== 'ko') { d.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Come On, Claw!'; d.querySelector('link[rel=manifest]').href = 'app.' + (l === 'ja' ? 'ja' : 'en') + '.webmanifest'; }
+  var F = { ja: 'Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@800', 'zh-Hans': 'Chiron+GoRound+TC:wght@800', 'zh-Hant': 'Chiron+GoRound+TC:wght@800', ru: 'Nunito:wght@900', th: 'Mali:wght@700', es: R, pt: R, fr: R, de: R, it: R, tr: R, vi: R }[l], f;
+  if (F) { f = d.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=' + F + '&display=swap'; d.head.appendChild(f); }
 })();
 </script>
 <style>html:not([lang=ko]):not(.tr) .ld-text { visibility: hidden; } html:not([lang=ko]):not(.tr) #btnGrab { color: transparent; }</style>
@@ -490,13 +492,28 @@
     #lnkOrder { padding-left: 8px; padding-right: 8px; }
   }
 </style>
-<link rel="stylesheet" href="css/skin.css?v=k6">
+<link data-late href="js/photo.js?v=3">
+<link data-late href="js/logo.js?v=5">
+<link data-tr="zh-Hans" href="js/tr_zhs.js?v=1">
+<link data-tr="zh-Hant" href="js/tr_zht.js?v=1">
+<link data-tr="es" href="js/tr_es.js?v=1">
+<link data-tr="pt" href="js/tr_pt.js?v=1">
+<link data-tr="fr" href="js/tr_fr.js?v=1">
+<link data-tr="de" href="js/tr_de.js?v=1">
+<link data-tr="it" href="js/tr_it.js?v=1">
+<link data-tr="ru" href="js/tr_ru.js?v=1">
+<link data-tr="tr" href="js/tr_tr.js?v=1">
+<link data-tr="id" href="js/tr_id.js?v=1">
+<link data-tr="vi" href="js/tr_vi.js?v=1">
+<link data-tr="th" href="js/tr_th.js?v=1">
+<link rel="stylesheet" href="css/skin.css?v=k7">
 <link rel="stylesheet" href="css/dex.css?v=11">
-<link rel="stylesheet" href="css/stage.css?v=g28">
+<link rel="stylesheet" href="css/stage.css?v=g29">
 <link rel="stylesheet" href="css/season.css?v=4">
-<link rel="stylesheet" href="css/loading.css?v=1">
+<link rel="stylesheet" href="css/loading.css?v=2">
 <script src="js/loading_pic.js?v=1"></script>
-<script src="js/loading.js?v=2"></script>
+<script src="js/loading.js?v=3"></script>
+<script src="js/oops.js?v=1"></script>
 </head>
 <body>
 <div id="app">
@@ -553,6 +570,7 @@
     if (/ResizeObserver/.test(text)) return;   // 브라우저가 내는 무해한 경고
     var el = document.getElementById('err');
     if (el) { el.textContent = (EN ? 'Error: ' : '오류: ') + text; el.hidden = false; }
+    if (window.OOPS) OOPS.note(text);
     if (!(window.PC && window.PC.started)) {
       var ld = document.getElementById('loading');
       if (ld) {
@@ -560,6 +578,7 @@
         ld.hidden = false;
         ld.innerHTML = ja(ld.innerHTML);
       }
+      if (window.OOPS) OOPS.show(missed ? 'load' : 'run', !missed);      // 파일이 빠졌으면 라운드 없이 열릴 수도 있어 걷지 않는다
     }
   }
   var JA = { 'Open in lite mode': '軽い設定で開く', 'Back to the basic screen': '基本画面にもどる', 'Taking a while?': '時間がかかっていますか？', "The game couldn't start.": 'ゲームを開始できませんでした', "The design preview couldn't start.": 'ゲームを開始できませんでした', 'Reload': '開きなおす' };
@@ -609,16 +628,17 @@
   });
 })();
 </script>
-<script src="js/config.js?v=0.4.42"></script>
-<script src="js/lang_en.js?v=7"></script>
+<script src="js/config.js?v=0.4.43"></script>
+<script src="js/lang_en.js?v=8"></script>
 <script src="js/en_data.js?v=14"></script>
 <script src="js/en_lobby.js?v=19"></script>
 <script src="js/en_stage.js?v=25"></script>
-<script src="js/lang_ja.js?v=1"></script>
+<script src="js/lang_ja.js?v=2"></script>
 <script src="js/ja_data.js?v=3"></script>
 <script src="js/ja_lobby.js?v=10"></script>
 <script src="js/ja_stage.js?v=4"></script>
-<script src="js/lang.js?v=3"></script>
+<script src="js/lang_more.js?v=1"></script>
+<script src="js/lang.js?v=4"></script>
 <script src="js/season.js?v=4"></script>
 <script src="js/admin.js?v=4"></script>
 <script>
@@ -633,6 +653,7 @@
   var base = P.fail;
   P.fail = function (msg, detail) {
     base(String(msg) + '<br><a href="">' + P.T('다시 열기') + '</a><br>' + window.moonFailLink, detail);
+    if (window.OOPS) { if (detail) OOPS.note(detail); OOPS.show(msg); }
     if (P.lang !== 'ko') document.querySelectorAll('#loading a').forEach(function (a) { if (/[가-힣]/.test(a.textContent)) a.textContent = P.T(a.textContent); });
   };
 })();
@@ -657,11 +678,11 @@
 <script src="js/stage_hanok.js?v=2"></script>
 <script src="js/stage_cloud.js?v=2"></script>
 <script src="js/themes.js?v=15"></script>
-<script src="js/skin.js?v=k24"></script>
+<script src="js/skin.js?v=k25"></script>
 <script src="js/back.js?v=4"></script>
 <script src="js/cover.js?v=1"></script>
 <script src="js/quest.js?v=q17"></script>
-<script src="js/me.js?v=24"></script>
+<script src="js/me.js?v=25"></script>
 <script src="js/adopt.js?v=3"></script>
 <script src="js/coins.js?v=9"></script>
 <script src="js/feel.js?v=1"></script>
@@ -686,8 +707,8 @@
 <script src="js/dolls_moon.js?v=d28"></script>
 <script src="js/input.js?v=0.4.26"></script>
 <script src="js/ui.js?v=0.4.34"></script>
-<script src="js/icons_moon.js?v=d19"></script>
-<script src="js/dex_moon.js?v=d22"></script>
+<script src="js/icons_moon.js?v=d20"></script>
+<script src="js/dex_moon.js?v=d23"></script>
 <script src="js/pop_moon.js?v=d21"></script>
 <script src="js/hud_moon.js?v=d13"></script>
 <script src="js/view_moon.js?v=v5"></script>
@@ -709,7 +730,8 @@
 <script src="js/clock_moon.js?v=5"></script>
 <script src="js/coach.js?v=1"></script>
 <script src="js/tutor.js?v=8"></script>
-<script src="js/round_moon.js?v=r65"></script>
+<script src="js/brag.js?v=1"></script>
+<script src="js/round_moon.js?v=r66"></script>
 <script src="js/fx_moon.js?v=f19"></script>
 <script src="js/quality_moon.js?v=q1"></script>
 <script>

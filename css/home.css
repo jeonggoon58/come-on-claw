@@ -158,7 +158,7 @@ html:not([lang=ko]) .nk-e, html:not([lang=ko]) .me-top small, html:not([lang=ko]
 .u .ad { flex: none; }
 .u .ad b { font-size: var(--f4); }
 .u .ad.n1 b { font-size: var(--f2); }
-.u .ad > div { min-width: 0; } .u .ad { gap: calc(7 * var(--p)) calc(5 * var(--p)); } .u .ad:not(.n1) > div { width: calc((100% - 10 * var(--p)) / 3); padding-inline: 0; } .u .ad.n2 > div { width: 42%; } html[lang=ja] .u .ad:not(.n1) b { letter-spacing: -.045em; }
+.u .ad > div { min-width: 0; } .u .ad { gap: calc(7 * var(--p)) calc(5 * var(--p)); } .u .ad:not(.n1) > div { width: calc((100% - 10 * var(--p)) / 3); padding-inline: 0; } .u .ad.n2 > div { width: 42%; } html:not([lang=ko], [lang=en]) .u .ad:not(.n1) b { letter-spacing: -.045em; }
 .u .ad-n { color: var(--hot-d); }
 .u .u-btns:has(> [hidden]:only-child) { display: none; }
 .u .me-f { margin-top: calc(9 * var(--p)); }
@@ -188,4 +188,4 @@ html:not([lang=ko]) .nk-e, html:not([lang=ko]) .me-top small, html:not([lang=ko]
 .u .u-tabs button, .u .nk-l button { overflow: visible; }
 .u .nk-l button::before { inset: -2px 0; }
 .dl .gs-bar button::before { content: ''; position: absolute; inset: -7px -6px; }
-html[lang=ja] .side { width: max(58px, calc(60 * var(--p))); } html[lang=ja] .side span { max-width: 97%; }
+html:not([lang=ko], [lang=en]) .side { width: max(58px, calc(60 * var(--p))); } html:not([lang=ko], [lang=en]) .side span { max-width: 97%; }

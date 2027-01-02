@@ -2,8 +2,9 @@
 (function () {
   const P = window.PC, root = document.documentElement, HAN = /[가-힣]/;
   if (!P) return;
-  const D = P.EN || {}, J = root.lang === 'ja' ? P.JA || {} : null, miss = P.langMiss = new Set(), from = new Map();
-  P.lang = J ? 'ja' : root.lang === 'en' ? 'en' : 'ko';
+  const L = root.lang || 'ko', D = P.EN || {}, J = L === 'ko' || L === 'en' ? null : (L === 'ja' ? P.JA : P.TR) || {}, PR = L === 'ru' && window.Intl && Intl.PluralRules ? new Intl.PluralRules('ru') : null, miss = P.langMiss = new Set(), from = new Map();
+  P.lang = L;
+  const many = (n, a, b) => { const w = b.split('|'); if (w.length < 2) return +n === 1 ? a : b; const k = PR ? PR.select(+n) : +n === 1 ? 'one' : 'many'; return k === 'one' ? a : k === 'few' ? w[0] : w[1]; };
   P.setLang = (l) => { try { localStorage.setItem('pocketCrane.lang', l); } catch (e) { return false; } return true; };
   if (P.lang === 'ko') { P.TD = (o) => o; return; }
   if (J) {
@@ -13,7 +14,7 @@
   const T = P.T = (s, v) => {
     let r = (J || D)[s];
     if (r === undefined) { r = J && D[s] || s; if (HAN.test(s)) miss.add(s); }
-    if (v) r = r.replace(/\{(\w+)(?:\|([^|}]*)\|([^}]*))?\}/g, (m, k, a, b) => !(k in v) ? m : a === undefined ? v[k] : +v[k] === 1 ? a : b);
+    if (v) r = r.replace(/\{(\w+)(?:\|([^|}]*)\|([^}]*))?\}/g, (m, k, a, b) => !(k in v) ? m : a === undefined ? v[k] : many(v[k], a, b));
     if (J) { if (from.size > 400) from.clear(); from.set(r, s); }
     return r;
   };

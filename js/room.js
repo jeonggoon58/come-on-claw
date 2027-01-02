@@ -9,6 +9,7 @@
     const href = top ? top.getAttribute('href') : 'index.html', label = top ? top.textContent : lx('뒤로');
     loading.innerHTML = '<div class="failbox">' + msg + '<br><a href="">' + lx('다시 열기') + '</a>' + (label === lx('다시 열기') ? '' : '<br><a href="' + href + '">' + label + '</a>') + '</div>';
     if (detail) {
+      if (window.OOPS) OOPS.note(detail);
       const d = document.createElement('div');
       d.className = 'errtext';
       d.textContent = detail;
