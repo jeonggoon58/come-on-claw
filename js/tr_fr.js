@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Artisan pinceur",
   "제법 하는 집게": "Pince qui monte",
   "새내기 집게": "Apprenti pince",
-  "불러오는 중": "Chargement",
   "처음 화면": "Écran titre",
   "문의": "Aide",
   "계정에 저장됩니다": "Sauvegardé sur ton compte",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Ma chambre",
   "로비": "Hall",
   "사진": "Photo",
-  "플레이": "Jouer",
   "도감": "Collection",
   "스테이지": "Mondes",
   "소원별 완성!": "Étoile à vœux réparée !",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Royale",
   "황금 집게": "Dorée",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Chaque machine est un <b>monde</b>. Glisse pour voir la suivante.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Touche ici pour filer au <b>prochain niveau</b>. Ça coûte un jeton.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "Tes <b>jetons</b> sont ici. Il en revient un toutes les 10 min, jusqu’à 20.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "À la <b>boutique</b>, dépense ton or en objets et en meubles.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "Toutes tes peluches sont dans la <b>Collection</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Miroir royal",
   "자랑하기": "Montrer",
   "버전 {v}": "Version {v}",
-  "인터넷 연결을 확인하세요": "Vérifie ta connexion internet"
+  "인터넷 연결을 확인하세요": "Vérifie ta connexion internet",
+  "게임시작": "Jouer",
+  "{r} 라운드 시작": "Commencer {r}",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Touche ici pour voir le <b>prochain niveau</b>. Le commencer coûte un jeton.",
+  "로딩중": "Chargement"
 };
 window.PC.NICKS = ["Ours Dodo", "Chat Malin", "Lapin Câlin", "Panda Joyeux", "P’tit Nuage", "Lune Douce", "Étoile Filou", "Koala Rêveur", "Mimi Mauve", "Roi Doudou", "Reine Bonbon", "Renard Rusé", "Loutre Zen", "Flan Dansant", "Pingou Chic", "Fée Cannelle", "Crêpe Folle", "Hibou Sage", "Poussin Doré", "Chat Fripon", "Biscuit Doux", "Pêche Jolie", "Méga Peluche", "As du Câlin"];

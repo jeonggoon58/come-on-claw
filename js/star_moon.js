@@ -71,7 +71,7 @@
       if (!kit) make();
       const k = kit, g = new THREE.Group(), R = t.r;
       const add = (geo, mat, x, y, z, s) => { const m = new THREE.Mesh(geo, mat); m.position.set(x * R, y * R, z * R); if (s) m.scale.set(s[0] * R, s[1] * R, s[2] * R); else m.scale.setScalar(R); g.add(m); return m; };
-      const up = new THREE.Group(), at = new THREE.Vector3(), wings = [], pulse = new THREE.Group(), seed = Math.random() * 9;
+      const up = new THREE.Group(), at = new THREE.Vector3(), wings = [], pulse = new THREE.Group(), seed = Math.random() * 9; pulse.userData.beat = true;
       const aura = new THREE.Sprite(k.aura), tag = new THREE.Sprite(k.tag), sparks = [0, 1, 2, 3].map(() => new THREE.Sprite(k.spark));
       tag.renderOrder = 20; up.add(aura, tag, ...sparks); g.add(up);
       up.updateMatrixWorld = function () {
@@ -91,7 +91,7 @@
       body.add(new THREE.Mesh(k.rim, k.seam));
       for (const e of [-1, 1]) {                                       // 천사 날개와 고리
         const o = new THREE.Group(); o.position.set(e * R * 0.62, R * 0.16, -R * 0.2); g.add(o); wings.push({ o, k: e });
-        const w = new THREE.Mesh(k.wing, k.feather); w.scale.set(e * R, R, R); w.castShadow = true; o.add(w);
+        const w = new THREE.Mesh(k.wing, k.feather); w.scale.set(e * R, R, R); w.castShadow = true; w.userData.loose = true; o.add(w);      // 퍼덕이는 날개는 겉으로 치지 않는다(claw_fit.js)
       }
       const ring = add(k.halo, k.gold, 0, 1.36, 0); ring.rotation.x = Math.PI / 2 - 0.35;
       for (const s of [-1, 1]) {                                       // 앞뒤 어느 쪽이 보여도 얼굴이 있다

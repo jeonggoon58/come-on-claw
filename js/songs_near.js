@@ -560,4 +560,62 @@
       },
     };
   }
+
+  {
+    P.SONGS.tower = {
+      key: 4,
+      home: 1,
+      score: {
+        bpm: 106, swing: 0.11, lead: 'kalimba', counter: 'clarinet', wet: 0.18, hall: 0.22, hum: 0.4,
+        level: { mel: 1.15, cnt: 0.75, back: 1, drum: 1.9 },
+        form: ['I', 'A', 'A2', 'B', { p: 'A', end: ['A5 .5 B5 .5 C#6 .5 D#6 .5 E6 1 D#6 1', 'E6 1 B5. .5 B5. .5 E6 1 R 1'], level: { mel: 1.08, back: 1.25, drum: 1.15 } }],
+        I: ['E5. .5 R .5 G#5. .5 R .5 B5. .5 R .5 E6. .5 R .5', 'R 2 B4. .5 C#5. .5 D#5. .5 F#5. .5'],
+        Ih: ['E', 'B7'],
+        A: ['E5. .5 E5. .5 G#5 1 F#5 .5 G#5 .5 B5 1', 'F#5. .5 F#5. .5 A5 1 G#5 .5 A5 .5 C#6 1', 'G#5. .5 G#5. .5 B5 1 A5 .5 B5 .5 D#6 1', 'C#6 1.5 B5 .5 A5 1 F#5. .5 B4. .5', 'E5. .5 E5. .5 G#5 1 F#5 .5 G#5 .5 B5 1', 'G#5. .5 G#5. .5 C#6 1 B5 .5 C#6 .5 E6 1', 'C#6 .5 B5 .5 A5 .5 F#5 .5 B5 .5 A5 .5 D#6 1', 'E6 1 B5. .5 G#5. .5 E5 1 R 1'],
+        Ah: ['E', 'F#m7', 'G#m7', 'A:2 B7:2', 'E', 'C#m7', 'F#m7 B7', 'E'],
+        A2o: { level: { mel: 1.05 } },
+        A2: ['E5. .5 E5. .5 G#5 1 F#5 .5 G#5 .5 B5 1', 'F#5. .5 F#5. .5 A5 1 G#5 .5 A5 .5 C#6 1', 'G#5. .5 G#5. .5 B5 1 A5 .5 B5 .5 D#6 1', 'C#6 1.5 B5 .5 A5 .5 B5 .5 C#6 1', 'B5. .5 B5. .5 E6 1 D#6 .5 C#6 .5 B5 1', 'C#6. .5 C#6. .5 E6 1 D#6 .5 C#6 .5 G#5 1', 'A5 .5 C#6 .5 B5 .5 A5 .5 D#6 .5 C#6 .5 B5 1', 'E6 1.5 B5 .5 G#5 1 R 1'],
+        A2h: ['E', 'F#m7', 'G#m7', 'A:2 B7:2', 'E', 'C#m7', 'F#m7 B7', 'E'],
+        A2c: ['G#4 2 B4 2', 'A4 2 C#5 2', 'B4 2 D#5 2', 'C#5 2 D#5 2', 'G#4 2 B4 2', 'G#4 2 C#5 2', 'C#5 2 B4 2', 'G#4 2 B4 2'],
+        Bo: { lead: 'ocarina', level: { mel: 0.95, drum: 0.8 } },
+        B: ['C#6 2 E6 1 B5 1', 'B5 3 F#5 1', 'A5 2 C#6 1 E6 1', 'D#6 1.5 B5 .5 G#5 2', 'E6 2 C#6 1 A5 1', 'D#6 2 B5 1 F#5 1', 'B5 1.5 D#6 .5 E6 2', 'C#6 1 A5 1 B5 1 D#6 1'],
+        Bh: ['AM7', 'G#m7', 'F#m7', 'EM7', 'AM7', 'B6', 'G#m7 C#m7', 'F#m7 B7'],
+      },
+      arr: {
+        I(add, c) {
+          if (c.i === 0) { [76, 80, 83, 88].forEach((m, q) => add('block', q, m, 0.5, 0.9 + q * 0.1)); c.pat('upright', 'r . f . r . f .', { v: 0.6 }); c.chord('pizzi', 0, 0.4, 0.3); c.chord('pizzi', 2, 0.4, 0.3); } else {
+            c.pat('upright', 'r . . . f . f a', { v: 0.62 }); c.chord('pizzi', 0, 0.4, 0.3); c.beat({ brush: '. . x . . . x .', shake: '. . . . o o x x' });
+            c.run('harp', 2, 1.8, 66, 87, 0.28);
+          }
+        },
+        A(add, c) {
+          const full = c.pi > 2, ask = c.i === 3 || c.last;
+          c.pat('upright', c.i % 2 ? 'r . . f r . f a' : 'r . . r f . f .', { v: 0.62 });
+          c.pat('pizzi', '. * . * . * . *', { v: 0.24, d: 0.7 });
+          c.pat('marimba', c.i % 2 ? '1 . 3 . 4 . 5 .' : '1 . 2 . 3 . 4 .', { v: 0.24, d: 0.9, oct: 1 });                      // 반주도 한 칸씩 올라간다
+          c.twin('marimba', -12, 0.32);
+          c.beat({ kick: 'x . . o x . . .', brush: '. . x . . . x .', shake: 'o - o - o - o -' }, 0.9);
+          if (ask) [76, 80, 83].forEach((m, k) => add('block', 2.5 + k * 0.5, c.last ? m + 3 : m, 0.5, 0.75));
+          if (full) { c.twin('glock', 0, 0.4, 0.6); c.beat({ claps: '. . x . . . x .', tamb: '. o . o . o . o' }, 0.7); for (const h of c.hs) c.chord('warm', h.at, h.len, 0.14); if (c.i === 0) add('crash', 0, 0, 0, 0.4); }
+        },
+        A2(add, c) {
+          c.pat('upright', c.i % 2 ? 'r . r . f . r a' : 'r . . r f . f .', { v: 0.62 });
+          c.pat('pizzi', '. * . * . * . *', { v: 0.22, d: 0.7 });
+          c.pat('xylo', c.i % 4 === 3 ? '. . . . 5 6 7 8' : '. . . . . . . .', { v: 0.2, d: 0.6, oct: 1 });                    // 네 마디마다 또르르 올라간다
+          c.twin('glock', 0, 0.38); c.twin('marimba', -12, 0.28);
+          c.beat({ kick: 'x . . . x . . o', brush: '. . x . . . x .', shake: 'o - o - o - o -', rim: '. . . . . . . o' });
+          if (c.last) { add('swell', 0, 0, 4, 0.55); add('triangle', 3, 0, 0, 0.8); }
+        },
+        B(add, c) {
+          for (const h of c.hs) { c.chord('warm', h.at, h.len, 0.3); c.chord('strings', h.at, h.len, 0.07, { oct: 1 }); }
+          c.pat('harp', '1 3 4 5 6 5 4 3', { v: 0.3, d: 2.2 });
+          c.pat('upright', 'r - - - f - - .', { v: 0.55 });
+          c.beat({ kick: 'x . . . . . . .', rim: '. . . . x . . .', shake: '. - . - . - . -' }, 0.75);
+          if (c.i % 2) { add('fmbell', 2, c.at(2).vo[0] + 24, 1.2, 0.2); add('fmbell', 3, c.at(3).vo[2] + 24, 1.2, 0.16); }                // 별이 반짝
+          if (c.i === 0) add('chimes', 0, 0, 0, 0.6);
+          if (c.last) { add('swell', 0, 0, 4, 0.6); c.beat({ brush: '. . . . o o x x' }, 0.8); [76, 80, 83, 88].forEach((m, q) => add('block', 2 + q * 0.5, m, 0.5, 0.6 + q * 0.1)); }
+        },
+      },
+    };
+  }
 })();

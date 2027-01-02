@@ -63,6 +63,7 @@
 
   const M = P.me = {
     prize,
+    worth: (i, fresh) => ({ gold: Math.round(base(i).gold * (fresh ? 1 : 0.3)), prize: fresh ? prize(i) : null }),
     cleared() { let n = 0; try { n = parseInt(localStorage.getItem('pocketCrane.round'), 10) || 0; } catch (e) { /* 처음부터 */ } return Math.max(0, Math.min(n, P.ROUNDS ? P.ROUNDS.length : 200)); },
     late: () => M.cleared() >= LATE,
     clean, need, level, rank, giftOf,

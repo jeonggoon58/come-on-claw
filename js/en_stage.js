@@ -1,6 +1,6 @@
 'use strict';
 Object.assign(window.PC.EN = window.PC.EN || {}, {
-  '불러오는 중': 'Loading', '저사양 모드로 열기': 'Open in lite mode', '기본 화면': 'Basic screen',
+  '로딩중': 'Loading', '저사양 모드로 열기': 'Open in lite mode', '기본 화면': 'Basic screen',
   '라운드 도전': 'Rounds', '시험 8판 · 주문 1판': 'Test 8', '옆에서 보기': 'Side view', '앞에서 보기': 'Front view', '정면으로': 'Front view', '획득': 'You Got', '조이스틱': 'Joystick',
   '잡기': 'GRAB', '작동 중': 'Moving', '코인 받기': 'Get coins', '채우는 중': 'Refilling',
  '그래도 계속하기': 'Continue anyway',
@@ -33,7 +33,7 @@ Object.assign(window.PC.EN = window.PC.EN || {}, {
   '부위:체리': 'the cherry', '부위:초승달 끝': 'the moon tip', '부위:촉수': 'the tentacle', '부위:코': 'the trunk', '부위:팔': 'the arm', '부위:포장지': 'the wrapper', '부위:햇살': 'the sunbeam', '부위:별 모서리': 'a star point',
   '뒤로, 로비로': 'Back to lobby', '로비': 'Lobby', '메뉴 열기': 'Open menu', '라운드 {r}': 'Round {r}', '별 {all}개 중 {n}개 남음': '{n} of {all} stars left',
   '코인 1개': '1 coin', 
-  '{r} 클리어': '{r} Clear', '{r} 실패': '{r} Failed', '시작': 'Start', 
+  '{r} 클리어': '{r} Clear', '{r} 실패': '{r} Failed', '시작': 'Start', '{r} 라운드 시작': 'Start {r}', 
   '{name} 획득!': 'Got {name}!', 
   '도전 라운드': 'Challenge',
   '별 조각 {n}/5': 'Star pieces {n}/5', 

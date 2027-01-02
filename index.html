@@ -25,39 +25,40 @@
   if (F) { f = d.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=' + F + '&display=swap'; d.head.appendChild(f); }
 })();
 </script>
+<script src="js/soft_page.js?v=1"></script>
 <style>html:not([lang=ko]):not(.tr) #loading, html:not([lang=ko]):not(.tr) #turn { color: transparent; }</style>
 <title>뽑혀라 얍!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link data-tr="zh-Hans" href="js/tr_zhs.js?v=1">
-<link data-tr="zh-Hant" href="js/tr_zht.js?v=1">
-<link data-tr="es" href="js/tr_es.js?v=1">
-<link data-tr="pt" href="js/tr_pt.js?v=1">
-<link data-tr="fr" href="js/tr_fr.js?v=1">
-<link data-tr="de" href="js/tr_de.js?v=1">
-<link data-tr="it" href="js/tr_it.js?v=1">
-<link data-tr="ru" href="js/tr_ru.js?v=1">
-<link data-tr="tr" href="js/tr_tr.js?v=1">
-<link data-tr="id" href="js/tr_id.js?v=1">
-<link data-tr="vi" href="js/tr_vi.js?v=1">
-<link data-tr="th" href="js/tr_th.js?v=1">
+<link data-tr="zh-Hans" href="js/tr_zhs.js?v=2">
+<link data-tr="zh-Hant" href="js/tr_zht.js?v=2">
+<link data-tr="es" href="js/tr_es.js?v=2">
+<link data-tr="pt" href="js/tr_pt.js?v=2">
+<link data-tr="fr" href="js/tr_fr.js?v=2">
+<link data-tr="de" href="js/tr_de.js?v=2">
+<link data-tr="it" href="js/tr_it.js?v=2">
+<link data-tr="ru" href="js/tr_ru.js?v=2">
+<link data-tr="tr" href="js/tr_tr.js?v=2">
+<link data-tr="id" href="js/tr_id.js?v=2">
+<link data-tr="vi" href="js/tr_vi.js?v=2">
+<link data-tr="th" href="js/tr_th.js?v=2">
 <link rel="stylesheet" href="css/skin.css?v=k7">
 <link rel="stylesheet" href="css/dex.css?v=11">
-<link rel="stylesheet" href="css/home.css?v=h40">
+<link rel="stylesheet" href="css/home.css?v=h41">
 <link rel="stylesheet" href="css/lobby.css?v=6">
 <link rel="stylesheet" href="css/event.css?v=2">
 <link rel="stylesheet" href="css/room.css?v=8">
 <link rel="stylesheet" href="css/season.css?v=4">
-<link rel="stylesheet" href="css/tower.css?v=4">
-<link rel="stylesheet" href="css/loading.css?v=2">
+<link rel="stylesheet" href="css/tower.css?v=5">
+<link rel="stylesheet" href="css/loading.css?v=3">
 <script src="js/loading_pic.js?v=1"></script>
-<script src="js/loading.js?v=3"></script>
+<script src="js/loading.js?v=4"></script>
 <script src="js/oops.js?v=1"></script>
 </head>
 <body>
 <div id="app">
   <script>window.LOADING && LOADING.boot();</script>
-  <div id="stage"><canvas id="room"></canvas><div id="loading">불러오는 중</div></div>
+  <div id="stage"><canvas id="room"></canvas><div id="loading">로딩중</div></div>
   <div id="hud"><a href="index.html?at=lobby">다시 열기</a></div>
   <button id="btnAll"></button><div id="empty"></div><div id="chips"></div>
   <div id="hall" hidden></div>
@@ -86,20 +87,20 @@
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });      // 스테이지에서 뒤로 왔을 때 새 기록을 읽는다
 })();
 </script>
-<script src="js/config.js?v=0.4.43"></script>
+<script src="js/config.js?v=0.4.44"></script>
 <script src="js/lang_en.js?v=8"></script>
 <script src="js/en_data.js?v=14"></script>
-<script src="js/en_lobby.js?v=19"></script>
-<script src="js/en_stage.js?v=25"></script>
+<script src="js/en_lobby.js?v=20"></script>
+<script src="js/en_stage.js?v=26"></script>
 <script src="js/lang_ja.js?v=2"></script>
 <script src="js/ja_data.js?v=3"></script>
-<script src="js/ja_lobby.js?v=10"></script>
-<script src="js/ja_stage.js?v=4"></script>
+<script src="js/ja_lobby.js?v=11"></script>
+<script src="js/ja_stage.js?v=5"></script>
 <script src="js/lang_more.js?v=1"></script>
 <script src="js/lang.js?v=4"></script>
 <script src="js/season.js?v=4"></script>
 <script src="js/admin.js?v=4"></script>
-<script src="js/move.js?v=1"></script>
+<script src="js/move.js?v=2"></script>
 <script src="js/dolls_more.js?v=8"></script>
 <script src="js/dolls_snow.js?v=6"></script>
 <script src="js/dolls_sea.js?v=11"></script>
@@ -118,17 +119,17 @@
 <script src="js/stage_hanok.js?v=2"></script>
 <script src="js/stage_cloud.js?v=2"></script>
 <script src="js/themes.js?v=15"></script>
-<script src="js/skin.js?v=k25"></script>
-<script src="js/back.js?v=4"></script>
-<script src="js/cover.js?v=1"></script>
-<script src="js/quest.js?v=q17"></script>
-<script src="js/me.js?v=25"></script>
+<script src="js/skin.js?v=k26"></script>
+<script src="js/back.js?v=5"></script>
+<script src="js/cover.js?v=2"></script>
+<script src="js/quest.js?v=q18"></script>
+<script src="js/me.js?v=26"></script>
 <script src="js/adopt.js?v=3"></script>
 <script src="js/coins.js?v=9"></script>
 <script src="js/feel.js?v=1"></script>
 <script src="js/store.js?v=13"></script>
-<script src="js/pay.js?v=8"></script>
-<script src="js/daily.js?v=18"></script>
+<script src="js/pay.js?v=9"></script>
+<script src="js/daily.js?v=19"></script>
 <script src="js/event.js?v=3"></script>
 <script src="js/gifts.js?v=9"></script>
 <script src="js/nook.js?v=n3"></script>
@@ -138,17 +139,17 @@
 <script src="js/rounds.js?v=r44"></script>
 <script src="js/secret.js?v=13"></script>
 <script src="js/dolls.js?v=0.4.14"></script>
-<script src="js/dolls_moon.js?v=d28"></script>
+<script src="js/dolls_moon.js?v=d29"></script>
 <script src="js/furni.js?v=17"></script>
 <script>PC.initUI = function () { return true; };   // icons_moon·dex_moon 이 감싸는 자리(뽑기 화면의 ui.js 대신)</script>
-<script src="js/icons_moon.js?v=d20"></script>
-<script src="js/dex_moon.js?v=d23"></script>
+<script src="js/icons_moon.js?v=d21"></script>
+<script src="js/dex_moon.js?v=d24"></script>
 <script src="js/sfx.js?v=4"></script>
-<script src="js/songs_near.js?v=1"></script>
+<script src="js/songs_near.js?v=2"></script>
 <script src="js/bgm_ins.js?v=1"></script>
-<script src="js/bgm.js?v=b7"></script>
+<script src="js/bgm.js?v=b8"></script>
 <script src="js/logo.js?v=5"></script>
-<script src="js/photo.js?v=3"></script>
+<script src="js/photo.js?v=4"></script>
 <script src="js/title_cast.js?v=5"></script>
 <script src="js/title_toys.js?v=4"></script>
 <script src="js/title.js?v=t17"></script>
@@ -162,14 +163,15 @@
 <script src="js/season_summer.js?v=4"></script>
 <script src="js/season_autumn.js?v=4"></script>
 <script src="js/deco.js?v=26"></script>
-<script src="js/tower.js?v=8"></script>
+<script src="js/tower.js?v=9"></script>
 <script src="js/profile.js?v=2"></script>
-<script src="js/lobby.js?v=6"></script>
-<script src="js/coach.js?v=1"></script>
-<script src="js/tutor.js?v=8"></script>
-<script src="js/home.js?v=h51"></script>
+<script src="js/lobby.js?v=7"></script>
+<script src="js/coach.js?v=2"></script>
+<script src="js/tutor.js?v=9"></script>
+<script src="js/home.js?v=h52"></script>
 <script src="js/rooms.js?v=6"></script>
-<script src="js/room_use.js?v=1"></script>
-<script src="js/room.js?v=1.7"></script>
+<script src="js/room_use.js?v=2"></script>
+<script src="js/room_live.js?v=1"></script>
+<script src="js/room.js?v=1.8"></script>
 </body>
 </html>

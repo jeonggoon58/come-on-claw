@@ -232,7 +232,7 @@
         }
       }
       const h = spot ? [spot.x, spot.z] : HOMES[t.id] || [0, 0];
-      return {
+      const d = {
         t, r: r * k, k, big: k > 1 ? 1 : 0, root, mesh, arms, ears, tn: 0, trick: false,   // tn: 반응을 시작한 횟수, trick: 지금 하는 것이 개인기인지
         hx: h[0], hz: h[1], x: h[0], z: h[1],
         by: spot ? spot.y : 0, hy: spot ? spot.a : 0, spot: spot || null,      // by: 놓인 높이(침대·서랍장 위), hy: 가만히 있을 때 보는 방향
@@ -240,6 +240,8 @@
         act: 'wait', at: 0, next: rnd(0.8, 3), n: 0, gx: 0, gz: 0, tg: null, seed: Math.random() * 10,
         poke: 0, touchQ: false,                  // poke: 눌린 직후 1 → 0 (살짝 눌림), touchQ: 교감이 끝나면 반응할 것
       };
+      if (live) live.dress(d);
+      return d;
     }
 
     const capEl = $('cap'), chipsEl = $('chips'), emptyEl = $('empty'), btnAll = $('btnAll');
@@ -289,7 +291,7 @@
     }
     let duo = null, duoWait = 4, duoTurn = 0;
     function build(stay) {      // stay: 꾸미기를 막 끝냈다
-      if (use) use.clear();
+      if (use) use.clear(); if (live) live.clear();
       for (const d of dolls) scene.remove(d.root);
       dolls = []; byId = {};
       const spots = P.roomSpots ? P.roomSpots(HOMES) : null;
@@ -323,10 +325,11 @@
       btnAll.textContent = lx(showAll ? '내 인형만 보기' : '전부 보기(시험)');
       btnAll.classList.toggle('on', showAll);
       if (use && !editing) use.begin(stay === true);
+      if (live && !editing) live.begin(stay === true);
     }
     btnAll.addEventListener('click', () => { showAll = !showAll; build(); });
 
-    const o = { hop: 0, sq: 1, tx: 0, tz: 0, yaw: 0, spin: 0, flip: 0, arm: ['rest', 'rest'], ear: [0, 0] };
+    const o = { hop: 0, sq: 1, tx: 0, tz: 0, yaw: 0, spin: 0, flip: 0, arm: ['rest', 'rest'], ear: [0, 0], hx: 0, hn: 0, ht: 0, eye: -1, gz: 1, rz: 0, wag: 0 };
     const go = (d, act) => { d.act = act; d.at = 0; };
     const HOP = 0.44;   // 한 번 뛰는 시간(초)
     function hopAt(d, p, height) {   // p: 0~1, 한 번 뛰는 동안의 진행
@@ -438,7 +441,8 @@
     ];
     function match(ta, tb, ok) {
       const L = [];
-      for (const a of dolls) if (a.t.trait === ta && !(a.by > 0) && !a.use) for (const b of dolls) if (b.t.trait === tb && !(b.by > 0) && !b.use) L.push([a, b, Math.hypot(a.hx - b.hx, a.hz - b.hz)]);
+      const on = (d, t) => d.t.trait === t && !(d.by > 0) && !d.use && (!live || live.idle(d));
+      for (const a of dolls) if (on(a, ta)) for (const b of dolls) if (on(b, tb)) L.push([a, b, Math.hypot(a.hx - b.hx, a.hz - b.hz)]);
       L.sort((p, q) => p[2] - q[2]);
       const M = []; for (const p of L) { if (!ok || ok(p[0], p[1])) M.push(p); if (M.length > 2) break; }
       return M.length ? M[Math.floor(Math.random() * M.length)] : [];
@@ -457,6 +461,7 @@
       if (busy(p[0]) || busy(p[1])) { duoWait = 0.3; return; }
       duoTurn = (DUOS.indexOf(k) + 1) % DUOS.length;
       duo = { k, lead: p[0], follow: p[1], t: 0, said: 0 };
+      if (live) { live.reset(p[0]); live.reset(p[1]); }
       if (k.start) k.start();
     }
     function stepDuo(dt) {
@@ -555,7 +560,9 @@
       if (Math.hypot(d.hx - d.x, d.hz - d.z) > 0.05) { go(d, 'back'); return; }
       go(d, 'wait'); d.next = rnd(2, 4);
     }
-    const use = P.roomUse ? P.roomUse({ THREE, scene, camera, S, G: G2, dolls: () => dolls, solid, go, free: (d) => !editing && d.act === 'wait' && !d.touchQ && !inDuo(d) }) : null;
+    const UR = { THREE, scene, camera, S, G: G2, dolls: () => dolls, solid, go, free: (d) => !editing && d.act === 'wait' && !d.touchQ && !inDuo(d), live: null }, use = P.roomUse ? P.roomUse(UR) : null;
+    if (use && P.roomLive) Object.assign(POSE, { up: [0.9, 0.36, 0.36] });      // 든 손이 머리에서 떨어져 떠 보이지 않게
+    const live = UR.live = use && P.roomLive ? P.roomLive({ THREE, scene, camera, S, dolls: UR.dolls, solid, use, free: UR.free }) : null;
     const REACT = {
       active(d) {
         if (d.at > 2.0) { endReact(d); return; }
@@ -682,6 +689,7 @@
     function touch(d) {
       if (P.daily) P.daily.add('pet', 1);
       d.poke = 1;                                      // 눌린 것은 언제나 살짝 눌림으로 보여 준다
+      if (live && !inDuo(d)) live.touch(d, canReact(d));
       if (!canReact(d)) { say(lx('터치 인사까지 {name} 1개', { name: d.t.name }), 1); return; }
       if (d.act === 'touch' || d.touchQ) return;       // 반응 중에 또 누르면 무시
       if (inDuo(d)) { d.touchQ = true; return; }       // 교감 중이면 끝난 뒤에 반응한다
@@ -706,12 +714,18 @@
       }
       return best;
     }
-    let swipe = null, swiped = false;
+    let swipe = null, swiped = false, eyed = 0;
+    function eyeing(e) {      // 손가락이 닿은 바닥을 둘레의 인형이 본다
+      const now = performance.now(), b = canvas.getBoundingClientRect(); if (now - eyed < 120 || !(b.width > 0)) return; eyed = now;
+      ndc.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); picker.setFromCamera(ndc, camera); const r = picker.ray, k = (2 - r.origin.y) / r.direction.y;
+      if (k > 0) live.point(r.origin.x + r.direction.x * k, r.origin.z + r.direction.z * k);
+    }
     if (RS) {
       canvas.style.touchAction = 'none';
-      canvas.addEventListener('pointerdown', (e) => { if (editing || !e.isPrimary) return; swiped = false; cam.v = 0; swipe = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: performance.now(), v: 0 }; });
+      canvas.addEventListener('pointerdown', (e) => { if (editing || !e.isPrimary) return; swiped = false; cam.v = 0; if (live) eyeing(e); swipe = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: performance.now(), v: 0 }; });
       addEventListener('pointermove', (e) => {
         if (!swipe || e.pointerId !== swipe.id) return;
+        if (live) eyeing(e);
         if (!swiped && Math.abs(e.clientX - swipe.x0) < 8) return;
         const now = performance.now(), dx = (swipe.x - e.clientX) * cam.unit, dt = Math.max(now - swipe.t, 1) / 1000;
         swiped = true; cam.see(dx); swipe.v += (dx / dt - swipe.v) * 0.4; swipe.x = e.clientX; swipe.t = now;
@@ -729,7 +743,7 @@
     function animate(d, dt) {
       d.at += dt;
       o.hop = 0; o.sq = 1 + 0.015 * Math.sin(T * 2.2 + d.seed); o.tx = 0; o.tz = 0; o.yaw = d.act === 'touch' && !editing ? 0 : d.hy; o.spin = 0;   // 가만히 있을 때는 숨만 쉰다
-      o.flip = 0; o.ear[0] = 0; o.ear[1] = 0;
+      o.flip = 0; o.ear[0] = 0; o.ear[1] = 0; o.hx = o.hn = o.ht = o.rz = o.wag = 0; o.eye = -1; o.gz = 1;
       o.arm[0] = 'rest'; o.arm[1] = 'rest';
       if (editing) { if (d === held) { o.hop = 1.7 + 0.25 * Math.sin(T * 7); o.tz = 0.09 * Math.sin(T * 9); o.arm[0] = o.arm[1] = 'up'; } }
       else if (inDuo(d)) duo.k.script(d, T);
@@ -737,12 +751,14 @@
         if (d.touchQ) { d.touchQ = false; startReact(d); }   // 교감이 끝나기를 기다리던 터치
         if (d.act === 'touch') (d.trick ? TRICK[d.t.as || d.t.id] : REACT[d.t.trait])(d, dt, T);
         else if (d.use) use.play(d, o, dt, T);
+        else if (live) live.act(d, o, dt, T);
         else SCRIPT[d.t.trait](d, dt, T);
       }
       if (d.big && !editing) { o.hop *= 0.45; o.sq = 1 + (o.sq - 1) * 0.6; }      // 큰 인형은 묵직하게: 낮게 뛰고 덜 눌린다
-      if (d.poke > 0) { o.sq -= (d.big ? 0.06 : 0.09) * d.poke; d.poke = Math.max(0, d.poke - dt * 5); }
+      if (live) { if (d.poke > 0) { d.lv.v[0] -= 1.3; d.poke = 0; } } else if (d.poke > 0) { o.sq -= (d.big ? 0.06 : 0.09) * d.poke; d.poke = Math.max(0, d.poke - dt * 5); }
 
       const kS = 1 - Math.exp(-dt * 25), kY = 1 - Math.exp(-dt * 8), kA = 1 - Math.exp(-dt * 14);
+      if (live && !editing) live.body(d, o, dt, T); else {
       d.hop += (o.hop - d.hop) * kS;
       d.sq += (o.sq - d.sq) * kS;
       d.tx += (o.tx - d.tx) * kS;
@@ -756,12 +772,13 @@
       const w = 1 / Math.sqrt(d.sq);
       d.mesh.position.y = d.r * d.sq + d.hop;            // 눌려도 발은 바닥에 붙어 있다
       d.mesh.scale.set(w * d.k, d.sq * d.k, w * d.k);
-      d.mesh.rotation.set(d.tx + o.flip, 0, d.tz);
+      d.mesh.position.x = d.mesh.position.z = 0; d.mesh.rotation.set(d.tx + o.flip, 0, d.tz);
+      }
       for (let i = 0; i < d.ears.length; i++) {          // 귀: 접은 정도를 부드럽게 따라가고, 다 펴지면 정확히 0 으로 맞춘다
         const e = d.ears[i];
         e.c += (o.ear[i] - e.c) * kA;
         if (o.ear[i] === 0 && e.c < 0.002) e.c = 0;
-        e.piv.rotation.z = -e.k * EAR_FOLD * e.c;        // 바깥쪽으로 눕는다
+        e.piv.rotation.set(0, 0, -e.k * EAR_FOLD * e.c);        // 바깥쪽으로 눕는다
       }
       for (let i = 0; i < 2; i++) {
         const a = d.arms[i], name = o.arm[i];
@@ -769,7 +786,7 @@
         if (name !== 'rest') {
           const p = (d.mesh.userData.rig && POSE_OF[d.t.id] && POSE_OF[d.t.id][name]) || POSE[name], H = name === 'cup' || name === 'sip' ? d.hand : null;
           px = a.k * p[0]; py = p[1]; pz = p[2]; if (H) { px = H[0] + a.k * H[3]; py = H[1]; pz = H[2]; }      // 잔·책을 든 손은 든 것을 따라간다
-          if (name === 'up') { px += a.k * 0.12 * Math.sin(T * 11); py += 0.07 * Math.cos(T * 11); }
+          if (name === 'up') { px += a.k * (live ? 0.06 : 0.12) * Math.sin(T * 11); py += (live ? 0.12 : 0.07) * Math.cos(T * 11); }
           else if (name === 'half') px += a.k * 0.07 * Math.sin(T * 9);
           else if (name === 'keyL' || name === 'keyR') py += 0.2 * Math.max(0, Math.sin(T * 12.4 + (name === 'keyL' ? 0 : Math.PI)));
           else if (name === 'rub') { px += a.k * 0.06 * Math.sin(T * 12); py += 0.04 * Math.cos(T * 12); }
@@ -780,21 +797,22 @@
         if (!want && a.f < 0.002) a.f = 0;
         const beat = a.f > 0 ? Math.sin(T * 30) * a.f : 0;
         a.m.position.set((a.c[0] + a.k * 0.16 * beat) * d.t.r, (a.c[1] + 0.14 * beat) * d.t.r, a.c[2] * d.t.r);      // mesh 안의 자리라 원래 반지름
-        a.m.rotation.z = -a.k * (clamp((a.c[1] - a.rest[1]) / 0.5, 0, 1) * (a.lift === undefined ? 0.9 : a.lift) + 0.5 * a.f + 0.6 * beat);
+        a.m.rotation.set(0, 0, 0); a.m.rotation.z = -a.k * (clamp((a.c[1] - a.rest[1]) / 0.5, 0, 1) * (a.lift === undefined ? 0.9 : a.lift) + 0.5 * a.f + 0.6 * beat);
       }
       if (use) use.place(d, o, dt);
+      if (live) live.tail(d, o, dt, T, editing);
     }
 
     const query = new URLSearchParams(location.search), freeze = parseFloat(query.get('at'));
     if (query.get('all') === '1') showAll = true;
 
-    let last = 0;
+    let last = 0, gone = false;      // gone: 방이 보이지 않았다(로비, 타이틀). 다시 보이면 인형들이 인사한다
     function frame(now) {
       try {
         const dt = clamp((now - last) / 1000, 0, 0.05);
         last = now;
         if (blobs) renderer.shadowMap.autoUpdate = true;
-        if (P.roomOver && P.roomOver(dt)) { swipe = null; dark = 3; requestAnimationFrame(frame); return; }   // 0.6.9: 타이틀이 떠 있으면 방은 쉰다
+        if (P.roomOver && P.roomOver(dt)) { swipe = null; dark = 3; gone = true; requestAnimationFrame(frame); return; }   // 0.6.9: 타이틀이 떠 있으면 방은 쉰다
         fit();
         if (RS) cam.step(dt);
         if (blobs) { renderer.shadowMap.autoUpdate = false; if (dark > 0) { dark--; renderer.shadowMap.needsUpdate = true; } }
@@ -804,7 +822,9 @@
           else if (duo) stepDuo(dt);
           else if ((duoWait -= dt) <= 0) startDuo();
           if (use && !editing) use.step(dt, T);
+          if (live && !editing) { if (gone) live.hello(); live.step(dt); } gone = false;
           for (const d of dolls) animate(d, dt);
+          if (live) live.flush();
         }
         if (blobs) shade();
         if (capT > 0 && (capT -= dt) <= 0) { capEl.textContent = idleText; capPri = 0; }
@@ -825,7 +845,7 @@
     if (P.roomReady) P.roomReady({ THREE, renderer, scene, camera, G: G2, canvas, dolls: () => dolls, cam, build, shade() { dark = 2; }, refit() { lastW = 0; wide(); fit(); dark = 2; },      // refit: 방을 옮겨 방의 크기(P.roomSize)가 바뀐 뒤
       edit: {
         pick,
-        start() { if (use) use.clear(); duo = null; showAll = false; editing = true; held = null; for (const d of dolls) { d.x = d.hx; d.z = d.hz; d.touchQ = false; go(d, 'wait'); d.next = rnd(1, 3); } },
+        start() { if (use) use.clear(); if (live) live.clear(); duo = null; showAll = false; editing = true; held = null; for (const d of dolls) { d.x = d.hx; d.z = d.hz; d.touchQ = false; go(d, 'wait'); d.next = rnd(1, 3); } },
         stop() { editing = false; held = null; build(true); },
         redo() { held = null; build(); for (const d of dolls) go(d, 'wait'); },      // 방을 바꾸거나 되돌린 뒤 다시 놓는다(꾸미기는 계속)
         hold(d) { held = d; },

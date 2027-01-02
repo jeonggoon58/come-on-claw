@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Nghệ nhân gắp",
   "제법 하는 집게": "Tay gắp khá đó",
   "새내기 집게": "Tay gắp mới",
-  "불러오는 중": "Đang tải",
   "처음 화면": "Màn hình đầu",
   "문의": "Hỗ trợ",
   "계정에 저장됩니다": "Đã lưu vào tài khoản",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Phòng tôi",
   "로비": "Sảnh",
   "사진": "Ảnh",
-  "플레이": "Chơi",
   "도감": "Sưu tập",
   "스테이지": "Chặng",
   "소원별 완성!": "Đủ Sao Ước rồi!",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Mũ vua",
   "황금 집게": "Vàng ròng",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Mỗi máy là một <b>chặng</b>. Vuốt ngang để xem máy kế.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Bấm đây để vào ngay <b>màn tiếp theo</b>. Tốn một xu.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "Xem <b>xu</b> ở đây nè. Cứ 10 phút hồi một xu, tối đa 20 xu.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "Ở <b>cửa hàng</b>, dùng vàng mua vật phẩm và nội thất.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "Thú bạn đã gắp đều nằm trong <b>Sưu tập</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Gương công chúa",
   "자랑하기": "Khoe ngay",
   "버전 {v}": "Phiên bản {v}",
-  "인터넷 연결을 확인하세요": "Hãy kiểm tra kết nối mạng"
+  "인터넷 연결을 확인하세요": "Hãy kiểm tra kết nối mạng",
+  "게임시작": "Chơi",
+  "{r} 라운드 시작": "Bắt đầu {r}",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Bấm đây để xem <b>màn tiếp theo</b>. Bắt đầu thì tốn một xu.",
+  "로딩중": "Đang tải"
 };
 window.PC.NICKS = ["Gấu Mơ Màng", "Mèo Lười", "Thỏ Bông", "Cún Vui Vẻ", "Gà Tí Hon", "Vịt Lon Ton", "Sóc Lí Lắc", "Heo Má Hồng", "Cáo Lém Lỉnh", "Voi Tí Nị", "Cá Bơi Bơi", "Ong Chăm Chỉ", "Bé Kẹo Dẻo", "Mây Lơ Lửng", "Sao Lấp Lánh", "Trăng Khuyết", "Dâu Ngọt Lịm", "Bơ Béo Ú", "Trùm Gắp", "Cánh Cụt Nhí", "Ếch Nhảy Múa", "Gấu Trúc Lăn", "Nấm Tí Xíu", "Mochi Tròn"];

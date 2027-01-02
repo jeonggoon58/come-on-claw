@@ -69,7 +69,7 @@
     const typeOf = (id) => P.TYPES.find((t) => t.id === id), nameOf = (o) => o.odd ? P.ODD[o.t].name : typeOf(o.t).name;
     const KEY = 'pocketCrane.lobby'; let was = done; try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0) was = Math.min(v, done); localStorage.setItem(KEY, String(done)); } catch (e) { /* 움직임이 없을 뿐이다 */ }
     let veil = !all && !H.admin && Math.floor(done / PER) > Math.floor(was / PER) ? cur : -1, grow = veil < 0 && done > was ? cur : -1;
-    const info = (n) => { if (n === 99) { const c = SEC.cleared(); return { c, open: SEC.open(), full: c >= SEC.N, idx: 0 }; } const c = clamp(done - (n - 1) * PER, 0, PER), full = c >= PER; return { c, open: SK.open(n, done), full, idx: n - 1 === cur ? i0 : full ? n * PER - 1 : (n - 1) * PER + c }; };
+    const info = (n) => { if (n === 99) { const c = SEC.cleared(); return { c, open: SEC.open(), full: c >= SEC.N, idx: Math.min(c, SEC.N - 1) }; } const c = clamp(done - (n - 1) * PER, 0, PER), full = c >= PER; return { c, open: SK.open(n, done), full, idx: n - 1 === cur ? i0 : full ? n * PER - 1 : (n - 1) * PER + c }; };
 
     host.innerHTML = DEFS + '<div class="lb-top"></div><div class="lb-awnB sk-awn"></div>' +
       '<div class="lb-hud"><button id="prof" class="sk-cream"></button><span id="gold" class="lb-chip"></span><button id="coin" class="lb-chip"></button><button id="btnGear" class="sk-round" aria-label="' + T('설정') + '">' + SK.ic('gear') + '</button></div>' +
@@ -150,18 +150,16 @@
       const f = clamp(Math.round(pos), 0, mcs.length - 1);
       if (f !== front) { front = f; mcs.forEach((x, i) => x.el.classList.toggle('lb-on', i === f)); [...bar.children].forEach((e, i) => e.classList.toggle('lb-at', i === f)); button(mcs[f]); }
     }
-    const ask = (x) => x.n === 99 || (x.a.full && !(H.admin && x.i === cur));      // 플레이 대신 라운드 목록을 연다. 관리자는 마지막에 본 라운드로 바로 간다
     function button(x) {
-      const a = x.a; goBtn.className = 'sk-btn' + (a.open ? x.i === cur && !ask(x) ? ' lb-call' : '' : ' lb-shut'); goBtn.setAttribute('aria-disabled', String(!a.open));
+      const a = x.a; goBtn.className = 'sk-btn' + (a.open ? x.i === cur && !a.full ? ' lb-call' : '' : ' lb-shut'); goBtn.setAttribute('aria-disabled', String(!a.open));
       goBtn.innerHTML = !a.open ? SK.ic('lock') + '<span class="fit1">' + (x.n === 99 ? T('스테이지 1~5 인형 {n}/{all}', { n: SEC.met(), all: SEC.total }) : T('{r} 클리어 시 해금', { r: x.n - 1 + '-' + PER })) + '</span>'
-        : ask(x) ? '<span class="fit1">' + T('라운드 선택') + '</span>' : SK.ic('play') + '<span>' + T('플레이') + '</span><span class="lb-rn">' + (H.admin ? T('관리자') + ' ' : '') + P.roundName(a.idx) + '</span>';
+        : SK.ic('play') + '<span class="fit1">' + T('게임시작') + '</span>';
     }
-    const list = (x) => { if (x.n === 99) H.secret(); else H.map(x.n); };
+    const list = (x) => H.map(x.n);
     const no = (x) => { H.pop(0.6); x.el.classList.remove('lb-no2'); void x.el.offsetWidth; x.el.classList.add('lb-no2'); };
     goBtn.addEventListener('click', () => {
       const x = mcs[front]; if (!x.a.open) { no(x); return; }
-      if (ask(x)) { list(x); return; }
-      x.el.classList.add('lb-dip'); H.go(x.a.idx);      // 막이 내려오는 동안 집게가 내려간다
+      H.start(x.n, x.a.idx);      // 이번에 할 라운드의 시작 카드
     });
     const near = () => { const f = Math.round(to); clearTimeout(fillT); fill(mcs[f], true); fillT = setTimeout(() => { fill(mcs[f + 1]); fillT = setTimeout(() => fill(mcs[f - 1]), 250); }, 350); };
     let last = 0;

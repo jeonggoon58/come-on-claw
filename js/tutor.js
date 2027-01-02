@@ -187,14 +187,13 @@
     tourDue() { const r = read(); return !!r && (r.l === 2 || (!!r.n && !!r.s && !r.l && cleared() <= 5)); },
     toured() { write({ l: 1 }); },
   };
-  if (!stagePage || typeof P.initUI !== 'function') return;
-
-  const css = document.createElement('style');
+  const css = document.createElement('style');      // 새 것 알림: 로비와 스테이지의 시작 카드
   css.textContent =
     '.tu-new{display:flex;align-items:center;justify-content:center;gap:calc(8*var(--p));margin-top:var(--g2);padding:calc(5*var(--p)) calc(12*var(--p));border-radius:calc(16*var(--p));background:#ffe9b8;color:#6a3a00}' +
     '.tu-new i{display:flex;flex:none;align-items:center}.tu-new i>svg,.tu-new i .itm,.tu-new i .tkt{width:calc(34*var(--p));height:calc(34*var(--p))}.tu-new i .rd-tint,.tu-new i .rd-tint .pic{width:calc(32*var(--p));height:calc(32*var(--p));margin:0}' +
     '.tu-new p{margin:0;min-width:0;font:400 var(--f4)/1.25 var(--jua);text-wrap:balance}';
   document.head.appendChild(css);
+  if (!stagePage || typeof P.initUI !== 'function') return;
 
   let shot = null;
   function hook(G) {
@@ -496,10 +495,10 @@
       if (gone) return;
       gone = true;
       if (P.bgm) P.bgm.fade();
-      const cover = P.cover || { go: (to, f) => f() };
-      if (toRound) cover.go({ round: 0 }, () => P.hop(link('design.html', 'round=1')));
-      else if (toTitle) cover.go('', () => P.hop('index.html'));
-      else cover.go('lobby', () => P.backTo(link('index.html', 'at=lobby'), 'index.html?at=lobby'));
+      const cover = P.cover || { go: (f) => f() };
+      if (toRound) cover.go(() => P.hop(link('design.html', 'round=1')));
+      else if (toTitle) cover.go(() => P.hop('index.html'));
+      else cover.go(() => P.backTo(link('index.html', 'at=lobby'), 'index.html?at=lobby'));
     }
     const skipNow = () => { if (first && !(read() || {}).s) write({ s: 'skip', n: 1 }); leave(first); };
     const stepBack = () => { leave(false, first && !(read() || {}).s); return 'go'; };

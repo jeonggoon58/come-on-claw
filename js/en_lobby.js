@@ -1,6 +1,6 @@
 'use strict';
 Object.assign(window.PC.EN = window.PC.EN || {}, {
-  '불러오는 중': 'Loading',
+  '로딩중': 'Loading',
   '처음 화면': 'Title Screen', '문의': 'Help', '계정에 저장됩니다': 'Saved to your account', '이 기기에만 저장됩니다': 'Saved on this device only', '저장 기록 확인 중': 'Checking your save',
   '{name} 레벨 {lv}': '{name}, level {lv}',
   '코인 {n}개': '{n} {n|coin|coins}',
@@ -8,7 +8,7 @@ Object.assign(window.PC.EN = window.PC.EN || {}, {
   '깜빡이는 탭에서 이동': 'Use the blinking tab',
   '꾸미기': 'Decorate',
   '뒤로, 처음 화면으로': 'Back to title', '뒤로, 로비로': 'Back to lobby', '내 방': 'My Room', '로비': 'Lobby', '사진': 'Photo',
-  '플레이': 'Play',
+  '게임시작': 'Play',
   '도감': 'Collection',
   '스테이지': 'Stages',
 

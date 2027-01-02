@@ -6,6 +6,7 @@
 
   const SKEY = 'pocketCrane.sound', RANK = { tok: 0, tap: 1, back: 2, open: 3, no: 4, start: 5, win: 6 };
   let mute = false, ac = null, due = null, popAt = -1e9, touch = -1e9, late = null;
+  const dev = () => window.SOFT ? SOFT.audio('fx') : new (window.AudioContext || window.webkitAudioContext)();      // 스테이지와 같은 소리 장치(soft_page.js)
   try { mute = localStorage.getItem(SKEY) === '0'; } catch (e) { /* 무시 */ }
   function setMute(v) { if (P.bgm) P.bgm.pin(); mute = v; try { localStorage.setItem(SKEY, v ? '0' : '1'); } catch (e) { /* 이번 실행 동안만 */ } if (!v) pop(1); }
   const musOff = () => !P.bgm || P.bgm.off(), hush = () => mute && musOff();      // 타이틀의 스피커는 음악과 효과음을 한꺼번에 켜고 끈다. 설정 창에서는 따로
@@ -13,7 +14,7 @@
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => {
     const l = late; touch = performance.now(); late = null;
     if (mute) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) { return; }
+    try { ac = ac || dev(); if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) { return; }
     if (l && touch - l.t < 400) pop(l.k);
   }, true);
   function pop(k) {
@@ -21,7 +22,7 @@
     if ((!ac || ac.state !== 'running') && performance.now() - touch > 400) { late = { k, t: performance.now() }; return; }
     const n = typeof k === 'string' ? k : k === 2 ? 'start' : k <= 0.6 ? 'no' : k < 1 ? 'back' : 'tap', rate = n === 'tap' && k > 1 ? 1 + (k - 1) * 0.4 : 1;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac = ac || dev();
       if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }      // 아이폰은 전화나 화면 잠금 뒤에 'interrupted' 가 된다
       popAt = performance.now();
       if (due) { if (RANK[n] >= RANK[due.n]) { due.n = n; due.rate = rate; } return; }
@@ -107,10 +108,10 @@
   let busy = false;
   document.addEventListener('click', (e) => { if (busy) { e.preventDefault(); e.stopPropagation(); } }, true);      // 막이 지나가는 동안의 두 번째 누름은 다음 화면에 닿지 않는다
   const cover = P.cover;
-  function wipe(mid, to, leave) {
+  function wipe(mid, leave) {
     if (busy) return;
     busy = true;
-    if (leave) cover.go(to, mid); else cover.swap(to, () => { cover.after(() => { busy = false; }); mid(); settle(3000); });
+    if (leave) cover.go(mid); else cover.swap(() => { cover.after(() => { busy = false; }); mid(); settle(3000); });
   }
   let seen = 0;      // 타이틀의 3D 를 그린 횟수
   const drawn = () => mode === 'title' ? seen > 7 : !!ready && (mode === 'room' || LB.full());
@@ -120,7 +121,7 @@
     if (held || busy || cover.on()) return;
     if (P.cloud && (P.cloud.state === 'wait' || P.cloud.state === 'back')) {      // 계정의 기록을 읽는 중이면 로딩 화면에서 기다린다
       held = true; pop(1.2);
-      cover.swap('', () => Promise.race([P.cloud.ready, new Promise((r) => setTimeout(r, 8000))]).then(() => { held = false; if (P.cloud.state !== 'back') begin(); }));
+      cover.swap(() => Promise.race([P.cloud.ready, new Promise((r) => setTimeout(r, 8000))]).then(() => { held = false; if (P.cloud.state !== 'back') begin(); }));
       return;
     }
     begin();
@@ -143,13 +144,12 @@
   const face = (k) => { const o = P.look(k); return icon({ t: o.id, st: o.st, odd: o.odd }); };
   const cleared = () => { let n = 0; try { n = parseInt(localStorage.getItem('pocketCrane.round'), 10) || 0; } catch (e) { /* 처음부터 */ } return Math.max(0, Math.min(n, LIST.length)); };
   const AD = P.admin || { on: false, at: -1, can: false }, AP = P.adopt;
-  const go = (q) => {
+  const go = (q, now) => {      // now = 시작 카드에서 왔다: 스테이지가 열리면 바로 시작한다
     if (P.tutor) q = P.tutor.route(q);      // 처음 온 사람의 1-1 앞에는 연습 판(tutor.js)
-    const r = /round=(\d+)/.exec(q); try { sessionStorage.setItem('pocketCrane.lbAt', /secret=/.test(q) ? 99 : r ? Math.ceil(r[1] / P.PER) : 0); } catch (e) { /* 지금 기계 앞으로 돌아온다 */ }
-    pop('start'); if (P.bgm) P.bgm.fade(); const n = (k) => { const m = new RegExp(k + '=(\\d+)').exec(q); return m ? m[1] - 1 : -1; };
-    wipe(() => { if (titleEl.hidden || !/tutor=1/.test(q)) P.leaving(); location.href = 'design.html?release=1' + q; }, /tutor=1/.test(q) ? 'tutor' : n('secret') >= 0 ? { secret: n('secret') } : { round: n('round') }, true); };      // 타이틀에서 연습 판으로 간 사람의 뒤로가기는 타이틀
-  P.goRound = (i) => go('&round=' + (i + 1));      // 도감의 '만날 수 있는 곳'(dex_moon.js)
-  P.goSecret = (i) => go('&secret=' + (i + 1));
+    const r = /round=(\d+)/.exec(q); try { sessionStorage.setItem('pocketCrane.go', now && !/tutor=1/.test(q) ? q.slice(1) : ''); sessionStorage.setItem('pocketCrane.lbAt', /secret=/.test(q) ? 99 : r ? Math.ceil(r[1] / P.PER) : 0); } catch (e) { /* 지금 기계 앞으로 돌아온다 */ }
+    pop('start'); if (P.bgm) P.bgm.fade();
+    wipe(() => P.leave('design.html?release=1' + q), true); };
+  P.goRound = (i) => openRound(i, LIST[i].st);      // 도감의 '만날 수 있는 곳'(dex_moon.js). 시작 카드를 연다
   const myFace = () => { const own = TYPES.find((t) => P.have(t) > 0); return ME.face && TYPES.some((t) => t.id === P.look(ME.face).id) ? ME.face : own ? own.id : 'chick'; };
   function drawMe() {
     const p = $('prof'), g = $('gold'); if (!p || (P.event && P.event.spinning)) return;      // 룰렛이 도는 동안에는 받은 것을 미리 보이지 않는다
@@ -174,15 +174,17 @@
   function drawNest() { const b = $('nest'), n = P.nest ? P.nest.n() : 0, k = $('rmNest'); if (b) { b.hidden = n < 5; if (n >= 5) { b.innerHTML = ST.coin + '<b>+' + n + '</b>'; b.classList.toggle('full', P.nest.full()); b.setAttribute('aria-label', T('인형 저금통, 골드 {n} 받기', { n })); } } if (k) { k.hidden = n < 5; k.innerHTML = ST.coin + '<b>+' + n + '</b>'; } }      // 로비의 내 방 단추에도 모인 골드가 보인다
   setInterval(drawNest, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'lobby' && !busy && ready) { drawMe(); drawNest(); welcome(); } });
-  function openCoin(still) {
+  let coinBack = null;
+  function openCoin(still, back) {      // back = 시작 카드에서 코인이 모자라 왔다
+    coinBack = still === true ? coinBack : back || null;
     openBox('<h2>' + T('코인') + '</h2>' + CO.row('id="coinWait"') + '<div class="u-list">' + (P.bell.can ? P.bell.row('data-a="bell"', true) : '') + (P.pay && P.pay.need() ? P.pay.offer('coin', 'data-a="adcoin"') : '') + (P.daily ? P.daily.swapRow('data-a="swap"') : '') +
-      (P.tower ? SK.row({ btn: 1, attr: 'data-a="tower"', pic: SK.ic('tower'), dot: '#3fb79f', t: T('인형 탑 쌓기'), s: P.tower.sub(), end: '<span style="display:flex;align-items:center;gap:6px">' + (P.tower.coin() ? T('코인 +1') : '') + SK.CHEV + '</span>' }) : '') + (P.pay && P.pay.has('coin') ? SK.row({ btn: 1, attr: 'data-a="packs"', pic: SK.ic('shop'), dot: '#8a62d8', t: T('충전'), end: SK.CHEV }) : '') + '</div>', still === true ? 'still' : '');
+      (P.tower ? SK.row({ btn: 1, attr: 'data-a="tower"', pic: SK.ic('tower'), dot: '#3fb79f', t: T('인형 탑 쌓기'), s: P.tower.sub(), end: '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">' + (P.tower.coin() ? T('코인 +1') : '') + '<span class="u-go">' + ST.money(P.tower.PRICE) + '</span></span>' }) : '') + (P.pay && P.pay.has('coin') ? SK.row({ btn: 1, attr: 'data-a="packs"', pic: SK.ic('shop'), dot: '#8a62d8', t: T('충전'), end: SK.CHEV }) : '') + '</div>', still === true ? 'still' : '', coinBack);
     drawCoin();
   }
   function drawLobby() {
     if (P.load) P.load();      // 도감 수와 비밀 기계는 뽑은 인형을 읽어야 안다(방은 더 늦게 읽는다)
     const done = cleared();
-    LB = P.makeLobby({ host: lobby, hall: $('hall'), app: $('app'), done, at: AD.at >= 0 ? AD.at : Math.min(done, LIST.length - 1), admin: AD.on, ready: () => !!G, pic: (t, odd, now) => pic(t, 1, odd, now), pop, go: (i) => go('&round=' + (i + 1)), map: (n) => openMap(n), secret: () => openSecret() });
+    LB = P.makeLobby({ host: lobby, hall: $('hall'), app: $('app'), done, at: AD.at >= 0 ? AD.at : Math.min(done, LIST.length - 1), admin: AD.on, ready: () => !!G, pic: (t, odd, now) => pic(t, 1, odd, now), pop, start: (n, i) => openRound(i, n), map: openMap });
     drawMe(); drawCoin(); drawNest(); drawFar();
     const on = (id, f) => { if ($(id)) $(id).addEventListener('click', f); };
     on('coin', () => openCoin()); on('btnTower', openTower); on('nDex', openAll); on('btnBack', stepBack); on('btnGear', () => openSet()); on('btnRoom', () => toRoom());
@@ -207,10 +209,10 @@
     if (mode === 'room') { if (f) f(); return; }
     if (busy) { setTimeout(() => toRoom(f), 200); return; }
     pop('open'); then = f || null;
-    wipe(() => { show('room'); P.setUrl('?at=room'); drawNest(); if (ready) { ready.refit(); cover.after(inRoom); } }, 'room');
+    wipe(() => { show('room'); P.setUrl('?at=room'); drawNest(); if (ready) { ready.refit(); cover.after(inRoom); } });
   }
   function inRoom() { const f = then; then = null; if (f && mode === 'room' && ready) f(); }
-  function toLobby() { pop(0.8); wipe(() => { show('lobby'); P.setUrl('?at=lobby'); drawMe(); drawNest(); cover.after(hail); }, 'lobby'); }
+  function toLobby() { pop(0.8); wipe(() => { show('lobby'); P.setUrl('?at=lobby'); drawMe(); drawNest(); cover.after(hail); }); }
   let soon = (/[?&]play=(tower|quests)/.exec(location.search) || [])[1];      // 스테이지에서 코인이 떨어져서 왔다(round_moon.js)
   function drawFar() {      // 로비의 '인형 탑' 단추 위에 달까지 남은 거리
     const b = $('btnTower'); if (!b || !P.tower) return;
@@ -259,20 +261,21 @@
     const ask = popEl.querySelector('.box.ask');
     if ((e.target === popEl && !ask) || e.target.closest('[data-x]')) { pop(0.8); shut(); return; }
     if (e.target.closest('[data-back]')) { stepBack(); return; }
-    const at = e.target.closest('[data-r],[data-a],[data-s],[data-n],[data-f],[data-t],[data-mt],[data-l],[data-hand],[data-set],[data-sr],[data-qt]'); if (!at) return;
+    const at = e.target.closest('[data-r],[data-a],[data-n],[data-f],[data-t],[data-mt],[data-l],[data-hand],[data-set],[data-sr],[data-qt],[data-qc]'); if (!at) return;
     const D = at.dataset;
-    if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload(), '', true); }
+    if (D.a === 'admin') { AD.set(!AD.on); pop(1.2); keepSet(); wipe(() => location.reload(), true); }
     else if (D.a === 'newroom') { const i = +D.i; after = null; shut(); toRoom(() => { if (P.roomTurn) P.roomTurn(i); }); }
     else if (D.a === 'meet') { after = null; shut(); toRoom(hello); }
     else if (D.a === 'lang') { pop(1.1); openLang(); }
     else if (D.l) setLang(D.l);
     else if (D.qt) { P.quest.tab(at); pop(1.1); }
-    else if (D.r) go('&round=' + (+D.r + 1));
-    else if (D.sr) P.goSecret(+D.sr);
+    else if (D.qc) P.quest.collect(at, () => { pop(2); drawMe(); });
+    else if (D.r) openRound(+D.r, LIST[D.r].st, () => openMap(LIST[D.r].st));
+    else if (D.sr) openRound(+D.sr, 99, () => openMap(99));
+    else if (D.a === 'play') playRound();
+    else if (D.a === 'secret') { pop(1.1); openMap(99); }
     else if (D.a === 'tower') { shut(); openTower(); }
     else if (D.a === 'season') openStore('shop', 'furni', () => shut(), 'season');
-    else if (D.a === 'secret') { pop(1.1); openSecret(); }
-    else if (D.s) { pop(1.1); openMap(+D.s); }
     else if (D.n) { const q = $('nick'); q.value = D.n; pop(1.3); }
     else if (D.f) {      // 고른 인형이 바로 무대에 올라온다
       ME.setFace(D.f); pop(1.3); popEl.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === at));
@@ -297,9 +300,8 @@
     else if (D.a === 'tutor') go('&tutor=1&stage=1');
     else if (D.a === 'move') openMove(openSet);
     else if (D.a === 'privacy' || D.a === 'support') legal(D.a);
-    else if (D.a === 'map') openMap();
     else if (D.a === 'story') { tale = { n: +D.st, p: 0 }; pop(1.1); openTale(); }
-    else if (D.act === 'tale' || D.a === 'tale') { if (++tale.p < P.stageOf(tale.n).story.length) openTale(); else mapOf(tale.n); pop(1.1); }
+    else if (D.act === 'tale' || D.a === 'tale') { if (++tale.p < P.stageOf(tale.n).story.length) openTale(); else openMap(tale.n); pop(1.1); }
     else if (D.a === 'name') openName();
     else if (D.a === 'dice') { $('nick').value = nick(); pop(1.3); }
     else if (D.a === 'nameok') saveName();
@@ -319,44 +321,46 @@
     openBox('<h2>' + (P.lang === 'ko' ? '언어 설정' : T('언어')) + '</h2><div class="u-list lg-l" role="radiogroup">' + Object.keys(P.LANGS).map((k) => SK.row({ btn: 1, cls: k === P.lang ? 'on' : '', attr: 'role="radio" aria-checked="' + (k === P.lang) + '" lang="' + k + '" data-l="' + k + '"', t: P.LANGS[k], end: k === P.lang ? SK.DONE : '' })).join('') + '</div>', 'lg', () => openSet());
     const L = popEl.querySelector('.lg-l'), on = L.querySelector('.on'); L.scrollTop = on.offsetTop - L.offsetTop - (L.clientHeight - on.offsetHeight) / 2;
   }
-  function openMove(back) { P.move.open({ box: openBox, pop, back, leave: () => wipe(() => { P.setUrl('?at=lobby'); location.reload(); }, 'lobby', true) }); }
-  function legal(n) { pop(1.1); keepSet(); if (P.bgm) P.bgm.fade(); wipe(() => { location.href = 'legal/' + n + '.html?in=1&lang=' + P.lang; }, '', true); }
+  function openMove(back) { P.move.open({ box: openBox, pop, back, leave: () => wipe(() => { P.setUrl('?at=lobby'); location.reload(); }, true) }); }
+  function legal(n) { pop(1.1); keepSet(); if (P.bgm) P.bgm.fade(); wipe(() => { location.href = 'legal/' + n + '.html?in=1&lang=' + P.lang; }, true); }
   const keepSet = () => { try { sessionStorage.setItem('pocketCrane.set', '1'); } catch (e) { /* 창이 안 열릴 뿐이다 */ } };
-  function setLang(l) { if (l === P.lang || !P.setLang(l)) return; pop(1.3); keepSet(); wipe(() => location.reload(), '', true); }
+  function setLang(l) { if (l === P.lang || !P.setLang(l)) return; pop(1.3); keepSet(); wipe(() => location.reload(), true); if (window.LOADING) LOADING.say(l); }
 
   let tale = null;
   function openTale() {
     const h = SK.tale('story', tale.n, tale.p, icon).replace(/data-act="tale"/g, 'data-a="tale"');      // 로비에서 다시 볼 때는 마지막 쪽의 단추가 '닫기' 다
-    openBox(tale.p < P.stageOf(tale.n).story.length - 1 ? h : h.replace(/(<span class="fit1">)[^<]*(<\/span><\/button><\/div><\/div>)$/, (m, a, b) => a + T('닫기') + b), 'ask', () => mapOf(tale.n));
+    openBox(tale.p < P.stageOf(tale.n).story.length - 1 ? h : h.replace(/(<span class="fit1">)[^<]*(<\/span><\/button><\/div><\/div>)$/, (m, a, b) => a + T('닫기') + b), 'ask', () => openMap(tale.n));
   }
-  const mapOf = (n) => n === 99 ? openSecret() : openMap(n);
+  const storyBtn = (n) => btns(SK.btn(T('스토리'), 'data-a="story" data-st="' + n + '"', { q: 1 }));
   function openMap(n) {
-    const done = cleared(), PER = P.PER, got = Math.floor(done / PER);
-    if (!n) {
-      openBox('<h2>' + T('스테이지') + '</h2><p class="u-note mp-w">' + P.starPieces(got) + '<span>' + (got >= P.STAGES.length ? T('무지개 완성!') : got === 5 ? T('소원별 완성!') : P.pieceText(got)) + '</span></p><div class="u-list mp">' + P.STAGES.map((s, k) => {
-        const on = SK.open(k + 1, done), c = Math.max(0, Math.min(PER, done - k * PER));
-        return '<button data-s="' + (k + 1) + '"' + (on ? '' : ' disabled') + ' class="' + (c >= PER ? 'full' : on ? 'now' : 'lock') + '" style="--h:' + s.hue + ';background-image:url(' + P.stageArt(k + 1, 320, 110, k ? 250 : 210) + ')"><b class="fit1">' + s.name + '</b><span class="fit1">' + (on ? T('스테이지 {n} · {c}/{per}', { n: k + 1, c, per: PER }) : SK.ic('lock') + T('{r} 클리어 시 해금', { r: k + '-' + PER })) + '</span><i><u style="width:' + c / PER * 100 + '%"></u></i>' + (c >= PER ? '<em>' + SK.checkSvg() + '</em>' : '') + '</button>';
-      }).join('') + (SEC ? '<button data-a="secret"' + (SEC.open() ? '' : ' disabled') + ' class="sc ' + (SEC.cleared() >= SEC.N ? 'full' : SEC.open() ? 'now' : 'lock') + '" style="--h:' + P.SECRET.hue + ';background-image:url(' + P.stageArt(99, 320, 110, 260) + ')"><b class="fit1">' + T('비밀 기계') + '</b><span class="fit1">' + (SEC.open() ? T('바느질 방 · {n}/{all}', { n: SEC.cleared(), all: SEC.N }) : SK.ic('lock') + T('스테이지 1~5 인형 {n}/{all}', { n: SEC.met(), all: SEC.total })) + '</span><i><u style="width:' + (SEC.open() ? SEC.cleared() / SEC.N : SEC.met() / SEC.total) * 100 + '%"></u></i>' + (SEC.cleared() >= SEC.N ? '<em>' + SK.checkSvg() + '</em>' : '') + '</button>' : '') + '</div>', 'map');
-      const now = popEl.querySelector('.now:not(.sc)') || popEl.querySelector('.now'), m = popEl.querySelector('.mp'); if (now) m.scrollTop = Math.max(now.offsetTop - m.offsetTop - 100, 0);
-      return;
-    }
-    const s = P.STAGES[n - 1];
-    openBox('<h2>' + s.name + '</h2>' + SK.tabs(n, done, (k) => 'data-s="' + k + '"') + SK.grid(LIST, done, icon, (i) => 'data-r="' + i + '"', n) +
-      '<div class="u-btns">' + SK.btn(T('스토리'), 'data-a="story" data-st="' + n + '"', { q: 1 }) + '</div>', 'map', () => openMap());
+    if (n === 99) { openBox('<h2>' + P.SECRET.name + '</h2><p class="u-note fit1">' + T('올 클리어 보상: 은하 유니콘') + '</p>' + SK.few(SEC.ROUNDS, SEC.cleared(), (i) => 'data-sr="' + i + '"') + storyBtn(99), 'map'); return; }
+    openBox(SK.plate(n, cleared()) + SK.grid(LIST, cleared(), (i) => 'data-r="' + i + '"', n) + storyBtn(n), 'map');
     const now = popEl.querySelector('.rg-c.now'), g = popEl.querySelector('.rg');
-    if (now) g.scrollTop = Math.max(now.offsetTop - g.offsetTop - 120, 0);
+    if (now) g.scrollTop = Math.max(now.parentNode.offsetTop - g.offsetTop - 120, 0);
   }
-
-  function openSecret() {
-    openBox('<h2>' + P.SECRET.name + '</h2><p class="u-note fit1">' + T('올 클리어 보상: 은하 유니콘') + '</p>' + SK.few(SEC.ROUNDS, SEC.cleared(), icon, (i) => 'data-sr="' + i + '"') +
-      '<div class="u-btns">' + SK.btn(T('스토리'), 'data-a="story" data-st="99"', { q: 1 }) + '</div>', 'map', () => openMap());
+  let card = null;      // { i 라운드, n 스테이지(99 비밀 기계), back }
+  function openRound(i, n, back) {
+    card = { i, n, back };
+    const S = n === 99, o = (S ? SEC.ROUNDS : LIST)[i], nm = S ? SEC.name(i) : P.roundName(i), fresh = i >= (S ? SEC.cleared() : cleared()), ch = S ? null : P.CHAPTERS[o.ch], tip = S ? o.tip : ch.tip || (i % P.PER < 5 && (P.STAGES[n - 1].rule || {}).tip || ''), w = ME.worth(S ? 1000 + i : i, !S && fresh), z = w.prize;
+    const got = [[ST.coin, w.gold + (z ? z.gold : 0)], [CO.icon, z ? z.coin : 0]].concat(z && z.big ? [[P.quest.TICKET, 1]].concat(z.items.map((k) => [ST.icon(k), 1])) : []).filter((x) => x[1]).map((x) => '<span>' + x[0] + '+' + x[1] + '</span>').join('');
+    const nt = S || !P.tutor || i > cleared() ? '' : P.tutor.note(i, LIST, icon(o), tip);      // 처음 나오는 것은 그림과 한 줄로(tutor.js). 여기서 시작하면 스테이지의 카드를 안 거친다
+    openBox('<h2>' + (S ? P.SECRET.name : P.STAGES[n - 1].name) + '</h2><div class="u-list"><div class="rc-top" style="background-image:url(' + P.stageArt(n, 320, 170, 190) + ')"><b>' + nm + '</b>' + (o.boss ? '<em>' + SK.GIFT + T('도전 라운드') + '</em>' : '') + '<span class="rc-d">' + Array.from({ length: o.count || 1 }, () => '<i>' + icon(o) + '</i>').join('') + '</span>' + (fresh ? '' : '<u>' + SK.checkSvg() + '</u>') + '</div>' +
+      '<div class="u-big fit1">' + T('{name} 뽑기', { name: o.count > 1 ? T('{name} {n}개', { name: nameOf(o), n: o.count }) : nameOf(o) }) + '</div><div class="u-stars" role="img" aria-label="' + T('별 {all}개 중 {n}개 남음', { all: o.tries, n: o.tries }) + '"><span class="rd-stars">' + '<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>'.repeat(o.tries) + '</span></div>' +
+      (nt && nt !== ' ' ? nt : '') + SK.row({ pic: SK.ic('flag'), dot: S ? P.SECRET.hue : P.STAGES[n - 1].hue, t: S ? o.name : ch.name, s: tip ? tip.replace(/<br>/g, ' ') : '', cls: 'rc-r' }) + '<div class="rc-got">' + got + '</div></div>' +
+      btns(SK.btn(T('{r} 라운드 시작', { r: nm }), 'data-a="play"', { ic: 'play', cost: AD.on ? '' : '<span class="u-cost" aria-label="' + T('코인 1개') + '">' + CO.icon + '1</span>' })), 'rc', back);
+  }
+  function playRound() {
+    const c = card;
+    if (!AD.on && CO.n() <= 0) { pop('no'); openCoin(false, () => openRound(c.i, c.n, c.back)); return; }
+    if (c.n !== 99 && LB && LB.front && LB.front.n === c.n) LB.front.el.classList.add('lb-dip');      // 막이 내려오는 동안 집게가 내려간다
+    popEl.hidden = true; popEl.innerHTML = ''; go((c.n === 99 ? '&secret=' : '&round=') + (c.i + 1), true);
   }
 
   function openEvent() {
     P.event.open({ el: popEl, pop, shut, box: (h, cls, back) => openBox(h, cls, back), redraw: () => { drawMe(); drawCoin(); },
       quest: openQuest });
   }
-  function openQuest(tab, back) { openBox('<h2>' + T('퀘스트') + '</h2>' + P.quest.html(tab), 'qst', back); P.quest.seen(); drawMe(); }
+  function openQuest(tab, back) { openBox('<h2>' + T('퀘스트') + '</h2>' + P.quest.html(tab), 'qst', back); drawMe(); }
   function openStore(kind, tab, from, cat) {
     openBox('<h2>' + T(kind === 'shop' ? '상점' : '가방') + '</h2><div></div>', 'store', from);
     ST.reset();
@@ -487,8 +491,8 @@
   }
   dexEl.addEventListener('click', (e) => {
     const s = e.target.closest('[data-step]'), g = e.target.closest('[data-go]');
-    if (e.target.closest('[data-secret]')) { $('dexClose').click(); if (!popEl.hidden) shut(); openSecret(); }
-    else if (g) P.goRound(+g.dataset.go);
+    if (e.target.closest('[data-secret]')) { $('dexClose').click(); if (!popEl.hidden) shut(); openMap(99); }
+    else if (g) { $('dexClose').click(); if (!popEl.hidden) shut(); P.goRound(+g.dataset.go); }
     else if (s) openDex(P.dexNext(di, +s.dataset.step));
     else if (e.target === dexEl || e.target.id === 'dexClose') { dexEl.hidden = true; pop(0.8); if (dexBack) { dexBack = false; openAll(); } else if (owe) setTimeout(welcome, 260); }
   });
@@ -508,7 +512,7 @@
     pop(0.8); toTitle();
     return 'go';
   }
-  function toTitle() { if (P.bgm) P.bgm.fade(); wipe(() => P.hop('index.html'), '', true); }
+  function toTitle() { if (P.bgm) P.bgm.fade(); wipe(() => P.hop('index.html'), true); }
   P.onBack(stepBack);
 
   P.roomInset = () => ({ t: Math.round(62 * ins.p + ins.st), b: Math.round(104 * ins.p + ins.sb) });

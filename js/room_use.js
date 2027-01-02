@@ -24,7 +24,7 @@
     books: { go: [{ do: 'read', at: [-3.8, 7.2], face: 0.35 }, { do: 'read', at: [4.6, 7.4], face: -0.35 }] },
   };
   P.USE = Object.assign(BASE, P.USE);
-  const LAST = { sleep: [26, 44], doze: [16, 28], sit: [12, 20], swing: [16, 26], ride: [18, 30], play: [12, 20], tea: [14, 22], cheer: [12, 20], warm: [12, 20], game: [12, 18], look: [10, 16], dance: [10, 16], splash: [10, 16], read: [16, 26] };
+  const LAST = { live: [60, 60], sleep: [26, 44], doze: [16, 28], sit: [12, 20], swing: [16, 26], ride: [18, 30], play: [12, 20], tea: [14, 22], cheer: [12, 20], warm: [12, 20], game: [12, 18], look: [10, 16], dance: [10, 16], splash: [10, 16], read: [16, 26] };
   const LIE = { sleep: 1 };
   const LIDS = P.LIDS = {}; [
     'chick:ebbc37 bunny:e991b0 cat:a59dc0 bear:915e42 frog:93d867 hamster:eaa95a bee:e4bc31 owl:fff3dc penguin:eae5e6 octopus:eb6758 puppy:c6b3ad fox:ee8945 pig:e68ca1 koala:aaa1b8 unicorn:e9d9e1 sheep:dcb4a0 panda:4a4458',
@@ -47,6 +47,7 @@
     let movers = [], slots = [], wait = 1.2, quiet = true;
 
     const lidGeo = {}; let lidMat = null;
+    const lidCloth = () => lidMat || (lidMat = (P.softSkin || ((m) => m))(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })));
     const SCREEN = { robot: [0.25, 0.41, 0.7, 0.115, 0.15, 0.036] };      // 눈알이 없고 화면에 그린 눈: 화면 색으로 덮고 빛나는 줄을 긋는다
     const eyesOf = (d) => { const E = d.mesh.userData.eyes, s = SCREEN[d.t.id]; if (E && E.length || !s) return E; return (d.mesh.userData.eyes = [-1, 1].map((k) => new THREE.Matrix4().makeScale(s[3] * d.t.r, s[4] * d.t.r, s[5] * d.t.r).setPosition(k * s[0] * d.t.r, s[1] * d.t.r, s[2] * d.t.r))); };
     function lidOf(d, joy) {
@@ -63,12 +64,12 @@
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
       return (lidGeo[k] = g);
     }
-    function shut(d, how) {      // 0 뜬 눈, 1 감은 눈, 2 웃는 눈
-      how = how | 0; if ((d.lidOn | 0) === how) return;
+    function shut(d, how) {      // 0 뜬 눈, 1 감은 눈, 2 웃는 눈. 깜빡이는 동안(d.blink, room_live.js)에는 뜬 눈도 감는다
+      how = how | 0; if (!how && d.blink > 0) how = 1; if ((d.lidOn | 0) === how) return;
       const E = eyesOf(d); if (!E || !E.length) return;
       d.lidOn = how;
-      if (how && !d.lid) { if (!lidMat) lidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }); d.lid = new THREE.Mesh(lidOf(d, how === 2), lidMat); d.mesh.add(d.lid); }
-      if (d.lid) { d.lid.visible = how > 0; if (how) d.lid.geometry = lidOf(d, how === 2); }
+      if (how && !d.lid) { d.lid = new THREE.Mesh(lidOf(d, how === 2), lidCloth()); d.mesh.add(d.lid); }
+      if (d.lid) { d.lid.visible = how > 0; if (how) { const g = lidOf(d, how === 2); d.lid.geometry = R.live ? R.live.wear(d, g) : g; } }
       for (const m of d.mesh.children) if (m.userData.eye) m.visible = !how;
     }
 
@@ -137,25 +138,29 @@
     function drop(u) { if (!u.quilt) return; scene.remove(u.quilt); u.quilt.geometry.dispose(); u.quilt = null; }
 
     const MAX = 26, puffs = {}, ART = {
+      say(g, draw) { const p = () => { g.beginPath(); g.ellipse(64, 54, 50, 40, 0, 0.2, TAU - 0.35); g.moveTo(104, 54); g.ellipse(64, 54, 50, 40, 0, 0, TAU); g.moveTo(30, 78); g.quadraticCurveTo(28, 104, 14, 114); g.quadraticCurveTo(44, 112, 58, 90); g.closePath(); }; g.lineJoin = 'round'; p(); g.lineWidth = 11; g.strokeStyle = '#6a549f'; g.stroke(); g.fillStyle = '#fffaf2'; g.fill(); draw(g); },
+      talk(g) { ART.say(g, () => { g.fillStyle = '#6a549f'; for (const x of [42, 64, 86]) { g.beginPath(); g.arc(x, 54, 7.5, 0, TAU); g.fill(); } }); },
+      heart(g) { ART.say(g, () => { g.fillStyle = '#f0397f'; g.beginPath(); g.moveTo(64, 78); g.bezierCurveTo(30, 54, 40, 28, 64, 42); g.bezierCurveTo(88, 28, 98, 54, 64, 78); g.fill(); }); },
+      bang(g) { ART.say(g, () => { g.strokeStyle = g.fillStyle = '#f0397f'; g.lineCap = 'round'; g.lineWidth = 12; g.beginPath(); g.moveTo(64, 32); g.lineTo(64, 54); g.stroke(); g.beginPath(); g.arc(64, 74, 7, 0, TAU); g.fill(); }); },
       z(g) { g.font = '900 100px "Arial Rounded MT Bold", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 20; g.strokeStyle = '#6a549f'; g.strokeText('z', 64, 58); g.fillStyle = '#fff6ea'; g.fillText('z', 64, 58); },
       note(g) { g.lineJoin = g.lineCap = 'round'; for (const [w, c] of [[24, '#fff6ea'], [11, '#f0397f']]) { g.strokeStyle = g.fillStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(52, 92); g.lineTo(52, 30); g.quadraticCurveTo(72, 40, 86, 58); g.stroke(); g.beginPath(); g.ellipse(41, 94, w > 20 ? 21 : 14, w > 20 ? 17 : 10.5, -0.35, 0, TAU); g.fill(); } },
       cocoa(g) { ART.drop(g, '#a8683f'); },
       drop(g, c) { const p = () => { g.beginPath(); g.moveTo(64, 18); g.bezierCurveTo(84, 52, 98, 66, 98, 82); g.arc(64, 82, 34, 0, Math.PI); g.bezierCurveTo(30, 66, 44, 52, 64, 18); }; p(); g.fillStyle = c || '#7fd0f2'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#ffffff'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(52, 78, 8, 13, 0.4, 0, TAU); g.fill(); },
       steam(g) { const r = g.createRadialGradient(64, 64, 4, 64, 64, 56); r.addColorStop(0, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); },
     };
-    function puff(kind, x, y, z, vx, vy, life, size) {
+    function puff(kind, x, y, z, vx, vy, life, size, sway) {
       let o = puffs[kind];
       if (!o) {
         const c = document.createElement('canvas'); c.width = c.height = 128; ART[kind](c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
         const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }), MAX); m.frustumCulled = false; m.renderOrder = 5; m.count = 0; scene.add(m); o = puffs[kind] = { m, L: [] };
       }
-      if (o.L.length < MAX) o.L.push({ x, y, z, vx, vy, t: 0, life, size, s: Math.random() * 9 });
+      if (o.L.length < MAX) o.L.push({ x, y, z, vx, vy, t: 0, life, size, s: Math.random() * 9, w: sway === undefined ? 0.5 : sway });
     }
     function drift(dt) {
       for (const k in puffs) {
         const o = puffs[k]; if (!o.L.length) { if (o.m.count) o.m.count = 0; continue; }
         o.L = o.L.filter((p) => (p.t += dt) < p.life); let n = 0;
-        for (const p of o.L) { const u = p.t / p.life, g = p.size * Math.min(1, u * 5) * (u > 0.75 ? (1 - u) * 4 : 1); v1.set(p.x + p.vx * p.t + 0.5 * Math.sin(p.t * 2.4 + p.s), p.y + p.vy * p.t - (k === 'drop' || k === 'cocoa' ? 9 * p.t * p.t : 0), p.z + 0.4 * p.t); m1.compose(v1, camera.quaternion, v2.setScalar(Math.max(g, 0.001))); o.m.setMatrixAt(n++, m1); }
+        for (const p of o.L) { const u = p.t / p.life, g = p.size * Math.min(1, u * 5) * (u > 0.75 ? (1 - u) * 4 : 1); v1.set(p.x + p.vx * p.t + p.w * Math.sin(p.t * 2.4 + p.s), p.y + p.vy * p.t - (k === 'drop' || k === 'cocoa' ? 9 * p.t * p.t : 0), p.z + 0.4 * p.t); m1.compose(v1, camera.quaternion, v2.setScalar(Math.max(g, 0.001))); o.m.setMatrixAt(n++, m1); }
         o.m.count = n; o.m.instanceMatrix.needsUpdate = true;
       }
     }
@@ -236,10 +241,11 @@
     }
     let warm = null, todo = [];
     function heat() {
-      const A = new Set(slots.map((s) => s.act).concat(R.dolls().map((d) => d.use && d.use.act))); if (!A.size || warm === 0) return;
+      if (R.live) { todo = []; for (const d of R.dolls()) for (const j of [false, true]) todo.push([d, j]); }
+      const A = new Set(slots.map((s) => s.act).concat(R.dolls().map((d) => d.use && d.use.act))); if (!A.size && !R.live || warm === 0) return;
       const has = (...L) => L.some((k) => A.has(k)), tiny = (m) => { const q = new THREE.Mesh(tint(new THREE.PlaneGeometry(1, 1), 0xffffff), m); q.frustumCulled = false; q.scale.setScalar(1e-4); q.position.y = 1; warm.g.add(q); };
-      warm = { g: new THREE.Group(), n: 3 }; scene.add(warm.g); if (has('sleep')) tiny(cloth()); if (has('tea', 'read')) tiny(propMat || (propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })));
-      const p0 = [['z', has('sleep', 'doze')], ['note', has('play', 'dance')], ['drop', has('splash')], ['steam', has('tea')]]; for (const [k, on] of p0) if (on && !puffs[k]) puff(k, 0, -50, 0, 0, 0, 0.1, 0.01);
+      warm = { g: new THREE.Group(), n: 3 }; scene.add(warm.g); if (R.live) tiny(lidCloth()); if (has('sleep')) tiny(cloth()); if (has('tea', 'read')) tiny(propMat || (propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })));
+      const L = !!R.live, p0 = [['z', L || has('sleep', 'doze')], ['note', L || has('play', 'dance')], ['drop', has('splash')], ['steam', L || has('tea')], ['talk', L], ['heart', L], ['bang', L]]; for (const [k, on] of p0) if (on && !puffs[k]) puff(k, 0, -50, 0, 0, 0, 0.1, 0.01);
       todo = []; for (const d of R.dolls()) for (const j of [false, true]) todo.push([d, j]);
     }
     function cool() {
@@ -263,15 +269,16 @@
     }
 
     const STEP = 2;
-    function route(d, gx, gz, from0) {      // from0 = 지금 선 곳(없으면 놓인 자리)
+    function route(d, gx, gz, from0, line) {      // from0 = 지금 선 곳(없으면 놓인 자리), line = 곧은 길만
       const sx = from0 ? from0[0] : d.hx, sz = from0 ? from0[1] : d.hz, home = Math.hypot(gx - d.hx, gz - d.hz) < 0.1;
       const Z = P.roomSize, r = d.r * S, X0 = -(Z.RX - 1.6) + r, X1 = -X0, Z0 = Z.Z0 + 1.2 + r * 0.6, Z1 = Z.ZF - r * 0.6, W = Math.floor((X1 - X0) / STEP) + 1, H = Math.floor((Z1 - Z0) / STEP) + 1; if (W < 2 || H < 2) return null;
       const boxes = R.solid().map((s) => [s[0] - r * 0.8, s[1] + r * 0.8, s[2] - r * 0.8, s[3] + r * 0.8]), balls = R.dolls().filter((q) => q !== d && !(q.by > 0)).map((q) => [q.hx, q.hz, (q.r * S + r) * 0.82]).concat(R.dolls().filter((q) => q.use && q.use.floor && q.use.ph === 'use' && q !== d).map((q) => [q.use.x, q.use.z, (q.r * S + r) * 0.88])).concat(from0 ? R.dolls().filter((q) => q !== d && away(q)).map((q) => [q.x, q.z, (q.r * S + r) * 0.9]) : []).filter((b) => Math.hypot(b[0] - sx, b[1] - sz) > b[2] && !(home && Math.hypot(b[0] - gx, b[1] - gz) < b[2]));
+      if (R.live && from0) for (const q of R.dolls()) { if (q === d || (q.use ? !away(q) && !(q.use.floor && q.use.ph === 'use') : q.by > 0)) continue; const l = Math.hypot(q.x - sx, q.z - sz), b = q.r * S + r; if (l > b * 0.6 && l <= b * 0.9) balls.push([q.x, q.z, l * 0.97]); }      // 바로 앞의 인형도 뚫지 않고 돌아 나간다
       const tight = R.solid().some((s) => gx > s[0] - r * 0.25 && gx < s[1] + r * 0.25 && gz > s[2] - r * 0.25 && gz < s[3] + r * 0.25), by = (x, z) => !tight && Math.hypot(x - gx, z - gz) < r * 0.9 || from0 && Math.hypot(x - sx, z - sz) < r * 0.95;      // 쓰려는 가구에는 바짝 다가선다
       const bad = (x, z) => !by(x, z) && boxes.some((b) => x > b[0] && x < b[1] && z > b[2] && z < b[3]) || balls.some((b) => (x - b[0]) ** 2 + (z - b[1]) ** 2 < b[2] ** 2);
       if (gx < X0 - 0.6 || gx > X1 + 0.6 || gz < Z0 - 0.6 || gz > Z1 + 0.6 || bad(gx, gz)) return null;
       const seen = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.9); for (let i = 1; i < n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (bad(x, z) && Math.hypot(x - sx, z - sz) > 1.2) return false; } return true; };
-      if (seen(sx, sz, gx, gz)) return [[sx, sz], [gx, gz]];
+      if (seen(sx, sz, gx, gz)) return [[sx, sz], [gx, gz]]; if (line) return null;
       const cx = (x) => clamp(Math.round((x - X0) / STEP), 0, W - 1), cz = (z) => clamp(Math.round((z - Z0) / STEP), 0, H - 1), s0 = cx(sx) + cz(sz) * W, s1 = cx(gx) + cz(gz) * W, wall = new Uint8Array(W * H), from = new Int32Array(W * H).fill(-1);
       for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) wall[i + j * W] = bad(X0 + i * STEP, Z0 + j * STEP) ? 1 : 0;
       wall[s0] = wall[s1] = 0; let q = [s0]; from[s0] = s0;
@@ -283,10 +290,23 @@
     }
     const away = (q) => q.act === 'sneak' || q.act === 'back' || q.act === 'boo' || !!q.use && (q.use.ph === 'walk' || q.use.ph === 'home' || q.use.ph === 'wait');      // 놓인 자리를 떠나 바닥에 있다
     const step1 = (q) => !!q.use && !!q.use.door && (q.use.ph === 'up' || q.use.ph === 'down');      // 가구 앞에서 오르내리는 중
-    const crowd = (d, at) => R.dolls().some((q) => { if (q === d || !away(q) && !step1(q)) return false; const p = step1(q) ? q.use.door : [q.x, q.z]; return Math.hypot(p[0] - at[0], p[1] - at[1]) < (q.r + d.r) * S * 0.86; });
+    const crowd = (d, at) => R.dolls().some((q) => { if (q === d || !away(q) && !step1(q)) return false; const e = step1(q) ? q.use.door : null; return Math.hypot((e ? e[0] : q.x) - at[0], (e ? e[1] : q.z) - at[1]) < (q.r + d.r) * S * 0.86; });
     const deep = (d) => R.dolls().some((q) => q !== d && (q.use ? away(q) || q.use.floor : !(q.by > 0)) && Math.hypot(q.x - d.x, q.z - d.z) < (q.r + d.r) * S * 0.72);
     const along = (q, dx, dz) => { const w = q.use && (q.use.ph === 'walk' || q.use.ph === 'home') && q.act === 'use' && q.use.path[q.use.leg]; return !!w && (w[0] - q.x) * dx + (w[1] - q.z) * dz > 0; };
-    const block = (d, dx, dz) => R.dolls().find((q) => { if (q === d || q.use && !away(q) && !q.use.floor && !step1(q) || !q.use && q.by > 0) return false; const p = step1(q) ? q.use.door : [q.x, q.z], x = p[0] - d.x, z = p[1] - d.z; return Math.hypot(x, z) < (q.r + d.r) * S * 0.86 && x * dx + z * dz > 0; });
+    const block = (d, dx, dz) => R.dolls().find((q) => { if (q === d || q.use && !away(q) && !q.use.floor && !step1(q) || !q.use && q.by > 0) return false; const e = step1(q) ? q.use.door : null, x = (e ? e[0] : q.x) - d.x, z = (e ? e[1] : q.z) - d.z; return Math.hypot(x, z) < (q.r + d.r) * S * (R.live ? 0.8 : 0.86) && x * dx + z * dz > 0; });
+    let solT = -1, solL = null; const solid = (T) => T === solT ? solL : (solT = T, solL = R.solid());      // 한 프레임에 한 번만 만든다
+    function around(d, u, q, dx, dz, T) {
+      const e = step1(q) ? q.use.door : null, to = Math.atan2((e ? e[0] : q.x) - d.x, (e ? e[1] : q.z) - d.z), r = d.r * S, Z = P.roomSize; if (u.near !== q) { let c = Math.atan2(dx, dz) - to; c = Math.atan2(Math.sin(c), Math.cos(c)); u.near = q; u.side = c > -0.3 ? 1 : -1; }
+      const back = Math.hypot((e ? e[0] : q.x) - d.x, (e ? e[1] : q.z) - d.z) < (q.r + d.r) * S * 0.74;
+      for (let i = back ? -1 : 0; i < 3; i++) {
+        if (i === 1) u.side = -u.side; if (i === 2 && !(u.stop > 0.5 && away(q) && R.dolls().indexOf(d) < R.dolls().indexOf(q))) break;      // 좁은 데서 마주치면 한쪽이 물러난다
+        const a = i === 0 || i === 1 ? to + u.side * HP : to + Math.PI, x = d.x + Math.sin(a) * 1.5, z = d.z + Math.cos(a) * 1.5; if (Math.abs(x) > Z.RX - 1.6 - r || z > Z.ZF - r * 0.6 || z < Z.Z0 + 1.2 + r * 0.6) continue;
+        let ok = true; for (const s of solid(T)) if (x > s[0] - r * 0.8 && x < s[1] + r * 0.8 && z > s[2] - r * 0.8 && z < s[3] + r * 0.8) { ok = false; break; }
+        if (ok) for (const w of R.dolls()) if (w !== d && w !== q && (w.use ? away(w) || w.use.floor : !(w.by > 0)) && Math.hypot(w.x - x, w.z - z) < (w.r + d.r) * S * 0.82) { ok = false; break; }
+        if (ok) return a;
+      }
+      return null;
+    }
     const taken = (s) => R.dolls().some((d) => { const u = d.use; if (u && u.slot === s) return true; if (LIE[s.act] && u && u.p === s.p && u.i === s.i) return true; if (s.floor) return !!u && !!u.slot && !!u.slot.floor && Math.hypot(u.slot.x - s.x, u.slot.z - s.z) < d.r * S + 3.8; return Math.abs(d.by - s.y) < 0.3 && d.by > 0 && Math.hypot(d.hx - s.x, d.hz - s.z) < d.r * S + 2.6 || u && u.slot && u.slot.p === s.p && u.slot.i === s.i && Math.hypot(u.slot.x - s.x, u.slot.z - s.z) < d.r * S + 2.6; }) || !s.floor && P.deco.pieces.some((o) => o.f.kind === 'small' && Math.abs(o.y - s.y) < 0.3 && Math.hypot(o.x - s.x, o.z - s.z) < o.m.w / 2 + 2);
     function doors(d, s) {
       if (s.floor) return [[s.x, s.z]];
@@ -298,7 +318,7 @@
     let auto = true;      // 시험: 저절로 찾아가지 않게
     function visit(now, k) {
       if (!auto) return false; if (!now && R.dolls().some((d) => d.act === 'sneak' || d.act === 'boo' || d.act === 'back')) return false;      // 장난치러 나온 친구가 돌아간 뒤에
-      const who = R.dolls().filter((d) => !d.use && !d.big && !(d.by > 0) && d.r < 4.9 && R.free(d)), open = slots.filter((s) => !taken(s)); if (!who.length || !open.length) return false;
+      const who = R.dolls().filter((d) => !d.use && !d.big && !(d.by > 0) && d.r < 4.9 && (R.live ? R.live.idle(d) : R.free(d))), open = slots.filter((s) => !taken(s)); if (!who.length || !open.length) return false;
       const d = who[Math.floor(Math.random() * who.length)], L = open.filter((s) => s.act !== lastAct || k > 4), A = L.length ? L : open, ps = [...new Set(A.map((s) => s.p))], p = ps[Math.floor(Math.random() * ps.length)], B = A.filter((s) => s.p === p), s = B[Math.floor(Math.random() * B.length)]; if (d.rest > 0 && k < 6 || s.lid < 90 && tall(d) > s.lid) return false;
       if (send(d, s, now)) { lastAct = s.act; return true; }
       return false;
@@ -311,9 +331,17 @@
       return true;
     }
 
+    function trek(d, x, z, more) {
+      const at0 = [d.x, d.z], far = Math.hypot(x - d.x, z - d.z); let path = route(d, x, z, at0, true); if (!path) { path = route(d, x, z, at0); let l = 0; for (let i = 1; path && i < path.length; i++) l += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); if (!path || l > far * 1.7 + 4) return null; }      // 너무 돌아가야 하면 그만둔다
+      const u = d.use && d.use.act === 'live' ? d.use : need(d, 'live', null, x, 0, z, { floor: true, yaw: 0, len: 60 });
+      Object.assign(u, { x, y: 0, z, path, out: path, leg: 1, ph: 'walk', t: 0, len: 60, slot: { p: null, act: 'live', x, y: 0, z, floor: true }, met: 0, run: 0, soft: false, stop: 0, round: 0, pal: null, plan: '' }, more); R.go(d, 'use');
+      return u;
+    }
+
     const hop = (d, o, p, h) => { o.hop = d.r * h * 4 * p * (1 - p); o.sq = 0.93 + 0.14 * Math.sin(Math.PI * p); };
     const beat = (u, n) => (u.t + u.seed) % n;
     const DO = {
+      live(d, u, o, dt, T) { if (R.live) R.live.there(d, u, o, dt, T); },
       sleep(d, u, o, dt, T) { o.sq = 1; if (u.w > 0.5) { u.nap += dt; shut(d, 1); } if (u.w > 0.9 && (u.say -= dt) < 0) { u.say = rnd(1.5, 2.1); const c = u.lie.c, h = u.lie.h; puff('z', c.x + h[0] * d.r * S * 0.7 + 0.8, c.y + d.r * S * 0.9, c.z + h[1] * d.r * S * 0.7 + 0.6, h[0] * 0.5 + 0.3, 2.1, 2.7, 2.3); } },
       doze(d, u, o, dt, T) { const p = beat(u, 5); o.sq = 1 + 0.025 * Math.sin(T * 1.5 + u.seed); o.tx = 0.1 + 0.12 * Math.sin(T * 0.75 + u.seed); o.tz = 0.05 * Math.sin(T * 0.6); shut(d, u.t > 1 ? 1 : 0); if (u.t > 1 && (u.say -= dt) < 0) { u.say = rnd(1.7, 2.4); puff('z', d.cx + d.r * S * 0.6, d.cy + d.r * S * 0.9, d.cz + 0.8, 0.4, 2, 2.6, 2.1); } },
       sit(d, u, o, dt, T) { const p = beat(u, 7); o.tx = -0.09; o.tz = 0.075 * Math.sin(T * 1.5 + u.seed); if (p < 1.32) { hop(d, o, p / 0.44 % 1, 0.32 * (1 - p / 1.6)); shut(d, 2); } else { shut(d, 0); if (p > 4 && p < 5.6) o.arm[u.seed > 4.5 ? 0 : 1] = 'up'; } },
@@ -335,20 +363,34 @@
     const beats = new WeakMap();      // 여럿이 함께 쳐도 음표는 가구마다 한 줄기
     function tune(d, u, dt) { if ((u.say -= dt) > 0) return; u.say = rnd(0.55, 0.95); const p = u.src || u.p, now = performance.now(); if (now - (beats.get(p) || 0) < 480) return; beats.set(p, now); const up = R.dolls().some((q) => q.use && q.use.p === p && !q.use.floor && q.use.ph === 'use'), f = p.m.use.from, a = f ? at(p, f[0], f[2]) : [d.cx, d.cz]; puff('note', a[0] + (up ? (Math.random() < 0.5 ? -1 : 1) * rnd(5, 6.5) : rnd(-2.4, 2.4)), f ? p.y + f[1] + (up ? 2 : 0) : d.cy + d.r * S * 1.2, a[1] + 0.6, rnd(-0.8, 0.8), rnd(2.2, 3), 1.9, 2.4); }
 
-    const TALE = { up: 0.55, down: 0.5 };
+    const TALE = { up: 0.55, down: 0.5 }, wind = () => R.live ? 0.17 : 0;      // wind: 뛰어오르기 전에 웅크리는 시간
     function play(d, o, dt, T) {
       const u = d.use; u.t += dt; d.act = 'use';
       if (u.ph === 'walk' || u.ph === 'home') {
-        const L = u.path, back = u.ph === 'home', to = L[u.leg], dx = to[0] - d.x, dz = to[1] - d.z, l = Math.hypot(dx, dz), sp = (d.t.trait === 'active' ? 8.5 : d.t.trait === 'calm' ? 5.5 : 7) * dt;
+        const L = u.path, back = u.ph === 'home', to = L[u.leg], dx = to[0] - d.x, dz = to[1] - d.z, l = Math.hypot(dx, dz); let sp = (d.t.trait === 'active' ? 8.5 : d.t.trait === 'calm' ? 5.5 : 7) * dt;
         shut(d, 0); if (l > 0.05) o.yaw = Math.atan2(dx, dz);
-        const by = block(d, dx, dz);
-        if (by) {
+        const by = block(d, dx, dz), g = L[L.length - 1];
+        if (R.live && (by || u.bent)) {      // 바로 다른 길을 찾고, 없으면 옆으로 비켜 간다. 갈 데가 없으면 기다린다
+          if (!by) { u.bent = false; const p = route(d, g[0], g[1], [d.x, d.z]); if (p) { u.path = p; u.leg = 1; return; } }
+          else {
+            u.stop = (u.stop || 0) + dt; if (u.stop > (u.again || 0)) { u.again = u.stop + 1.3; const p = route(d, g[0], g[1], [d.x, d.z]); if (p) { u.path = p; u.leg = 1; return; } }
+            if (u.ph === 'walk' && u.stop > 3.5) { leave(d, u); return; }      // 길이 막히면 그만두고 돌아선다
+            const a = around(d, u, by, dx, dz, T);
+            if (a !== null) { u.bent = true; sp = R.live.gait(d, o, dt, a, sp / Math.max(dt, 1e-4), !!u.run); d.x += Math.sin(a) * sp; d.z += Math.cos(a) * sp; }
+            if (u.stop > 1.2 && by.use && by.use.act === 'live' && by.lv && !by.lv.sc) by.use.len = 0;      // 놀러 나온 친구는 길을 내준다
+            if (a !== null || u.stop < 5) return;
+          }
+        } else if (R.live) { if (u.stop) { u.stop = Math.max(0, u.stop - dt * 2); if (!u.stop) u.again = 0; } }
+        else if (by) {
           u.stop = (u.stop || 0) + dt;
-          if (u.stop > 0.6 && !u.round) { u.round = 1; const g = L[L.length - 1], p = route(d, g[0], g[1], [d.x, d.z]); if (p) { u.path = p; u.leg = 1; return; } }
+          if (u.stop > 0.6 && !u.round) { u.round = 1; const p = route(d, g[0], g[1], [d.x, d.z]); if (p) { u.path = p; u.leg = 1; return; } }
           if (u.stop < (deep(d) && !along(by, dx, dz) ? 0.2 : 3)) return;      // 이미 겹쳤으면 서 있지 않고 지나간다. 같은 쪽으로 가는 인형은 먼저 보낸다
         } else if (u.stop) { u.stop = Math.max(0, u.stop - dt); if (!u.stop) u.round = 0; }
-        o.hop = d.r * 0.2 * Math.abs(Math.sin(d.at * 9)); o.tz = 0.07 * Math.sin(d.at * 9);
-        if (l > sp) { d.x += dx / l * sp; d.z += dz / l * sp; return; }
+        if (R.live && l > 0.05) {      // 걸음은 종류마다 다르다. 놀래 주러 갈 때는 가다 서다 살금살금
+          const near1 = u.soft && u.leg === L.length - 1 && l < 13; if (near1 && u.t % 1.5 > 1) { o.sq = 0.93; o.gz = 0; o.hx = 0.45 * Math.sin(u.t * 9); return; }
+          sp = R.live.gait(d, o, dt, Math.atan2(dx, dz), sp / Math.max(dt, 1e-4) * (near1 ? 0.6 : 1), !!u.run); if (near1) o.sq -= 0.05;
+        } else { o.hop = d.r * 0.2 * Math.abs(Math.sin(d.at * 9)); o.tz = 0.07 * Math.sin(d.at * 9); }
+        if (l > Math.max(sp, 0.05)) { d.x += dx / l * sp; d.z += dz / l * sp; return; }
         d.x = to[0]; d.z = to[1];
         if (++u.leg < L.length) return;
         if (back) { free(d); d.x = d.hx; d.z = d.hz; d.rest = 12; R.go(d, 'wait'); d.next = rnd(1, 3); return; }
@@ -360,15 +402,15 @@
         if (!near(u)) { const s = slots.find((q) => q.p === u.p && !q.floor && near({ m: u.m, door: u.door, x: q.x, y: q.y, z: q.z, i: q.i }) && !taken(q)); if (s) Object.assign(u, { slot: s, x: s.x, y: s.y, z: s.z, i: s.i }); }      // 먼저 오는 빈자리에 탄다
         if (near(u)) { u.ph = 'up'; u.t = 0; if (LIE[u.act]) { u.first = true; lay(d, u); } } else if (u.t > 24) leave(d, u); return;
       }
-      if (u.ph === 'up') { o.arm[0] = o.arm[1] = 'up'; o.yaw = Math.atan2(u.x - u.door[0], u.z - u.door[1]) * 0.5; if (u.t >= TALE.up) { u.ph = 'use'; u.t = 0; d.x = u.x; d.z = u.z; } return; }
-      if (u.ph === 'down') { shut(d, 0); o.arm[0] = o.arm[1] = 'half'; if (u.t >= TALE.down) { d.x = u.door[0]; d.z = u.door[1]; home(d, u); } return; }
+      if (u.ph === 'up') { const w = u.t < wind(); o.arm[0] = o.arm[1] = w ? 'half' : 'up'; if (R.live) o.sq = w ? 0.9 : 1.06; o.yaw = Math.atan2(u.x - u.door[0], u.z - u.door[1]) * 0.5; if (u.t >= TALE.up + wind()) { u.ph = 'use'; u.t = 0; d.x = u.x; d.z = u.z; } return; }
+      if (u.ph === 'down') { shut(d, 0); o.arm[0] = o.arm[1] = 'half'; if (R.live) o.sq = u.t < wind() ? 0.91 : 1.05; if (u.t >= TALE.down + wind()) { d.x = u.door[0]; d.z = u.door[1]; home(d, u); } return; }
       o.yaw = u.yaw !== null && u.yaw !== undefined ? u.yaw : u.act === 'ride' ? u.m && u.m.U.spin ? tangent(u) : (u.p.m.use.face || 0) + u.p.a : u.slot ? u.p.a : d.hy;
       if (u.wake > 0) { u.wake -= dt; return; }
       DO[u.act](d, u, o, dt, T); if (STIFF[d.t.id]) o.arm[0] = o.arm[1] = 'rest';
       if (u.slot && u.t > u.len && near(u) && (u.t > u.len + 6 || !crowd(d, u.door)) && !(u.w > 0.05 && (u.off = true))) leave(d, u);      // 내려설 자리에 누가 있으면 조금 더 있는다
     }
     function leave(d, u) { hold(d, ''); shut(d, 0); drop(u); if (u.floor || u.ph === 'wait') home(d, u); else { u.ph = 'down'; u.t = 0; } }
-    function home(d, u) { const s = [d.x, d.z]; u.path = route(d, d.hx, d.hz, s) || [s, ...u.out.slice(0, -1).reverse()]; u.leg = 1; u.ph = 'home'; u.t = 0; u.stop = u.round = 0; }
+    function home(d, u) { const s = [d.x, d.z]; u.path = route(d, d.hx, d.hz, s) || [s, ...u.out.slice(0, -1).reverse()]; u.leg = 1; u.ph = 'home'; u.t = 0; u.stop = u.round = u.again = 0; }
     const near = (u) => { if (!u.m || !u.m.U.spin || !u.door) return true; const a = carry(u.m, v3.set(u.x, u.y, u.z), u.i, v3); return Math.hypot(a.x - u.door[0], a.z - u.door[1]) < Math.hypot(u.x - u.door[0], u.z - u.door[1]) + 1.4; };
     const tangent = (u) => Math.atan2(u.x - u.m.c.x, u.z - u.m.c.z) + HP - 0.75;      // 도는 쪽을 보되 얼굴이 조금 바깥을 향한다
 
@@ -379,14 +421,14 @@
       seatQ.identity(); const on = u.ph === 'use' || u.ph === 'up' || u.ph === 'down';
       if (on && !u.floor) {
         foot.set(u.x, u.y, u.z); if (u.m) { carry(u.m, foot, u.i, foot); seatQ.copy(u.m.q); if (u.m.U.spin) { u.face = (u.face || 0) + ((d.act === 'touch' ? 1 : 0) - (u.face || 0)) * (1 - Math.exp(-dt * 8)); seatQ.slerp(q1.identity(), u.face); } }      // 도는 가구에서 만지면 사람 쪽을 본다
-        if (u.ph !== 'use') { const k = u.ph === 'up' ? clamp(u.t / TALE.up, 0, 1) : 1 - clamp(u.t / TALE.down, 0, 1), e = ease(k); foot.set(u.door[0] + (foot.x - u.door[0]) * e, foot.y * Math.pow(e, 0.7) + Math.sin(Math.PI * k) * d.r * S * 0.9, u.door[1] + (foot.z - u.door[1]) * e); q1.identity(); seatQ.slerp(q1, 1 - e); }
+        if (u.ph !== 'use') { const k = u.ph === 'up' ? clamp((u.t - wind()) / TALE.up, 0, 1) : 1 - clamp((u.t - wind()) / TALE.down, 0, 1), e = ease(k); foot.set(u.door[0] + (foot.x - u.door[0]) * e, foot.y * Math.pow(e, 0.7) + Math.sin(Math.PI * k) * d.r * S * 0.9, u.door[1] + (foot.z - u.door[1]) * e); q1.identity(); seatQ.slerp(q1, 1 - e); }
       }
       const spin = d.root.rotation.y; d.root.position.copy(foot); d.root.quaternion.copy(seatQ).multiply(q1.setFromAxisAngle(Y, spin));
       mid.set(0, d.mesh.position.y * S, 0).applyQuaternion(seatQ).add(foot);
       if (u.lie) {
-        const lie = LIE[u.act] && (u.ph === 'use' || u.ph === 'up' && u.t > TALE.up * 0.6) && d.act !== 'touch' && !(u.wake > 0) && !u.off; u.w += ((lie ? 1 : 0) - u.w) * (1 - Math.exp(-dt * 7)); if (!lie && u.w < 0.02) u.w = 0;
+        const lie = LIE[u.act] && (u.ph === 'use' || u.ph === 'up' && u.t > TALE.up * 0.6 + wind()) && d.act !== 'touch' && !(u.wake > 0) && !u.off; u.w += ((lie ? 1 : 0) - u.w) * (1 - Math.exp(-dt * 7)); if (!lie && u.w < 0.02) u.w = 0;
         const w = ease(clamp(u.w * 1.02, 0, 1)), M = d.mesh, L = u.lie;
-        if (w > 0) { q2.copy(d.root.quaternion).multiply(M.quaternion).slerp(L.q, w); mid.lerp(L.c, w); mid.y += Math.sin(Math.PI * w) * d.r * S * 0.3; d.root.quaternion.identity(); d.root.position.copy(mid); M.position.y = 0; M.quaternion.copy(q2); }
+        if (w > 0) { q2.copy(d.root.quaternion).multiply(M.quaternion).slerp(L.q, w); mid.lerp(L.c, w); mid.y += Math.sin(Math.PI * w) * d.r * S * 0.3; d.root.quaternion.identity(); d.root.position.copy(mid); M.position.set(0, 0, 0); M.quaternion.copy(q2); }
         if (u.quilt) {      // 이불은 발치에서 가슴까지 끌어올린다
           const Q = u.quilt, D = Q.userData; u.up = clamp(u.up + (w > 0.9 ? dt / 0.5 : -dt / 0.22), 0, 1);
           const n = Math.round(D.rows * ease(u.up)); Q.visible = n > 0; Q.geometry.setDrawRange((D.rows - n) * D.row, n * D.row); Q.scale.y = 1.022 + 0.022 * Math.sin(u.nap * 1.7); arms(d, u.up < 0.7);
@@ -405,6 +447,6 @@
       if ((wait -= dt) > 0) return;
       const n = R.dolls().length, out = R.dolls().filter((d) => d.use && d.use.slot).length; const go = out < Math.min(2 + Math.floor(n / 6), 6) && !visit(false, tries) && ++tries < 8; if (!go) tries = 0; wait = go ? 0.05 : rnd(2.2, 4.5);
     }
-    return P.roomUseNow = { begin, clear, step, play, place, shut, send, taken, set auto(v) { auto = v; }, get slots() { return slots; }, get movers() { return movers; } };
+    return P.roomUseNow = { begin, clear, step, play, place, shut, send, taken, skin, puff, trek, set auto(v) { auto = v; }, get slots() { return slots; }, get movers() { return movers; } };
   };
 })();

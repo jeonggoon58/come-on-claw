@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Greifkünstler",
   "제법 하는 집게": "Greiftalent",
   "새내기 집게": "Greifneuling",
-  "불러오는 중": "Lädt …",
   "처음 화면": "Titelbildschirm",
   "문의": "Hilfe",
   "계정에 저장됩니다": "Im Konto gespeichert",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Mein Zimmer",
   "로비": "Lobby",
   "사진": "Foto",
-  "플레이": "Spielen",
   "도감": "Sammlung",
   "스테이지": "Welten",
   "소원별 완성!": "Wunschstern komplett!",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Krone",
   "황금 집게": "Gold",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Jeder Automat ist eine <b>Welt</b>. Wisch zur Seite für den nächsten.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Tipp hier für deine <b>nächste Runde</b>. Kostet eine Münze.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "Hier sind deine <b>Münzen</b>. Alle 10 Minuten kommt eine zurück, bis zu 20.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "Im <b>Shop</b> kaufst du mit Gold Items und Möbel.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "Alle gefangenen Plüschis sind in der <b>Sammlung</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Königsspiegel",
   "자랑하기": "Vorzeigen",
   "버전 {v}": "Version {v}",
-  "인터넷 연결을 확인하세요": "Prüfe deine Internetverbindung"
+  "인터넷 연결을 확인하세요": "Prüfe deine Internetverbindung",
+  "게임시작": "Spielen",
+  "{r} 라운드 시작": "{r} starten",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Tipp hier für deine <b>nächste Runde</b>. Der Start kostet eine Münze.",
+  "로딩중": "Wird geladen"
 };
 window.PC.NICKS = ["Müder Bär", "Süßer Keks", "Wilder Fuchs", "Wilde Hummel", "Flinker Floh", "Bunter Hase", "Lieber Stern", "Runde Robbe", "Kleine Biene", "Stiller Mond", "Kecke Katze", "Wackelpeter", "Sanftes Lamm", "Satter Panda", "Muntere Maus", "Goldene Eule", "Wölkchen", "Kluger Igel", "Freche Möhre", "Softe Socke", "Edler Drache", "Rosa Qualle", "Hopsefrosch", "Glückspilz"];

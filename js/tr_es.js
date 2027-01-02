@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Maestro garra",
   "제법 하는 집게": "Garra prometedora",
   "새내기 집게": "Garra novata",
-  "불러오는 중": "Cargando",
   "처음 화면": "Inicio",
   "문의": "Soporte",
   "계정에 저장됩니다": "Se guarda en tu cuenta",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Mi cuarto",
   "로비": "Lobby",
   "사진": "Foto",
-  "플레이": "Jugar",
   "도감": "Colección",
   "스테이지": "Fases",
   "소원별 완성!": "¡Estrella completa!",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Corona",
   "황금 집게": "Dorada",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Cada máquina es una <b>fase</b>. Desliza para ver la siguiente.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Toca aquí para ir a tu <b>siguiente ronda</b>. Cuesta una moneda.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "Aquí están tus <b>monedas</b>. Vuelve una cada 10 minutos, hasta 20.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "En la <b>tienda</b> compras objetos y muebles con oro.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "Todos los peluches que ganas van a la <b>colección</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Espejo real",
   "자랑하기": "Presumir",
   "버전 {v}": "Versión {v}",
-  "인터넷 연결을 확인하세요": "Revisa tu conexión a internet"
+  "인터넷 연결을 확인하세요": "Revisa tu conexión a internet",
+  "게임시작": "Jugar",
+  "{r} 라운드 시작": "Empezar {r}",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Toca aquí para ver tu <b>siguiente ronda</b>. Empezarla cuesta una moneda.",
+  "로딩중": "Cargando"
 };
 window.PC.NICKS = ["Osito Siesta", "Gato Goloso", "Nube Feliz", "Luna Risueña", "Conejo Veloz", "Panda Mimoso", "Zorro Listo", "Pollito Pío", "Rana Saltona", "Estrellita", "Michi Pillo", "Flan Bailón", "Pulpo Alegre", "Koala Tierno", "Pingüi Chic", "Abeja Dulce", "Galletita", "Oveja Suave", "Tigre Bebé", "Dino Tragón", "Foca Redonda", "Búho Sabio", "Cerecita", "Cometa Azul"];

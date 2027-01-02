@@ -100,8 +100,9 @@
     if (g.candy) ME.give('candy', g.candy);
     if (g.set) { const n = back(g); for (const id of g.set) if (!have(id)) ME.ownAdd(id); if (n) ME.earn(n); }
   }
+  let gone = false; addEventListener('pagehide', (e) => { if (e.soft) gone = true; });      // 같은 창에서 다음 화면으로 떠났다(soft_page.js). 늦게 온 거래는 다음 화면이 제 기록으로 준다
   async function settle(r, late) {
-    const g = item(r.id); if (!g || !r.tx) return false;
+    const g = item(r.id); if (!g || !r.tx || gone) return false;
     const tx = String(r.tx);
     if (!D.tx.includes(tx)) { if (g.day || !D.own[g.id]) { grant(g); if (late) D.late.push(g.id); } D.tx.push(tx); D.tx = D.tx.slice(-300); save(); }
     if (box().saved && !(await box().saved())) return true;      // 앱 저장소에 못 적었으면 끝내지 않는다. 다음에 켤 때 다시 묻고, 같은 번호라 두 번 주지는 않는다
@@ -116,7 +117,7 @@
   async function restore() {
     if (busy || !box().restore) return 0;
     busy = true; let n = 0;
-    try { for (const id of await box().restore()) { const g = item(id); if (g && !g.day && !D.own[id]) { grant(g); n++; } } if (n) save(); } catch (e) { n = -1; } finally { busy = false; }
+    try { for (const id of await box().restore()) { const g = item(id); if (g && !gone && !g.day && !D.own[id]) { grant(g); n++; } } if (n) save(); } catch (e) { n = -1; } finally { busy = false; }
     return n;
   }
   async function pending() { const b = live(); if (!b || !b.pending) return; try { for (const r of await b.pending()) await settle(r, true); } catch (e) { /* 다음에 켤 때 다시 본다 */ } }

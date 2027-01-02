@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Mastro Pinza",
   "제법 하는 집게": "Pinza in crescita",
   "새내기 집게": "Pinza novella",
-  "불러오는 중": "Caricamento",
   "처음 화면": "Al titolo",
   "문의": "Aiuto",
   "계정에 저장됩니다": "Salvato sul tuo account",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Cameretta",
   "로비": "Hall",
   "사진": "Foto",
-  "플레이": "Gioca",
   "도감": "Collezione",
   "스테이지": "Mondi",
   "소원별 완성!": "Stella completata!",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Corona",
   "황금 집게": "Dorata",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Ogni macchina è un <b>mondo</b>. Scorri per vedere la prossima.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Tocca qui per andare al <b>prossimo livello</b>. Costa un gettone.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "Qui ci sono i <b>gettoni</b>. Ne torna uno ogni 10 minuti, fino a 20.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "Al <b>negozio</b> spendi l’oro in oggetti e mobili.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "I peluche che vinci sono tutti nella <b>Collezione</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Specchio reale",
   "자랑하기": "Mostra",
   "버전 {v}": "Versione {v}",
-  "인터넷 연결을 확인하세요": "Controlla la connessione internet"
+  "인터넷 연결을 확인하세요": "Controlla la connessione internet",
+  "게임시작": "Gioca",
+  "{r} 라운드 시작": "Inizia {r}",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Tocca qui per vedere il <b>prossimo livello</b>. Iniziarlo costa un gettone.",
+  "로딩중": "Caricamento"
 };
 window.PC.NICKS = ["Orso Pigro", "Gatto Furbo", "Micio Dolce", "Panda Felice", "Nuvoletta", "Luna Dolce", "Stella Birba", "Koala Beato", "Miss Budino", "Re Coccola", "Dolce Regina", "Volpe Astuta", "Lontra Calma", "Budino Matto", "Pinguì Chic", "Fata Menta", "Frittellina", "Gufo Saggio", "Pulcino Oro", "Orso Buffo", "Bimbo Stella", "Pesca Rosa", "Mega Peluche", "Asso Coccole"];

@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Kıskaç Erbabı",
   "제법 하는 집게": "Yükselen Kıskaç",
   "새내기 집게": "Çaylak Kıskaç",
-  "불러오는 중": "Yükleniyor",
   "처음 화면": "Ana Ekran",
   "문의": "Yardım",
   "계정에 저장됩니다": "Hesabına kaydediliyor",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Odam",
   "로비": "Lobi",
   "사진": "Foto",
-  "플레이": "Oyna",
   "도감": "Koleksiyon",
   "스테이지": "Bölümler",
   "소원별 완성!": "Dilek Yıldızı tamam!",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Taç",
   "황금 집게": "Altın",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Her makine bir <b>bölüm</b>. Yana kaydır, sıradakini gör.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Buna dokun, <b>sıradaki tura</b> geç. Bir jeton harcar.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "<b>Jetonların</b> burada. 10 dakikada bir tane gelir, en çok 20.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "<b>Mağazada</b> altınla eşya ve mobilya alırsın.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "Kaptığın bütün peluşlar <b>Koleksiyonda</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Prenses Aynası",
   "자랑하기": "Hava At",
   "버전 {v}": "Sürüm {v}",
-  "인터넷 연결을 확인하세요": "İnternet bağlantını kontrol et"
+  "인터넷 연결을 확인하세요": "İnternet bağlantını kontrol et",
+  "게임시작": "Oyna",
+  "{r} 라운드 시작": "{r} başlat",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Buna dokun, <b>sıradaki turu</b> gör. Başlamak bir jeton harcar.",
+  "로딩중": "Yükleniyor"
 };
 window.PC.NICKS = ["Uykucu Ayı", "Tatlı Kurabi", "Hızlı Tilki", "Minik Arı", "Neşeli Fil", "Pofuduk Koç", "Küçük Yıldız", "Tombul Fok", "Şirin Kedi", "Sessiz Ay", "Şakacı Kuş", "Jöle Kafa", "Uslu Kuzu", "Obur Panda", "Meraklı Fare", "Altın Baykuş", "Pamuk Bulut", "Zeki Kirpi", "Cesur Tavşan", "Mutlu Balık", "Nazik Ejder", "Pembe Ahtapi", "Zıpır Vırak", "Şanslı Kedi"];

@@ -55,6 +55,9 @@
 .tw-score em { display: inline-block; margin-left: calc(7 * var(--p)); font-style: normal; padding: calc(2 * var(--p)) calc(12 * var(--p)); border-radius: 99px; background: linear-gradient(#ffe39a, #ffc72c); color: #7a4a00; font-size: var(--f4); }
 .tw-got { list-style: none; margin: var(--g2) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g1); }
 .tw-got li { display: flex; align-items: center; gap: calc(6 * var(--p)); padding: calc(5 * var(--p)) calc(12 * var(--p)); min-height: calc(38 * var(--p)); box-sizing: border-box; border-radius: 99px; background: var(--row); font-size: var(--f3); white-space: nowrap; animation: twPal .5s cubic-bezier(.2,1.6,.4,1) .3s backwards; }
+.tw-purse { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--g1); margin: var(--g2) 0 0; }
+.tw-purse em { font-style: normal; font-size: var(--f4); color: var(--hot); }
+.tw-purse + .u-btns { margin-top: var(--g2) !important; }
 .tw-probe { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .tw-hint svg, .tw-hint .tw-tap, .tw-rule { animation: none; } }
 #lobby #nav #btnTower .tw-far { position: absolute; z-index: 3; right: 0; top: calc(2 * var(--p)); padding: calc(2 * var(--p)) calc(7 * var(--p)); border-radius: 99px; background: #fffaf0; color: #8a5200; font-style: normal; font-size: max(11px, calc(12 * var(--p))); white-space: nowrap; box-shadow: 0 0 0 calc(2 * var(--p)) #ffc94d; pointer-events: none; }

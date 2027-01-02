@@ -4,7 +4,7 @@
   if (!P || typeof document === 'undefined') return;
   Object.assign(P.EN = P.EN || {}, {
     '기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.': 'Each machine is a <b>stage</b>. Swipe to see the next one.',
-    '이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.': 'Tap this to jump into your <b>next round</b>. It costs one coin.',
+    '이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.': 'Tap this to see your <b>next round</b>. Starting it costs one coin.',
     '<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.': 'Your <b>coins</b> are here. One comes back every 10 minutes, up to 20.',
     '<b>상점</b>에서는 골드로 아이템과 가구를 사요.': 'Spend gold on items and furniture in the <b>shop</b>.',
     '지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.': 'Every doll you\'ve won is in the <b>collection</b>.',
@@ -19,7 +19,7 @@
   });
   Object.assign(P.JA = P.JA || {}, {
     '기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.': 'マシン1台が<b>ステージ</b>1つ。横にスワイプすると次が見えます。',
-    '이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.': 'これを押すと<b>次のラウンド</b>へ。コインを1枚使います。',
+    '이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.': 'これを押すと<b>次のラウンド</b>が見られます。始めるときにコインを1枚使います。',
     '<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.': '<b>コイン</b>はここ。10分に1枚、20枚まで戻ります。',
     '<b>상점</b>에서는 골드로 아이템과 가구를 사요.': '<b>ショップ</b>ではゴールドでアイテムや家具が買えます。',
     '지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.': 'これまで取った子は<b>図鑑</b>で見られます。',
@@ -116,7 +116,7 @@
     const seen = (e) => e && !e.hidden && e.offsetWidth > 0;
     const L = [
       { at: () => { const e = app.querySelector('#lbRow'), r = e.getBoundingClientRect(), a = app.getBoundingClientRect(), w = r.width * 0.78; return { x: r.left - a.left + (r.width - w) / 2, y: r.top - a.top + 4, w, h: r.height - 8 }; }, t: T('기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.') },
-      { e: 'btnGo', t: T('이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.') },
+      { e: 'btnGo', t: T('이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.') },
       { e: 'coin', t: T('<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.') },
       { e: 'btnShop', t: T('<b>상점</b>에서는 골드로 아이템과 가구를 사요.') },
       { e: 'nDex', t: T('지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.') },

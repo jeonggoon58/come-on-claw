@@ -3,9 +3,9 @@
   const P = window.PC; if (!P) return;
   const LINE = [[1.9, -2.24], [2.3, -3], [2.6, -5.2], [1.55, -6.5], [0.2, -7.3]], N = LINE.length;
   const SK = P.SOFT = {
-    clear: 0.28,      // 날의 가운데에서 이만큼 안쪽까지 겉을 물린다(날 두께의 반보다 조금 크게)
-    press: 0.2, sink: 0.035,
-    puff: 0.12,       // 날 양옆으로 천이 부풀어 오르는 높이
+    clear: 0.2,      // 날의 가운데에서 이만큼 안쪽까지 겉을 물린다(날 두께의 반)
+    press: 0.08,
+    puff: 0.05,       // 날 양옆으로 천이 부풀어 오르는 높이
     half: 0.5, wall: 0.85, fade: [0.9, 1.7], side: [1.3, 2.3], cap: 0.6,      // 옆으로 이만큼 떨어지면 그대로 둔다, 아무리 깊어도 이만큼만 들어간다 / 골 바닥의 반너비, 골 옆면의 기울기, 날보다 이만큼 넘게 튀어나온 곳(귀 끝)은 두고 간다
     over: 0.45, give: 0.82,       // 1 이면 납작하게 붙는다. 조금 남겨야 겹친 부위(발, 목도리)의 앞뒤가 뒤바뀌지 않는다
     shade: 0.42,      // 골 속의 그늘
@@ -68,7 +68,6 @@
     const want = !G.dolls.some(star) && ((s.phase === 'close' && G.dolls.some((d) => d.grip)) || ((s.phase === 'rise' || s.phase === 'return') && s.held)) ? 1 : 0, dt = Math.min(Math.max(s.time - (U.t || 0), 0), 0.1); U.t = s.time;
     U.uSk.value += (want - U.uSk.value) * (1 - Math.exp(-dt * 7));
   };
-  P.softSink = () => U.uSk.value * SK.sink;
   P.softRest = () => { U.uSc.value[3] = 0; };      // 다른 장면(인형 그림 찍기)에는 집게가 없다
 
   let A = null, Q = null;

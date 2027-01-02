@@ -439,7 +439,7 @@
           idx.push(b, b + 1, b + 2, b, b + 2, b + 1);        // 앞뒤 어느 쪽에서도 보이게 두 번
         }
       }
-      return geoOf(pos, nor, uv, idx, col);
+      const g = geoOf(pos, nor, uv, idx, col); g.userData.hair = true; return g;      // 털은 겉으로 치지 않는다(claw_fit.js)
     }
     const WHITE1 = new THREE.Color(1, 1, 1);
     const shade = (p, r, k) => { const u = Math.min(Math.max((p.y / r + 1.05) / 0.95, 0), 1); return k * (0.78 + 0.22 * u * u * (3 - 2 * u)); };

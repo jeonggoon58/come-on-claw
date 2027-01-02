@@ -13,6 +13,7 @@
     '달 탑': 'Moon Tower',
   });
   const SK = P.skin, T = P.T, KEY = 'pocketCrane.tower', DAY_GOLD = 40, STEP = 1 / 120, TAU = Math.PI * 2;
+  const PRICE = 20;
   const TOP = 50, FLAGS = [10, 20, 30, 40, 50], NAMES = { 0: '출발', 10: '가게 지붕', 20: '구름', 30: '무지개', 40: '별밤', 50: '달' };
   const PRIZE = { 10: { gold: 100 }, 20: { item: 'lens', n: 1 }, 30: { item: 'key', n: 1 }, 40: { item: 'candy', n: 2 }, 50: { furni: 'moontower' } };
 
@@ -80,7 +81,7 @@
     const best = num(o.best), v2 = o.v === 2;
     return { v: 2, best, plays: num(o.plays), flag: Math.min(TOP, Math.floor((v2 ? num(o.flag) : best) / 10) * 10),
       z: v2 ? (Array.isArray(o.z) ? o.z.filter((n) => FLAGS.includes(n)) : []) : [20, 30, 40].filter((n) => n <= num(o.m)),
-      d: String(o.d || ''), g: num(o.g), c: o.c ? 1 : 0, n: v2 ? num(o.n) : num(o.g), p: num(o.p) };
+      d: String(o.d || ''), g: num(o.g), c: o.c ? 1 : 0, n: v2 ? num(o.n) : num(o.g), p: num(o.p), paid: o.paid ? 1 : 0 };
   }
   let D = parse({ v: 2 });
   if (!P.autoTest) try {
@@ -94,6 +95,7 @@
       const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw) return;
       const o = parse(raw);
       D.best = Math.max(D.best, o.best); D.flag = Math.max(D.flag, o.flag); D.plays = Math.max(D.plays, o.plays);
+      D.paid = o.paid;      // 낸 판을 썼는지는 적혀 있는 것이 맞다
       for (const n of o.z) if (!D.z.includes(n)) D.z.push(n);
       if (o.d === D.d) { D.g = Math.max(D.g, o.g); D.c = Math.max(D.c, o.c); D.n = Math.max(D.n, o.n); } else if (o.d > D.d) { D.d = o.d; D.g = o.g; D.c = o.c; D.n = o.n; }
     } catch (e) { /* 가진 것으로 한다 */ }
@@ -105,6 +107,15 @@
     if (D.d !== n) { D.d = n; D.g = 0; D.c = 0; D.n = 0; save(); }
   }
   const left = () => { roll(); return Math.max(0, DAY_GOLD - D.g); };
+  const gold = () => P.me ? P.me.gold : 0;
+  const can = () => !!D.paid || !P.me || gold() >= PRICE;
+  function pay() {
+    sync();
+    if (D.paid) return true;
+    if (P.me && !P.me.pay(PRICE)) return false;
+    D.paid = 1; save();
+    return true;
+  }
   function stacked(n) {
     roll();
     const got = { gold: Math.min(n, left()), coin: 0 };
@@ -344,7 +355,8 @@
   const built = (n) => Array.from({ length: n }, (_, i) => ({ t: typeAt(i), r: R0, sq: 0, sv: 0 }));
   function nextSpec() { G.p = spec(G.seed, G.i, G.S.h); }
   function newGame(from, again) {
-    sync(); D.plays++; save(); setSeq(D.plays);
+    if (!pay()) { mapCard(); return; }
+    D.plays++; save(); setSeq(D.plays);
     const S = G.S = fresh(Math.min(TOP, from || 0));
     G.seed = D.plays * 104729 + 11; G.i = 0; G.doll = S.h; G.dolls = built(S.h); nextSpec();
     G.loose = []; G.sat = []; G.phase = 'aim'; G.t = 0; G.ph = -0.6; G.amp = G.p.A; G.cx = 0; G.cx0 = 0; G.camX = 0; G.enter = -0.7; G.big = null; G.flash = 0; G.fall = null; G.toast = 0;
@@ -387,6 +399,7 @@
     const t = typeAt(G.doll), s = spr(t, G.p.r), headCm = (G.baseY - G.hang) / G.U + G.cam, y = headCm - s.hc;
     G.fall = { t, r: G.p.r, x: G.cx, x0: G.cx, y, y0: y, vy: 0, drift: G.p.drift };
     G.phase = 'fall'; G.hint.hidden = true;
+    if (D.paid) { sync(); D.paid = 0; save(); }
   }
   function puff(x, y, n, spread, kind) {
     for (const p of G.parts) {
@@ -768,6 +781,10 @@
   }
   const x = () => '<button class="sk-round x" data-tw="close" aria-label="' + T('닫기') + '">' + SK.ic('x') + '</button>';
   const show = (html, cls) => { G.card.innerHTML = '<div class="box u ' + cls + '">' + html + '</div>'; G.card.hidden = false; G.shown = performance.now(); };
+  const costTag = () => D.paid ? '' : '<span class="u-cost" aria-label="' + T('골드') + ' ' + PRICE + '">' + goldIc() + PRICE + '</span>';
+  const playBtn = (t, a, o) => SK.btn(T(t), 'data-tw="' + a + '"' + (can() ? '' : ' disabled'), Object.assign({ cost: costTag() }, o));
+  const purse = () => P.store && P.me ? '<p class="tw-purse">' + P.store.goldPill() + (can() ? '' : '<em>' + T('골드 {n} 부족', { n: PRICE - gold() }) + '</em>') + '</p>' : '';
+  const lobbyBtn = () => SK.btn(T('로비'), 'data-tw="close"', { q: 1, ic: 'home' });
   const itemName = (id) => { const it = P.store && P.store.item(id); return it ? it.name : id; };
   const goldIc = () => P.store ? P.store.coin : '', coinIc = () => P.coins ? P.coins.icon : '';
   const moonSvg = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffe28a" stroke="#d99a2b" stroke-width="2"/><circle cx="14" cy="15" r="3.500" fill="#f2c25a"/><circle cx="25" cy="25" r="5" fill="#f2c25a"/><circle cx="26" cy="12" r="2" fill="#f2c25a"/></svg>';
@@ -803,11 +820,11 @@
     const row = (pic, t, s, end, done) => SK.row({ pic, t, s, end: done ? SK.DONE : end, cls: done ? 'done' : '' });
     show(x() + '<h2 class="fit1">' + T('인형 탑 쌓기') + '</h2>' + mapHtml() +
       '<div class="u-list">' + row(coinIc(), T('오늘 10층 쌓기'), Math.min(10, D.n) + '/10', T('코인 +1'), D.c) + row(goldIc(), T('1층에 골드 1'), '', T('{n} 남음', { n: goldLeft }), !goldLeft) +
-      '</div><div class="u-btns">' + SK.btn(T('시작'), 'data-tw="start"') + (D.flag ? SK.btn(T('처음부터'), 'data-tw="zero"', { q: 1 }) : '') + '</div>', 'tw-start');
+      '</div>' + purse() + '<div class="u-btns">' + playBtn('시작', 'start') + (D.flag ? '<div class="u-2">' + playBtn('처음부터', 'zero', { q: 1 }) + lobbyBtn() + '</div>' : lobbyBtn()) + '</div>', 'tw-start');
   }
   function moonCard() {
     G.state = 'moon'; G.playing = false;
-    show(x() + '<h2 class="fit1">' + T('{f} 도착', { f: T('달') }) + '</h2><div class="tw-moon">' + furniPic() + '</div><p class="u-big fit1">' + T('달 탑') + '</p><p class="u-note fit1">' + T('내 방에 도착') + '</p><div class="u-btns">' + SK.btn(T('계속 쌓기'), 'data-tw="on"') + '</div>', 'tw-result');
+    show(x() + '<h2 class="fit1">' + T('{f} 도착', { f: T('달') }) + '</h2><div class="tw-moon">' + furniPic() + '</div><p class="u-big fit1">' + T('달 탑') + '</p><p class="u-note fit1">' + T('내 방에 도착') + '</p><div class="u-btns">' + SK.btn(T('계속 쌓기'), 'data-tw="on"') + lobbyBtn() + '</div>', 'tw-result');
     snd('open');
   }
   function finish() {
@@ -823,7 +840,7 @@
     show(x() + '<h2 class="fit1">' + farText(peak) + '</h2>' +
       '<div class="tw-score"><span class="tw-pal">' + faceOf(top) + '</span><div><b>' + T('{n}층', { n: peak }) + '</b><small>' + T('최고 기록') + ' ' + T('{n}층', { n: D.best }) + '</small>' + (fresh1 ? '<em>NEW</em>' : '') + '</div></div>' +
       list +
-      '<div class="u-btns">' + SK.btn(T('다시'), 'data-tw="again"', { ic: 'again' }) + SK.btn(T('지도'), 'data-tw="map"', { q: 1 }) + '</div>', 'tw-result');
+      purse() + '<div class="u-btns">' + playBtn('다시', 'again', { ic: 'again' }) + '<div class="u-2">' + SK.btn(T('지도'), 'data-tw="map"', { q: 1 }) + lobbyBtn() + '</div></div>', 'tw-result');
     snd('open');
   }
 
@@ -834,6 +851,7 @@
     window.removeEventListener('resize', g.onSize); document.removeEventListener('visibilitychange', g.onSee); document.removeEventListener('keydown', g.onKey);
     if (P.roomOver === g.over) P.roomOver = g.prevOver;
     g.el.remove();
+    if (P.bgm) P.bgm.play('lobby');
     if (g.o.done) try { g.o.done(); } catch (e) { /* 닫는 일은 끝났다 */ }
   }
   function back() {
@@ -875,6 +893,7 @@
       if (!b || !G) return;
       if (G.card.contains(b) && (G.state === 'result' || G.state === 'moon') && performance.now() - G.shown < 800) return;      // 떨어뜨리려고 연타하던 손가락
       const a = b.dataset.tw;
+      if ((a === 'start' || a === 'zero') && performance.now() - G.shown < 500) return;      // 두 번 톡톡 누른 손에 골드가 나가지 않게
       if (a === 'start') newGame(D.flag);
       else if (a === 'zero') newGame(0);
       else if (a === 'again') newGame(G.S.base, true);
@@ -893,11 +912,13 @@
     setSeq(D.plays + 1); G.S = fresh(0); nextSpec();
     layout(); mapCard();
     G.raf = requestAnimationFrame(frame);
+    if (P.bgm) P.bgm.play('tower');
     snd('open');
   }
 
+  if (!P.autoTest && P.bgm && P.bgm.prep) setTimeout(() => { if (!P.bgm.off()) P.bgm.prep('tower').catch(() => {}); }, 6000);
   P.tower = {
-    open, back, close, left, sub, coin, sim, LIMIT, SEG, SKILL,
+    PRICE, open, back, close, left, sub, coin, sim, LIMIT, SEG, SKILL,
     get best() { return D.best; }, get flag() { return D.flag; }, get on() { return !!G; },
     data: () => Object.assign({}, D, { z: D.z.slice() }),
     drop, _g: () => G, _draw: () => { if (G) draw(); }, _run(sec, quiet) { for (let i = 0; G && G.playing && i < sec / STEP - 0.5; i++) step(STEP); if (G && !quiet) draw(); },      // 자동 점검·사진용

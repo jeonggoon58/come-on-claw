@@ -50,7 +50,7 @@
     }
     function spots(key, max) {
       if (!P.whereIs || !P.me) return '';
-      if (key === 'quilty') return !P.secret ? '' : P.secret.open() && P.goSecret ? '<button type="button" class="u-go q dx-go" data-secret="1">' + P.T('비밀 기계') + '</button>' : '<span class="u-tag dx-go">' + (P.secret.open() ? P.T('비밀 기계') : P.T('스테이지 1~5 인형 {n}/{all}', { n: P.secret.met(), all: P.secret.total })) + '</span>';
+      if (key === 'quilty') return !P.secret ? '' : P.secret.open() && P.goRound ? '<button type="button" class="u-go q dx-go" data-secret="1">' + P.T('비밀 기계') + '</button>' : '<span class="u-tag dx-go">' + (P.secret.open() ? P.T('비밀 기계') : P.T('스테이지 1~5 인형 {n}/{all}', { n: P.secret.met(), all: P.secret.total })) + '</span>';
       const W = P.whereIs(key), top = P.admin && P.admin.on ? P.ROUNDS.length : P.me.cleared(), L = W.filter((w) => w.i <= top).sort((a, b) => b.n - a.n || b.i - a.i).slice(0, max), nm = (w) => P.roundName(w.i) + (w.n > 1 ? '<u>x' + w.n + '</u>' : '');
       if (!L.length) return W.length ? '<span class="u-tag dx-go">' + P.T('{r}부터', { r: P.roundName(W[0].i) }) + '</span>' : '';
       return L.map((w) => P.goRound ? '<button type="button" class="u-go q dx-go" data-go="' + w.i + '" aria-label="' + P.T('{r} 라운드로 가기', { r: P.roundName(w.i) }) + '">' + nm(w) + '</button>' : '<span class="u-tag dx-go">' + nm(w) + '</span>').join('');

@@ -24,7 +24,7 @@
     const v = R.canvas, ins = P.roomInset ? P.roomInset() : { t: 0, b: 0 }, k = v.height / Math.max(1, v.clientHeight), top = ins.t * k, vh = v.height - (ins.t + ins.b) * k, want = w / PH;
     let sw = v.width, sh = sw / want; if (sh > vh) { sh = Math.min(v.height, vh * 1.12); sw = Math.min(v.width, sh * want); }
     const sx = (v.width - sw) / 2, sy = Math.max(0, Math.min(v.height - sh, top + (vh - sh) / 2));
-    R.renderer.render(R.scene, R.camera);      // 그린 바로 그 순간에만 캔버스를 베낄 수 있다
+    if (P.roomLiveNow) P.roomLiveNow.cheese(); R.renderer.render(R.scene, R.camera);      // 그린 바로 그 순간에만 캔버스를 베낄 수 있다
     q.imageSmoothingQuality = 'high'; const s = Math.max(w / sw, PH / sh); q.drawImage(v, sx, sy, sw, sh, IN + (w - sw * s) / 2, IN + (PH - sh * s) / 2, sw * s, sh * s);
   }, who ? T('{name}의 방', { name: who }) : T('내 방'), room);
 

@@ -462,7 +462,6 @@ window.PC.TR = {
   "집게 장인": "Empu Capit",
   "제법 하는 집게": "Capit Lumayan",
   "새내기 집게": "Capit Pemula",
-  "불러오는 중": "Memuat",
   "처음 화면": "Layar Awal",
   "문의": "Bantuan",
   "계정에 저장됩니다": "Tersimpan di akun",
@@ -478,7 +477,6 @@ window.PC.TR = {
   "내 방": "Kamarku",
   "로비": "Lobi",
   "사진": "Foto",
-  "플레이": "Main",
   "도감": "Koleksi",
   "스테이지": "Stage",
   "소원별 완성!": "Bintang Harapan utuh!",
@@ -810,7 +808,6 @@ window.PC.TR = {
   "왕관 집게": "Mahkota",
   "황금 집게": "Emas",
   "기계 하나가 <b>스테이지</b> 하나예요. 옆으로 밀면 다음 기계가 보여요.": "Satu mesin itu satu <b>stage</b>. Geser buat lihat mesin berikutnya.",
-  "이걸 누르면 바로 <b>다음 라운드</b>로 가요. 코인을 하나 써요.": "Ketuk ini buat langsung ke <b>round berikutnya</b>. Pakai satu koin.",
   "<b>코인</b>은 여기서 봐요. 10분에 하나씩 20개까지 채워져요.": "<b>Koinmu</b> ada di sini. Terisi satu tiap 10 menit, sampai 20.",
   "<b>상점</b>에서는 골드로 아이템과 가구를 사요.": "Di <b>toko</b> kamu bisa beli item dan perabot pakai gold.",
   "지금까지 뽑은 인형은 <b>도감</b>에 모여 있어요.": "Semua boneka yang kamu dapat ada di <b>koleksi</b>.",
@@ -1436,6 +1433,10 @@ window.PC.TR = {
   "공주 거울": "Cermin Putri",
   "자랑하기": "Pamerkan",
   "버전 {v}": "Versi {v}",
-  "인터넷 연결을 확인하세요": "Cek koneksi internetmu"
+  "인터넷 연결을 확인하세요": "Cek koneksi internetmu",
+  "게임시작": "Main",
+  "{r} 라운드 시작": "Mulai {r}",
+  "이걸 누르면 <b>다음 라운드</b>가 보여요. 시작할 때 코인을 하나 써요.": "Ketuk ini buat lihat <b>round berikutnya</b>. Mulainya pakai satu koin.",
+  "로딩중": "Memuat"
 };
 window.PC.NICKS = ["Beruang Bobo", "Kucing Manis", "Rubah Ceria", "Panda Gembul", "Bebek Mungil", "Kelinci Imut", "Koala Santai", "Paus Pemalu", "Rusa Lincah", "Tupai Jahil", "Awan Lembut", "Mochi Empuk", "Puding Imut", "Donat Gemas", "Bintang Mini", "Bulan Bobo", "Pipi Gembul", "Anak Gajah", "Singa Lucu", "Hiu Ramah", "Naga Cilik", "Landak Lugu", "Piyik Riang", "Kue Cokelat"];

@@ -21,20 +21,6 @@
   const PLATE = '<svg class="lb-pl" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">' + ['<path d="M22 53H218Q236 53 236 37Q236 21 218 21C192 21 178 19 166 12C148 1 92 1 74 12C62 19 48 21 22 21Q4 21 4 37Q4 53 22 53Z" '].map((d) => d + 'fill="#c98e78" stroke="#c98e78" stroke-width="10" transform="translate(0 1.500)"/>' + d + 'fill="#ffe6cf" stroke="#ffe9d2" stroke-width="7"/>' + d + 'fill="url(#mNight)"/>').join('') + '<path d="M70 18.500C92 5 148 5 170 18.500" fill="none" stroke="#9a83e2" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>';
   P.crest = { HAT, PLATE, DEFS, lg };
 
-  const LD = window.LOADING, T = P.T;
-  function sign(to) {
-    let n = 1, name = '', tag = '';
-    if (to === 'lobby') name = T('로비');
-    else if (to === 'room') name = T('내 방');
-    else if (to === 'tower') name = T('인형 탑');
-    else if (to === 'tutor') name = T('연습');
-    else if (to && to.secret >= 0) { n = 99; name = T('비밀 기계'); tag = P.secret ? P.secret.name(to.secret) : ''; }
-    else if (to && to.round >= 0 && P.ROUNDS[to.round]) { n = P.ROUNDS[to.round].st; name = P.STAGES[n - 1].name; tag = P.roundName(to.round); }
-    if (!name) return '';
-    const art = PLATE + '<span class="cv-hat">' + (HAT[n] || HAT[1])() + '</span>', used = new Set((art.match(/url\(#\w+/g) || []).map((s) => s.slice(5)));
-    const defs = DEFS.match(/<linearGradient.*?<\/linearGradient>/g).filter((g) => used.has(/id="(\w+)"/.exec(g)[1])).join('');
-    return ('<svg width="0" height="0" style="position:absolute"><defs>' + defs + '</defs></svg>' + art).replace(/url\(#/g, 'url(#cv-').replace(/ id="/g, ' id="cv-') + '<b class="fit1">' + name + '</b>' + (tag ? '<em>' + tag + '</em>' : '');
-  }
-  const bare = { on: () => false, full: () => false, go: (to, f) => f(), swap: (to, f) => f(), done: (f) => f && f(), after: (f) => f() };
-  P.cover = LD ? { on: LD.on, full: LD.full, go: (to, f) => LD.show(sign(to), f, true), swap: (to, f) => LD.show(sign(to), f), done: LD.done, after: LD.after } : bare;
+  const LD = window.LOADING, bare = { on: () => false, full: () => false, go: (f) => f(), swap: (f) => f(), done: (f) => f && f(), after: (f) => f() };
+  P.cover = LD ? { on: LD.on, full: LD.full, go: (f) => LD.show(f, true), swap: (f) => LD.show(f), done: LD.done, after: LD.after } : bare;
 })();

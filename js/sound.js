@@ -57,7 +57,7 @@ PC.initSound = function (G) {
   }
 
   function build() {
-    ctx = new AC();
+    ctx = window.SOFT ? window.SOFT.audio('fx') : new AC();      // 로비와 같은 소리 장치(soft_page.js)
     ctx.onstatechange = settle;
     master = ctx.createGain();
     master.gain.value = 0.8;
@@ -90,7 +90,11 @@ PC.initSound = function (G) {
   }
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, wake, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); else if (ctx) wake(); });
-  window.addEventListener('pagehide', rest);
+  window.addEventListener('pagehide', (e) => {
+    if (!e.soft) { rest(); return; }
+    dead = true;      // 창은 그대로 남는다(soft_page.js): 소리 장치는 두고 이 화면의 소리만 끊는다
+    if (ctx) { ctx.onstatechange = null; motor.src.stop(); winch.src.stop(); master.disconnect(); }
+  });
 
   function paint() {
     btn.textContent = muted ? '🔇' : '🔊';

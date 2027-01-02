@@ -26,7 +26,8 @@
   }
 
   const VER = 'd24', stuck = {};
-  const add = (css) => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }, paste = (id, css) => { if (!stuck[id]) { stuck[id] = 1; add(css); } };
+  let gone = false; addEventListener('pagehide', (e) => { if (e.soft) gone = true; });
+  const add = (css) => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }, paste = (id, css) => { if (!gone && !stuck[id]) { stuck[id] = 1; add(css); } };
   const BLANK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%239a86c4' opacity='.26'%3E%3Ccircle cx='28' cy='30' r='14'/%3E%3Ccircle cx='72' cy='30' r='14'/%3E%3Cellipse cx='50' cy='55' rx='34' ry='32'/%3E%3C/g%3E%3C/svg%3E\")";
   const blank = () => paste('', '.pic{display:block;width:1.3em;height:1.3em;margin:0 auto;background:' + BLANK + ' center/contain no-repeat}');
   let base = null, store = null;
@@ -180,7 +181,7 @@
       going = true;
       await openStore();
       let rest = 0;
-      while (need.length) {
+      while (need.length && !gone) {
         const old = base && need.find((q) => !q.read);
         if (old) {
           old.read = true;
@@ -197,7 +198,7 @@
         try { css = shoot(w.t, w.odd, w.id); if (base) write(w.id, css); } catch (e) { css = '.pic-' + w.id + '{background-image:none}.pic-' + w.id + '::before{content:"' + w.t.icon + '"}'; warn(e); }
         paste(w.id, css);
       }
-      close3(); going = false;
+      if (!gone) close3(); going = false;
     }
     return (t, st, odd, now) => {      // odd = 색이 다른 인형. st 는 늘 1(부르는 모양만 남겼다). now 는 위의 급한 정도(true = 2)
       if (!t || t.star) return '';

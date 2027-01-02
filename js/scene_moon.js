@@ -258,7 +258,7 @@ PC.initScene = function (G) {
   }
 
   const LERPED = ['gx', 'gz', 'sx', 'sz', 'clawY'];
-  const prevS = {}, curS = {}, prevQ = new THREE.Quaternion(), prevT = [0, 0, 0];      // 집게의 자세와 손가락의 각도도 섞는다
+  const prevS = {}, curS = {}, prevQ = new THREE.Quaternion(), prevT = [0, 0, 0], drawT = [0, 0, 0];      // 집게의 자세와 손가락의 각도도 섞는다
   let hasPrev = false;
   function snapshot() {
     for (const k of LERPED) prevS[k] = state[k];
@@ -293,7 +293,7 @@ PC.initScene = function (G) {
     CABLE.draw(cableIn);
     const idleNow = s.phase === 'idle';        // 디자인(8판): 상태 고리 색
     if (idleNow !== ringIdle) { ringIdle = idleNow; ringMat.color.setHex(idleNow ? hex(MINT) : 0xffd84d); }
-    for (let i = 0, k = SOFT ? window.PC.softSink() : 0; i < 3; i++) { const t = a < 1 ? lerp(prevT[i], tips[i].th, a) : tips[i].th; prongs[i].rotation.z = k ? Math.max(t - k, Math.min(t, G.rig.SHUT_TH)) : t; }
+    for (let i = 0; i < 3; i++) { const t = a < 1 ? lerp(prevT[i], tips[i].th, a) : tips[i].th; drawT[i] = prongs[i].rotation.z = t; }
     for (const d of dolls) {
       if (a < 1 && d.pq) {             // 방금 생긴 인형은 직전 값이 없으므로 그대로 그린다
         d.mesh.position.set(lerp(d.px, d.x, a), lerp(d.py, d.y, a), lerp(d.pz, d.z, a));
@@ -311,6 +311,7 @@ PC.initScene = function (G) {
       }
       if (SOFT) window.PC.softPose(G, d);
     }
+    if (window.PC.clawFit) window.PC.clawFit(G, claw, prongs, drawT);      // 그려진 인형의 겉에 얹히게 손가락을 벌리고 인형을 비켜 그린다(claw_fit.js)
     if (SOFT) window.PC.softTouch(G, claw, prongs);
   }
 

@@ -6,7 +6,7 @@
   const KEEP = (location.search.match(/[?&](release=1|off=[\w,%]+)/g) || []).map((s) => s.slice(1));
   const link = (page, first) => { const l = (first ? [first] : []).concat(KEEP); return page + (l.length ? '?' + l.join('&') : ''); };
   const ROOM_URL = link('index.html', 'at=lobby'), SK = P.skin, Q = P.quest, ME = P.me, ST = P.store, CO = P.coins, AD = P.admin || { on: false, see() {} };
-  const KEY = 'pocketCrane.round', cover = P.cover || { go: (to, f) => f(), done() {} };      // 로딩 화면(cover.js). 시험 화면에는 없다
+  const KEY = 'pocketCrane.round', cover = P.cover || { go: (f) => f(), done() {} };      // 로딩 화면(cover.js). 시험 화면에는 없다
   const T = P.T;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -110,6 +110,7 @@
 
     const inBox = (d) => !!d && dolls.indexOf(d) >= 0;
     const clock = P.initClock ? P.initClock(G) : null, again = () => { if (clock) clock.reset(); };      // 별 하나에 30초. 새로 잡을 차례가 되면 again()
+    let quick = false;      // 로비의 시작 카드에서 왔다
     let from = null;      // 누를 때 목표마다 출구까지의 거리. 못 뽑았어도 2.5cm 넘게 끌려왔으면 알려 준다
     const toExit = (d) => Math.hypot(Math.max(d.x - CH_X, 0), Math.max(CH_Z - d.z, 0));
     const remain = () => goals.filter(inBox);
@@ -134,7 +135,7 @@
     function goTo(i) {
       if (SEC || LIST[i].st === P.stageNow) { begin(i); return; }
       mode = 'boot'; live = false;
-      cover.go({ round: i }, () => P.hop(link('design.html', 'round=' + (i + 1))));
+      cover.go(() => P.hop(link('design.html', 'round=' + (i + 1))));
     }
     function openTale(kind, n, then) {
       tale = { kind, n, p: 0, then };
@@ -158,8 +159,13 @@
       if (G.autoTest && !G.autoCard) return;      // 자동 시험은 시작 카드를 건너뛴다
       if (/[?&](round|secret)=\d+/.test(location.search)) P.setUrl(location.search.replace(/([?&](?:round|secret)=)\d+/, '$1' + (i + 1)));
       const st = SEC ? 99 : o.st;
-      if (!G.autoTest && !heard(st) && !(ghost() && saw(st))) { openTale('story', st, () => { sawTale(st); openCard('intro'); }); return; }
-      if (ready_) cardEl.hidden = true; else openCard('intro');
+      if (!G.autoTest && !heard(st) && !(ghost() && saw(st))) { openTale('story', st, () => { sawTale(st); intro(); }); return; }
+      if (ready_) cardEl.hidden = true; else intro();
+    }
+    function intro() {
+      if (!quick) { openCard('intro'); return; }
+      quick = false; cardEl.hidden = true; cardKind = 'intro'; mode = 'intro';
+      (cover.after || ((f) => f()))(() => { if (live && mode === 'intro') try { pay('go'); } catch (e) { kill(e); } });
     }
 
     const stage = () => SEC ? 99 : LIST[idx].st;      // 비밀 기계는 끝까지 온 사람의 것이라 뒤 스테이지로 친다
@@ -186,7 +192,7 @@
       let o = null; try { o = JSON.parse(localStorage.getItem('pocketCrane.tower')); } catch (e) { /* 아직 안 해 봤다 */ }
       const best = Math.max(0, Math.floor(o && o.best) || 0), n = new Date(), two = (v) => String(v).padStart(2, '0'), day = n.getFullYear() + '-' + two(n.getMonth() + 1) + '-' + two(n.getDate());
       const s = best > 50 ? T('달 너머 {n}층', { n: best - 50 }) : best === 50 ? T('{f} 도착', { f: T('달') }) : T('{f}까지 {n}층', { f: T('달'), n: 50 - best });
-      return SK.row({ btn: 1, attr: 'data-act="tower"', pic: SK.ic('tower'), dot: '#3fb79f', t: T('인형 탑 쌓기'), s, end: '<span style="display:flex;align-items:center;gap:6px">' + (o && o.d >= day && o.c ? '' : T('코인 +1')) + SK.CHEV + '</span>' });
+      return SK.row({ btn: 1, attr: 'data-act="tower"', pic: SK.ic('tower'), dot: '#3fb79f', t: T('인형 탑 쌓기'), s, end: '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">' + (o && o.d >= day && o.c ? '' : T('코인 +1')) + '<span class="u-go">' + P.store.money(20) + '</span></span>' });      // 20 = tower.js 의 PRICE
     };
     let askBell = false;      // 알림을 아직 켜지 않은 앱에서만 줄이 보인다
     function emptyDraw() {
@@ -227,7 +233,7 @@
         const nt = !SEC && !G.autoTest && P.tutor ? P.tutor.note(idx, LIST, icon(o), tip) : '';      // 처음 나오는 것은 그림과 한 줄로
         h = '<h2>' + rname(idx) + '</h2>' + hero + '<div class="u-big fit1">' + T('{name} 뽑기', { name: esc(what(o)) }) + '</div><div class="u-stars">' + stars(o.tries, o.tries) + '</div>' +
           (o.boss ? '<div class="u-prize">' + SK.GIFT + T('도전 라운드') + (idx + 1 > cleared() ? (ME.prize(idx).coin ? CO.icon + '+' + ME.prize(idx).coin : '') + ST.coin + '+' + ME.prize(idx).gold : '') + '</div>' : '') + (nt || (tip ? '<p class="u-note two">' + tip.replace(/<br>/g, ' ') + '</p>' : '')) +
-          '<div class="u-btns">' + SK.btn(T('시작'), 'data-act="go"', { cost: cost() }) + skipBtn() + '</div>';
+          '<div class="u-btns">' + SK.btn(T('{r} 라운드 시작', { r: rname(idx) }), 'data-act="go"', { cost: cost() }) + skipBtn() + '</div>';
       } else if (kind === 'won') {
         const last = idx + 1 >= N, end = !SEC && (idx + 1) % P.PER === 0;
         const main = end || (SEC && last && (ghost() ? !saw('end') : !P.secret.told(2))) ? SK.btn(T('스토리 보기'), 'data-act="end"') : last ? SK.btn(T('라운드 선택'), 'data-act="list"', { ic: 'flag' }) : SK.btn(T('다음'), 'data-act="next"');
@@ -293,7 +299,7 @@
         if (act === 'leave') { stepBack(); return; }
         if (act === 'brag') { showOff(b); return; }
         if (act === 'home') { e.preventDefault(); rest(leave); return; }
-        if (act === 'tower' || act === 'quests') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go(act === 'tower' ? 'tower' : 'lobby', () => P.hop('index.html?at=lobby&play=' + act)); return; }
+        if (act === 'tower' || act === 'quests') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go(() => P.hop('index.html?at=lobby&play=' + act)); return; }
         if (act === 'tale') {
           if (++tale.p < P.stageOf(tale.n)[tale.kind].length) { drawTale(); return; }
           const f = tale.then; tale = null; cardEl.hidden = true; f(); return;
@@ -317,7 +323,7 @@
       } catch (err) { kill(err); }
     });
 
-    function leave() { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go('lobby', () => P.backTo(ROOM_URL, 'index.html?at=lobby')); }
+    function leave() { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go(() => P.backTo(ROOM_URL, 'index.html?at=lobby')); }
     function showOff(b) {
       const o = LIST[idx], t = typeOf(o), S = P.stageOf(SEC ? 99 : o.st), name = nameOf(o), sub = S.name + ' · ' + rname(idx), say = P.dollLine ? P.dollLine(t) : '';
       b.disabled = true;
@@ -353,10 +359,10 @@
     const redraw = () => { menuEl.innerHTML = menuHtml(); menuEl.firstElementChild.classList.add('still'); };
     function showList(st) {
       st = st || LIST[idx].st;
-      menuEl.innerHTML = SEC ? box('<h2>' + P.SECRET.name + '</h2>' + SK.few(LIST, cleared(), icon, (i) => 'data-act="pick" data-i="' + i + '"'), 'back') : box('<h2>' + P.STAGES[st - 1].name + '</h2>' + SK.tabs(st, cleared(), (n) => 'data-act="st" data-s="' + n + '"') + SK.grid(LIST, cleared(), icon, (i) => 'data-act="pick" data-i="' + i + '"', st), 'back');
+      menuEl.innerHTML = SEC ? box('<h2>' + P.SECRET.name + '</h2>' + SK.few(LIST, cleared(), (i) => 'data-act="pick" data-i="' + i + '"'), 'back') : box('<h2>' + P.STAGES[st - 1].name + '</h2>' + SK.tabs(st, cleared(), (n) => 'data-act="st" data-s="' + n + '"') + SK.grid(LIST, cleared(), (i) => 'data-act="pick" data-i="' + i + '"', st), 'back');
       menuEl.firstElementChild.classList.add('still');
       const now = menuEl.querySelector('.rg-c.now'), rows = menuEl.querySelector('.rg');
-      if (now && !SEC) rows.scrollTop = Math.max(now.offsetTop - rows.offsetTop - 120, 0);
+      if (now && !SEC) rows.scrollTop = Math.max(now.parentNode.offsetTop - rows.offsetTop - 120, 0);
     }
     function openMenu() {
       if (!live || menuOpen || state.dex || !cardEl.hidden || mode === 'boot') return;
@@ -376,6 +382,7 @@
       const b = e.target.closest && e.target.closest('[data-act]'), act = b ? b.getAttribute('data-act') : e.target === menuEl ? 'resume' : '';
       try {
         const qt = e.target.closest && e.target.closest('[data-qt]'); if (qt) { Q.tab(qt); return; }      // 퀘스트 창의 탭(로비는 home.js 가 부른다)
+        const qc = e.target.closest && e.target.closest('[data-qc]'); if (qc) { Q.collect(qc, () => { if (G.ding) G.ding('great'); }); return; }
         if (act === 'resume') closeMenu();
         else if (act === 'leave' || act === 'home') { e.preventDefault(); rest(leave); }
         else if (act === 'snd') { snd.dispatchEvent(new Event('pointerdown', { cancelable: true })); redraw(); if (P.bgm) P.bgm.sync(); }
@@ -383,7 +390,7 @@
         else if (act === 'list') showList();
         else if (act === 'st') showList(+b.getAttribute('data-s'));
         else if (act === 'back') redraw();
-        else if (act === 'tutor') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go('tutor', () => P.hop(link('design.html', 'tutor=1&stage=1'))); }
+        else if (act === 'tutor') { if (P.bgm) P.bgm.fade(); mode = 'boot'; live = false; cover.go(() => P.hop(link('design.html', 'tutor=1&stage=1'))); }
         else if (act === 'quest') menuEl.innerHTML = box('<h2>' + T('퀘스트') + '</h2>' + Q.html(), 'back');
         else if (act === 'again' || act === 'pick' || act === 'skip') rest(() => { mode = 'play'; closeMenu(); goTo(act === 'pick' ? +b.getAttribute('data-i') : act === 'skip' ? Math.min(idx + 1, N - 1) : idx); });
       } catch (err) { kill(err); }
@@ -448,6 +455,7 @@
       }
       if (mode === 'boot') {
         const ask = SEC ? P.secret.now : parseInt((/[?&]round=(\d+)/.exec(location.search) || [])[1], 10);
+        try { const g = sessionStorage.getItem('pocketCrane.go'); sessionStorage.removeItem('pocketCrane.go'); quick = !!g && !G.autoTest && g === (SEC ? 'secret=' : 'round=') + ask; } catch (e) { /* 시작 카드를 띄운다 */ }
         begin(Math.min(ask >= 1 ? ask - 1 : cleared(), N - 1));
         cover.done();      // 시작 카드까지 나왔다: 로딩 화면을 걷는다
         return;

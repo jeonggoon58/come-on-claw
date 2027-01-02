@@ -186,14 +186,16 @@
     return { data: mix, rate: RATE, sec, gain: g, busy };
   }
 
+  const WIN = window.SOFT, shelf = WIN ? WIN.songs : new Map();
   let ctx = null, out = null, src = null, want = null, now = null, made = {}, stopT = 0;
-  const prep = (name) => (made[name] = made[name] || record(name));      // 누르기 전에 미리 만들어 둔다
+  function keep(name, r) { shelf.delete(name); shelf.set(name, r); if (shelf.size > 3) shelf.delete([...shelf.keys()].find((k) => k !== 'lobby')); return r; }
+  const prep = (name) => (made[name] = made[name] || (shelf.has(name) ? Promise.resolve(shelf.get(name)) : record(name)).then((r) => keep(name, r)));      // 누르기 전에 미리 만들어 둔다
   let held = false;      // 광고가 나오는 동안(pay.js)
   const wake = () => { if (want && !off() && !held && !document.hidden) begin(); };
   function begin() {
     if (!AC) return;
     try {
-      if (!ctx) { ctx = new AC(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); }
+      if (!ctx) { ctx = WIN ? WIN.audio('music') : new AC(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); }
       clearTimeout(stopT);
       if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
       if (now === want) { level(VOL(want), 0.5); return; }
@@ -201,8 +203,8 @@
       if (src) { try { src.stop(); } catch (e) { /* 이미 멈춤 */ } src = null; }
       prep(name).then((r) => {
         if (now !== name || src) return;
-        const b = ctx.createBuffer(1, r.data.length, r.rate); b.getChannelData(0).set(r.data);
-        src = ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(out); src.start();
+        if (!r.buf) { r.buf = ctx.createBuffer(1, r.data.length, r.rate); r.buf.getChannelData(0).set(r.data); r.data = null; }
+        src = ctx.createBufferSource(); src.buffer = r.buf; src.loop = true; src.connect(out); src.start();
         out.gain.value = 0; if (!off()) level(VOL(name), 1.4);
       }).catch(() => { /* 음악 없이 계속한다 */ });
     } catch (e) { /* 음악 없이 계속한다 */ }
@@ -212,6 +214,13 @@
   function sync() { if (off() || held) hush(0.15); else wake(); }
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => setTimeout(sync, 0), true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(0.05); else sync(); });
-  window.addEventListener('pagehide', () => hush(0));
-  P.bgm = { off, set, pin, songs: SONGS, play(name) { want = SONGS[name] ? name : 'stage1'; if (AC && !off()) prep(name).catch(() => {}); sync(); }, prep, fade() { want = null; hush(0.3); }, hold(v) { held = !!v; sync(); }, sync, score, record, info: () => ({ want, now, state: ctx && ctx.state, gain: out && out.gain.value, on: !!src }) };
+  function bye() {
+    want = now = null; if (!ctx) return;
+    const t = ctx.currentTime, s = src, o = out, on = ctx.state === 'running' && !document.hidden;
+    o.gain.cancelScheduledValues(t); o.gain.setTargetAtTime(0, t, 0.02);
+    if (s && on) { s.onended = () => o.disconnect(); s.stop(t + 0.12); } else { if (s) s.stop(); o.disconnect(); }
+    if (document.hidden) ctx.suspend().catch(() => {});
+  }
+  window.addEventListener('pagehide', (e) => { if (e.soft) bye(); else hush(0); });
+  P.bgm = { off, set, pin, songs: SONGS, play(name) { want = SONGS[name] ? name : 'stage1'; if (AC && !off()) prep(name).catch(() => {}); sync(); }, prep, fade() { want = null; level(0, 0.3); }, hold(v) { held = !!v; sync(); }, sync, score, record, info: () => ({ want, now, state: ctx && ctx.state, gain: out && out.gain.value, on: !!src }) };
 })();

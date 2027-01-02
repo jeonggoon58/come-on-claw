@@ -65,7 +65,7 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* 아래에서 직접 복사하게 한다 */ } t.remove(); return ok;
   }
   function give(c) {
-    c.box(head + '<div class="mv-r">' + row('지금 데이터', all(), 'tint') + '</div><div class="nk" hidden><input id="mvOut" readonly aria-label="' + T('이전 코드') + '"></div><p class="u-note fit1 mv-n">' + T('옮길 곳에서 이 코드를 붙여넣으세요') + '</p>' + btns('불러오는 중', 'id="mvGo" disabled'), 'mv', c.back);
+    c.box(head + '<div class="mv-r">' + row('지금 데이터', all(), 'tint') + '</div><div class="nk" hidden><input id="mvOut" readonly aria-label="' + T('이전 코드') + '"></div><p class="u-note fit1 mv-n">' + T('옮길 곳에서 이 코드를 붙여넣으세요') + '</p>' + btns('로딩중', 'id="mvGo" disabled'), 'mv', c.back);
     const b = $('#mvGo'), f = $('#mvOut'); let code = '';
     make().then((o) => { code = o.code; if (!b.isConnected) return; $('.mv-r').innerHTML = row('지금 데이터', o.d, 'tint'); b.firstChild.textContent = T('코드 복사'); b.disabled = false; }).catch(() => { if (!b.isConnected) return; b.firstChild.textContent = T('코드 복사'); $('.mv-n').textContent = T('저장 기록을 읽지 못했습니다'); });      // 누르자마자 복사되게 미리 만든다
     b.addEventListener('click', async () => {

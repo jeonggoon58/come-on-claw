@@ -35,19 +35,23 @@
   const checkSvg = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="#ff5f9e" stroke="#fff6e8" stroke-width="2"/><circle cx="12" cy="12" r="7.8" fill="none" stroke="#ffd3e3" stroke-width="1" stroke-dasharray="2.4 2"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const GIFT = '<svg class="gbx" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10.5" width="18" height="11" rx="2" fill="#ff5f9e" stroke="#fff6e8" stroke-width="1.6"/><rect x="2" y="6.5" width="20" height="5.5" rx="1.8" fill="#ff85b4" stroke="#fff6e8" stroke-width="1.6"/><path d="M10 7h4v14h-4z" fill="#ffd34d"/><path d="M12 6.5C9 1 4.5 2.5 6 5.200c.8 1.400 3.5 1.5 6 1.300 2.5.2 5.200.1 6-1.300C19.5 2.5 15 1 12 6.5z" fill="#ffd34d" stroke="#e08f1d" stroke-width="1"/></svg>';      // 큰 상
-  function grid(list, done, icon, attr, stage) {
+  function grid(list, done, attr, stage) {
+    const free = !!(P.admin && P.admin.on), L = list.map((o, i) => i).filter((i) => list[i].st === stage);      // free: 관리자 모드에서는 아직 못 깬 곳도 연다
     let h = '<div class="rg">';
-    const gift = (o) => o.boss && P.quest ? '<u class="g">' + GIFT + '</u>' : '';      // 도전 라운드: 처음 깨면 큰 상
-    list.forEach((o, i) => {
-      if (o.st !== stage) return;
-      const ch = P.CHAPTERS[o.ch], nm = P.roundName(i);
-      if (i % 5 === 0) h += '<div class="rg-h fit1' + (i > done && !(P.admin && P.admin.on) ? ' lock' : '') + '">' + ch.name + '</div>';
-      const st = i < done ? 'done' : i === done ? 'now' : P.admin && P.admin.on ? 'free' : 'lock';      // free: 관리자 모드에서는 아직 못 깬 곳도 연다
-      h += st === 'lock' ? '<div class="rg-c lock"><span class="rg-i">' + ic('lock') + '</span><b>' + nm + '</b>' + gift(o) + '</div>'
-        : '<button type="button" class="rg-c ' + st + '" ' + attr(i) + ' aria-label="' + T(st === 'done' ? '라운드 {n} 클리어' : '라운드 {n} 플레이', { n: nm }) + '"><span class="rg-i om-ico">' + icon(o) + '</span><b>' + nm + '</b>' + (st === 'done' ? '<u>' + checkSvg() + '</u>' : gift(o)) + (o.count > 1 ? '<s>x' + o.count + '</s>' : '') + '</button>';
-    });
+    for (let k = 0; k < L.length; k += 5) {
+      const i0 = L[k];
+      h += '<div class="rg-r"><p class="rg-h fit1' + (i0 > done && !free ? ' lock' : '') + '">' + P.CHAPTERS[list[i0].ch].name + '</p><div class="rg-w" style="--f:' + Math.max(0, Math.min(4, done - i0)) / 4 + '">' + L.slice(k, k + 5).map((i) => {
+        const o = list[i], nm = P.roundName(i), st = i < done ? 'done' : i === done ? 'now' : free ? 'free' : 'lock', cls = '"rg-c ' + st + (o.boss ? ' boss' : '') + '"', gift = o.boss && st !== 'done' ? '<u class="g">' + GIFT + '</u>' : '';      // 도전 라운드: 처음 깨면 큰 상
+        return st === 'lock' ? '<div class=' + cls + '><b>' + nm + '</b>' + ic('lock') + gift + '</div>'
+          : '<button type="button" class=' + cls + ' ' + attr(i) + ' aria-label="' + T(st === 'done' ? '라운드 {n} 클리어' : '라운드 {n} 플레이', { n: nm }) + '"><b>' + nm + '</b>' + (st === 'done' ? '<u>' + checkSvg() + '</u>' : ic('play')) + gift + '</button>';
+      }).join('') + '</div></div>';
+    }
     return h + '</div>';
   }
+  const plate = (n, done) => {
+    const s = P.STAGES[n - 1], c = Math.max(0, Math.min(P.PER, done - (n - 1) * P.PER));
+    return '<div class="rg-b" style="--h:' + s.hue + ';background-image:url(' + P.stageArt(n, 320, 110, n > 1 ? 250 : 210) + ')"><em>' + n + '</em><div><h2 class="fit1">' + s.name + '</h2><span><i><u style="width:' + c / P.PER * 100 + '%"></u></i>' + c + '/' + P.PER + '</span></div></div>';
+  };
   const open = (n, done) => done >= (n - 1) * P.PER || !!(P.admin && P.admin.on);
   const tabs = (cur, done, attr) => '<div class="rg-t">' + P.STAGES.map((s, k) => '<button type="button" class="' + (k + 1 === cur ? 'on' : '') + '" style="--h:' + s.hue + '" ' + attr(k + 1) + (open(k + 1, done) ? '' : ' disabled') + ' aria-label="' + T('스테이지 {n} {name}', { n: k + 1, name: s.name }) + '"><b>' + (open(k + 1, done) ? k + 1 : ic('lock')) + '</b><span class="fit1">' + s.short + '</span></button>').join('') + '</div>';
 
@@ -63,18 +67,23 @@
       '<div class="u-btns">' + btn(T(!last ? '다음' : kind === 'story' ? '시작' : on ? '다음' : '로비'), 'data-act="tale"') + '</div></div>';
   };
   const css = document.createElement('style');
-  css.textContent = '.rg{display:grid;flex:0 1 auto;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:var(--g2) calc(6*var(--p));overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#cdb4e6 transparent;margin-top:var(--g2);padding:calc(5*var(--p)) calc(3*var(--p)) calc(14*var(--p));-webkit-mask:linear-gradient(#000 calc(100% - 14*var(--p)),transparent);mask:linear-gradient(#000 calc(100% - 14*var(--p)),transparent)}' +
-    '.rg-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-family:var(--jua);cursor:pointer}' +
-    '.rg-c .rg-i{display:flex;align-items:center;justify-content:center;width:calc(46*var(--p));height:calc(46*var(--p));border-radius:50%;box-shadow:0 0 0 calc(2.5*var(--p)) var(--mint),0 calc(3*var(--p)) 0 calc(2.5*var(--p)) #4fae9b}' +
-    '.rg-c .pic,.rg-c .rd-tint{display:block;width:100%;height:100%}.rg-c b{font-weight:400;font-size:var(--f4);line-height:1.2;margin-top:calc(4*var(--p));white-space:nowrap}' +
-    '.rg-c.lock{color:#a893c8}.rg-c.lock .rg-i{background:#e6daf3;box-shadow:0 0 0 calc(2.5*var(--p)) #f6eefd,0 calc(3*var(--p)) 0 calc(2.5*var(--p)) #cbb8e2}.rg-c.lock svg{width:46%}' +
-    '.rg-c.now .rg-i{box-shadow:0 0 0 calc(3*var(--p)) var(--hot),0 calc(3*var(--p)) 0 calc(3*var(--p)) var(--hot-d);animation:rgNow 1s ease-in-out infinite alternate}.rg-c.now b{padding:0 calc(9*var(--p));border-radius:99px;background:var(--hot);color:#fff}' +
-    '.rg-c u{position:absolute;right:0;top:calc(-5*var(--p));width:calc(21*var(--p));height:calc(21*var(--p))}.rg-c u svg{display:block;width:100%;height:100%}' +
-    '.rg-h{grid-column:1/-1;margin:var(--g1) 0 0;color:var(--hot);font-size:var(--f4);line-height:1.2;text-align:left}.rg-h:first-child{margin-top:0}.rg-h.lock{color:#a893c8}' +
-    '.rg-c u.g{right:calc(6*var(--p));top:calc(-3*var(--p));width:auto;height:auto}.rg-c u.g .gbx{width:calc(25*var(--p));height:calc(25*var(--p))}.rg-c s{position:absolute;left:calc(-1*var(--p));top:calc(-4*var(--p));padding:0 calc(5*var(--p));border-radius:99px;background:var(--hot);color:#fff;font-size:var(--f5);line-height:1.5;text-decoration:none}' +
-    '.rg.few{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g3) var(--g1);padding-top:calc(9*var(--p))}.few .rg-i{width:calc(72*var(--p));height:calc(72*var(--p))}.few .rg-c u{right:22%}.few small{max-width:100%;font-size:var(--f5);color:var(--sub)}' +
+  css.textContent = '.rg{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;gap:var(--g2);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#cdb4e6 transparent;margin:var(--g2) calc(-3*var(--p)) 0;padding:calc(5*var(--p)) calc(6*var(--p)) calc(14*var(--p));-webkit-mask:linear-gradient(#000 calc(100% - 14*var(--p)),transparent);mask:linear-gradient(#000 calc(100% - 14*var(--p)),transparent)}' +
+    '.rg-r{flex:none}.rg-h{margin:0 0 calc(7*var(--p));color:var(--hot);font-size:var(--f4);line-height:1.2;text-align:left}.rg-h.lock{color:#a893c8}' +
+    '.rg-w{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(9*var(--p))}' +      // 칸 뒤로 지나가는 길. 깬 데까지 물든다
+    '.rg-w::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:calc(8*var(--p));margin-top:calc(-5*var(--p));border-radius:99px;background:linear-gradient(90deg,#74d6c0 calc(var(--f)*100%),#dfcdf0 0)}' +
+    '.rg-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1*var(--p));min-width:0;height:max(44px,calc(54*var(--p)));box-sizing:border-box;padding:0 0 calc(3*var(--p));border:0;border-radius:calc(15*var(--p));font-family:var(--jua);color:#fff;cursor:pointer;background:linear-gradient(#8fe3cf,#56c4ab);box-shadow:inset 0 0 0 calc(2*var(--p)) rgba(255,255,255,.55),inset 0 calc(-4*var(--p)) 0 rgba(20,110,95,.28),0 calc(2*var(--p)) calc(3*var(--p)) rgba(70,30,90,.22)}' +
+    '.rg-c b{font-weight:400;font-size:var(--f3);line-height:1.1;white-space:nowrap;letter-spacing:-.02em}.rg-c>svg{width:calc(15*var(--p));height:calc(15*var(--p))}button.rg-c:active{transform:translateY(2px)}' +
+    '.rg-c.done b{text-shadow:0 1px 0 #2b8f7c}.rg-c.free{background:linear-gradient(#c3a6f2,#9a78dd);box-shadow:inset 0 0 0 calc(2*var(--p)) rgba(255,255,255,.5),inset 0 calc(-4*var(--p)) 0 rgba(70,30,130,.28)}' +
+    '.rg-c.boss.done{background:linear-gradient(#ffdc7a,#ffb72e);box-shadow:inset 0 0 0 calc(2*var(--p)) rgba(255,255,255,.6),inset 0 calc(-4*var(--p)) 0 rgba(170,90,0,.28),0 calc(2*var(--p)) calc(3*var(--p)) rgba(70,30,90,.22)}.rg-c.boss.done b{text-shadow:0 1px 0 #b06a00}' +
+    '.rg-c.lock{background:#eee5f8;color:#a893c8;cursor:default;box-shadow:inset 0 0 0 calc(2*var(--p)) #fff,inset 0 calc(-4*var(--p)) 0 #dccbed}.rg-c.lock>svg{opacity:.8}' +
+    '.rg-c.now{background:linear-gradient(#ff7fb2,#ea2f79);box-shadow:inset 0 0 0 calc(2*var(--p)) rgba(255,255,255,.6),inset 0 calc(-4*var(--p)) 0 rgba(140,10,70,.35),0 0 0 calc(3*var(--p)) #fff6e8,0 0 0 calc(5*var(--p)) var(--hot);animation:rgNow 1s ease-in-out infinite alternate}.rg-c.now b{text-shadow:0 1px 0 #a5145a}' +
+    '.rg-c u{position:absolute;right:calc(-5*var(--p));top:calc(-6*var(--p));width:calc(20*var(--p));height:calc(20*var(--p))}.rg-c u svg{display:block;width:100%;height:100%}.rg-c u.g{width:calc(25*var(--p));height:calc(25*var(--p));top:calc(-9*var(--p))}' +
+    '.u .rg-b{flex:none;display:flex;align-items:center;gap:var(--g2);min-height:calc(78*var(--p));box-sizing:border-box;margin-top:calc(2*var(--p));padding:var(--g1) calc(44*var(--p)) var(--g1) var(--g2);border-radius:calc(18*var(--p));background:#46338f center/cover;color:#fff;text-align:left;overflow:hidden;position:relative;box-shadow:inset 0 0 0 calc(2*var(--p)) rgba(255,255,255,.55)}.rg-b::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(40,18,88,.8),rgba(40,18,88,.5) 60%,rgba(40,18,88,.15))}' +
+    '.rg-b>*{position:relative}.rg-b em{flex:none;display:flex;align-items:center;justify-content:center;width:calc(46*var(--p));height:calc(46*var(--p));border-radius:50%;background:var(--h);box-shadow:0 0 0 calc(3*var(--p)) #fff6e8;font-style:normal;font-size:var(--f1)}.rg-b div{flex:1 1 0;min-width:0}.rg-b h2{margin:0;font-weight:400;font-size:var(--f2);line-height:1.25;text-shadow:0 1px 3px rgba(30,10,60,.7)}' +
+    '.rg-b span{display:flex;align-items:center;gap:calc(8*var(--p));margin-top:calc(5*var(--p));font-size:var(--f4);line-height:1.2;color:#ffeccb}.rg-b i{flex:1 1 0;height:calc(9*var(--p));border-radius:99px;background:rgba(20,8,50,.6);overflow:hidden}.rg-b i u{display:block;height:100%;border-radius:99px;background:linear-gradient(#ffe48a,#ffb91c)}' +
+    '.rg.few{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g3) var(--g2);padding-top:calc(9*var(--p))}.few .rg-c{height:max(56px,calc(72*var(--p)));padding:0 calc(8*var(--p)) calc(3*var(--p));gap:calc(3*var(--p))}.few small{max-width:100%;font-size:var(--f4)}' +
     '.tl-d.one i{width:calc(168*var(--p));height:calc(168*var(--p))}.tl-w{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}.tl-w canvas,.tl-w img{width:calc(236*var(--p));filter:drop-shadow(0 calc(4*var(--p)) calc(6*var(--p)) rgba(40,10,70,.45));animation:tlUp 1.8s ease-in-out infinite alternate}' +
-    '@keyframes rgNow{to{transform:scale(1.08)}}' +
+    '@keyframes rgNow{to{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.rg-c.now{animation:none}}' +
     '.rg-t{display:flex;flex:none;gap:calc(5*var(--p));margin:var(--g2) calc(-6*var(--p)) 0;padding:0 calc(6*var(--p));overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 calc(8*var(--p)),#000 calc(100% - 22*var(--p)),transparent);mask:linear-gradient(90deg,transparent,#000 calc(8*var(--p)),#000 calc(100% - 22*var(--p)),transparent)}.rg-t::-webkit-scrollbar{display:none}.rg-t button{flex:0 0 18.4%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--p));padding:calc(6*var(--p)) calc(2*var(--p)) calc(5*var(--p));border:0;border-radius:calc(13*var(--p));background:var(--row);color:var(--sub);font:400 var(--f5)/1.2 var(--jua);cursor:pointer}' +
     '.rg-t span{max-width:100%}.rg-t b{display:flex;align-items:center;justify-content:center;width:calc(26*var(--p));height:calc(26*var(--p));border-radius:50%;background:var(--h);color:#fff;font-weight:400;font-size:var(--f4)}.rg-t button.on{background:var(--h);color:#fff}.rg-t button.on b{background:#fff;color:var(--h)}.rg-t button:disabled{opacity:1;color:var(--off-t)}.rg-t button:disabled b{background:#cbb8e2}.rg-t svg{width:60%}' +
     '.tl{display:flex;flex-direction:column;flex:0 0 auto;cursor:pointer}.tl-p{position:relative;height:calc(206*var(--p));margin-top:var(--g2);border-radius:calc(16*var(--p));background:#46338f center/cover;box-shadow:inset 0 0 0 calc(2*var(--p)) rgba(255,255,255,.55),inset 0 calc(-40*var(--p)) calc(40*var(--p)) rgba(40,16,80,.28);overflow:hidden;display:flex;align-items:center;justify-content:center}' +
@@ -86,10 +95,9 @@
     '.tl-o{display:flex;justify-content:center;gap:calc(6*var(--p));margin-top:var(--g2)}.tl-o i{width:calc(8*var(--p));height:calc(8*var(--p));border-radius:50%;background:#e3d4f0}.tl-o i.on{background:var(--hot)}' +
     '@keyframes tlUp{to{transform:translateY(-7%)}}@keyframes tlGot{0%{transform:scale(0) rotate(-120deg)}}@keyframes tlCut{0%,18%{transform:none;opacity:1}34%{transform:translate(calc(var(--x)*.14),calc(var(--y)*.14))}100%{transform:translate(calc(var(--x)*2.4),calc(var(--y)*2.4)) rotate(160deg);opacity:0}}@keyframes tlHop{to{transform:translateY(-6%)}}';
   document.head.appendChild(css);
-  const few = (list, done, icon, attr) => '<div class="rg few">' + list.map((o, i) => {
-    const st = i < done ? 'done' : i === done ? 'now' : P.admin && P.admin.on ? 'free' : 'lock';
-    return st === 'lock' ? '<div class="rg-c lock"><span class="rg-i">' + ic('lock') + '</span><b>' + P.secret.name(i) + '</b><small class="fit1">' + o.name + '</small></div>'
-      : '<button type="button" class="rg-c ' + st + '" ' + attr(i) + ' aria-label="' + P.secret.name(i) + ' ' + o.name + '"><span class="rg-i om-ico">' + icon(o) + '</span><b>' + P.secret.name(i) + '</b><small class="fit1">' + o.name + '</small>' + (st === 'done' ? '<u>' + checkSvg() + '</u>' : '') + '</button>';
+  const few = (list, done, attr) => '<div class="rg few">' + list.map((o, i) => {
+    const st = i < done ? 'done' : i === done ? 'now' : P.admin && P.admin.on ? 'free' : 'lock', in_ = '<b>' + P.secret.name(i) + '</b><small class="fit1">' + o.name + '</small>';
+    return st === 'lock' ? '<div class="rg-c lock">' + in_ + '</div>' : '<button type="button" class="rg-c ' + st + '" ' + attr(i) + ' aria-label="' + P.secret.name(i) + ' ' + o.name + '">' + in_ + (st === 'done' ? '<u>' + checkSvg() + '</u>' : '') + '</button>';
   }).join('') + '</div>';
   const rg = document.createRange(), over = (e) => {
     if (e.scrollWidth > e.clientWidth) return true; const r = parseFloat(getComputedStyle(e).paddingRight) || 0;
@@ -119,5 +127,5 @@
   const seg = (L, cur, attr, label) => '<div class="u-seg" role="radiogroup" aria-label="' + label + '">' + L.map((x) => '<button type="button" role="radio" aria-checked="' + (x[0] === cur) + '" ' + attr(x[0]) + '>' + x[1] + '</button>').join('') + '</div>';
   const bar = (L, cur, attr) => '<div class="u-tabs' + (L.length > 4 ? ' many' : '') + '" role="tablist">' + L.map((x) => '<button type="button" class="fit1" role="tab" aria-selected="' + (x[0] === cur) + '" ' + attr(x[0]) + '>' + x[1] + '</button>').join('') + '</div>';
   const ics = (L) => '<div class="u-ics">' + L.map((x) => '<button type="button" class="u-ic' + (x[3] ? ' off' : '') + '" ' + x[2] + '><i>' + ic(x[0]) + '</i><span class="fit1">' + x[1] + '</span></button>').join('') + '</div>';
-  P.skin = { GIFT, ic, checkSvg, grid, few, tabs, tale, open, fit, row, btn, sw, seg, bar, ics, CHEV, DONE };
+  P.skin = { GIFT, ic, checkSvg, grid, plate, few, tabs, tale, open, fit, row, btn, sw, seg, bar, ics, CHEV, DONE };
 })();
